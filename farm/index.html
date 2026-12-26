@@ -6,7 +6,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#8fd8f2;color:#234}
 #game{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.panel{background:rgba(255,255,255,.9);border:2px solid rgba(255,255,255,.95);border-radius:13px;box-shadow:0 4px 15px rgba(46,90,40,.25)}
+.panel{background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,250,230,.92));backdrop-filter:blur(3px);border:2px solid rgba(255,255,255,.95);border-radius:13px;box-shadow:0 4px 15px rgba(46,90,40,.25)}
 #topbar{position:absolute;top:6px;left:6px;max-width:calc(100% - 60px);display:flex;gap:4px;align-items:center;padding:5px 7px;font-size:11px;font-weight:800;z-index:6;overflow:hidden;white-space:nowrap}
 .pill{display:inline-flex;align-items:center;gap:3px;background:linear-gradient(180deg,#fffbe8,#fff0bd);border:1px solid #ecd27e;border-radius:999px;padding:2px 8px;line-height:1.25;box-shadow:inset 0 1px 0 #fff,0 1px 3px rgba(120,90,20,.15);font-variant-numeric:tabular-nums}
 .ric{font-size:12px;line-height:1}.rnum{font-variant-numeric:tabular-nums;letter-spacing:.2px}
@@ -30,7 +30,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:"PingFang 
 .seed.sel{border-color:#ff9800;background:linear-gradient(180deg,#fff8dc,#ffe3a1);box-shadow:0 0 0 2px rgba(255,152,0,.35),0 4px 10px rgba(230,140,0,.35);transform:translateY(-3px) scale(1.05)}
 .seed.sel::after{content:'✓';position:absolute;top:1px;right:2px;width:14px;height:14px;border-radius:50%;background:#ff9800;color:#fff;font-size:10px;font-weight:900;line-height:14px;text-align:center}.seed.locked{opacity:.42;filter:grayscale(.7)}
 #quickbar{padding:5px 6px;display:flex;gap:5px;align-items:center;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
-.qbtn{flex:none;border:none;border-radius:999px;background:#ffe9a8;padding:7px 9px;font-weight:900;cursor:pointer;color:#6b4e00;font-size:11px}
+.qbtn{flex:none;border:1px solid #f0cf7a;border-radius:999px;background:linear-gradient(180deg,#fff3c4,#ffe08a);padding:7px 9px;font-weight:900;cursor:pointer;color:#6b4e00;font-size:11px}
 .qbtn.on{background:#8ee06a;color:#fff}.qbtn:disabled{opacity:.45}
 #toast{position:absolute;left:50%;top:52px;transform:translate(-50%,0);background:rgba(35,60,35,.92);color:#fff;padding:8px 16px;border-radius:16px;font-size:13px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .25s;z-index:35;white-space:normal;text-align:center;width:max-content;max-width:92vw;box-shadow:0 4px 14px rgba(20,50,25,.35)}
 #hintbubble{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);z-index:6;pointer-events:none;background:rgba(255,255,250,.94);color:#4a6428;font-size:11.5px;font-weight:800;padding:5px 12px;border-radius:999px;border:1.5px solid rgba(140,190,90,.65);box-shadow:0 3px 10px rgba(46,90,40,.22);white-space:nowrap;max-width:92vw}
@@ -299,7 +299,7 @@ animals:{chicken:2,duck:0,goose:0,pig:0,sheep:0,cow:0},
 prod:{chicken:0,duck:0,goose:0,pig:0,sheep:0,cow:0},prodTimer:{chicken:0,duck:0,goose:0,pig:0,sheep:0,cow:0},
 dogLv:1,dogExp:0,doubleNext:0,work:null,orders:[],orderDay:"",achClaimed:{},
 stats:{harvest:0,steal:0,help:0,earn:0,craft:0,plant:0},
-stealDay:"",stealCount:{},helpDay:"",helpCount:0,friends:defaultFriends(),
+stealDay:"",stealCount:{},signDay:"",signStreak:0,stealLog:[],offlineBonus:0,helpDay:"",helpCount:0,friends:defaultFriends(),
 messages:[{from:"小红",text:"我的西瓜熟啦，手下留情呀🍉",time:"10:24"},
 {from:"阿强",text:"谁帮我浇浇水，回来请你吃玉米🌽",time:"11:02"},
 {from:"玲玲",text:"新养的狗可凶了，偷菜的小心🐶",time:"11:40"}],
@@ -312,7 +312,7 @@ function normalize(s){
  s.animals=Object.assign(fresh.animals,s.animals);s.prod=Object.assign(fresh.prod,s.prod);
  s.prodTimer=Object.assign(fresh.prodTimer,s.prodTimer);s.stats=Object.assign(fresh.stats,s.stats);
  s.bag=s.bag||{};s.achClaimed=s.achClaimed||{};s.orders=s.orders||[];
- s.auto=!!s.auto;s.autoSell=s.autoSell!==false;
+ s.signStreak=s.signStreak||0;s.stealLog=s.stealLog||[];s.offlineBonus=s.offlineBonus||0;s.auto=!!s.auto;s.autoSell=s.autoSell!==false;
  if(!Array.isArray(s.friends)||!s.friends.length)s.friends=defaultFriends();
  const ids=new Set(s.friends.map(f=>f.id));
  defaultFriends().forEach(f=>{if(s.friends.length<8&&!ids.has(f.id))s.friends.push(f);});
@@ -362,7 +362,7 @@ function computeLayout(){
   L.pond.ry=L.pond.rx*.36;
   L.trees=[{x:W*.36,y:top+58,s:.66,f:"🍎"},{x:W*.68,y:top+52,s:.60,f:"🍑"},
            {x:W*.06,y:fieldBottom+58,s:.6,f:"🍊"},{x:W*.94,y:fieldBottom+44,s:.55,f:null}];
-  const rs=clamp(W/500,.66,.82);
+  const rs=clamp(W/430,.78,.94);
   L.ranch={x:W*.36,y:Math.min(fieldBottom+clamp(H*.105,78,98),H-dockH-72*rs),s:rs};
   L.dog={x:W*.80,y:L.ranch.y+34,range:26};
   L.titleY=fieldTop-13;L.titleX=ox;
@@ -785,7 +785,7 @@ function drawDogScene(level,own,t){
  const now=Date.now(),portrait=LAY.portrait;
  const houseX=portrait?Math.min(W-40,LAY.dog.x+41):LAY.dog.x-64;
  const houseY=LAY.dog.y+10;
- drawDogHouse(houseX,houseY,portrait?.86:.9,t);
+ drawDogHouse(houseX,houseY,portrait?.68:.78,t);
  const patrolX=(portrait?LAY.dog.x-27:LAY.dog.x+8)+Math.sin(t/1700)*LAY.dog.range;
  const patrolY=LAY.dog.y+8+Math.abs(Math.sin(t/210))*2;
  let dx=patrolX,dy=patrolY,dir=Math.cos(t/1700)>=0?1:-1,mode="patrol";
@@ -800,7 +800,7 @@ function drawDogScene(level,own,t){
   dir=tx>=patrolX?1:-1;mode="alert";
  }else if(dogFx)dogFx=null;
  const palette=own?null:(level>=3?["#f2f0eb","#9aa3ad","#6f7b87"]:["#fff1dc","#c98d54","#9c6335"]);
- drawCuteDog(dx,dy,portrait?1.05:1.1,t,dir,mode,palette);
+ drawCuteDog(dx,dy,portrait?.82:.9,t,dir,mode,palette);
  // name pill
  const label="看门狗 Lv."+level;
  ctx.font="bold 11px sans-serif";const lw=ctx.measureText(label).width+16;
@@ -856,7 +856,7 @@ function paintBG(sunK,night){
  [[.28,130],[.72,140]].forEach(m=>{ctx.beginPath();
   ctx.ellipse(W*m[0],grassTop+18,m[1],m[1]*.32,0,Math.PI,0);ctx.fill();});
  const grass=ctx.createLinearGradient(0,grassTop,0,H);
- grass.addColorStop(0,"#a9e56b");grass.addColorStop(.55,"#7fd35c");grass.addColorStop(1,"#58b84c");
+ grass.addColorStop(0,"#b5ec77");grass.addColorStop(.45,"#84d95f");grass.addColorStop(1,"#4fae46");
  ctx.fillStyle=grass;ctx.fillRect(0,grassTop,W,H-grassTop);
  // 远景树线：地平线一排深绿树冠剪影，拉开层次（低透明不抢主体）
  for(let i=0;i<26;i++){const tx2=(i+.5)/26*W+((i*37)%13)-6,tr2=9+((i*53)%11);
@@ -972,8 +972,8 @@ function draw(t){
  ctx.lineTo(corners[1].x+ts0*.16,corners[1].y);ctx.lineTo(corners[1].x+ts0*.16,corners[1].y+th0*.42);
  ctx.lineTo(corners[2].x,corners[2].y+th0*.92);ctx.lineTo(corners[3].x-ts0*.16,corners[3].y+th0*.42);
  ctx.closePath();ctx.fill();
- diamond(ctr.x,ctr.y,ts0*6.22,th0*6.22,"#7ed957","rgba(70,140,55,.65)");
- diamond(ctr.x,ctr.y,ts0*6.08,th0*6.08,"#9fe870");
+ diamond(ctr.x,ctr.y,ts0*6.14,th0*6.14,"#8fe06a","rgba(70,140,55,.5)");
+ diamond(ctr.x,ctr.y,ts0*6.04,th0*6.04,"#a8ec7d");
  ctx.strokeStyle="#9a6a3d";ctx.lineWidth=3;ctx.beginPath();
  corners.forEach((c,i)=>i?ctx.lineTo(c.x,c.y):ctx.moveTo(c.x,c.y));ctx.closePath();ctx.stroke();
  for(let e=0;e<4;e++)for(let i=0;i<=6;i++){const a=corners[e],b=corners[(e+1)%4];
@@ -999,16 +999,16 @@ function draw(t){
    ctx.strokeStyle="rgba(70,140,60,.65)";ctx.lineWidth=1.7;
    for(let j=0;j<6;j++){const gx=c.x+(((i*41+j*37)%63)-31)/100*w,gy=c.y+(((i*19+j*29)%39)-19)/100*h;
     ctx.beginPath();ctx.moveTo(gx,gy);ctx.quadraticCurveTo(gx+2,gy-6,gx+4.5,gy-9);ctx.stroke();}
-   ctx.font=Math.round(ts*.22)+"px serif";ctx.globalAlpha=.85;ctx.fillText("🔒",c.x,c.y-ts*.24);ctx.globalAlpha=1;
+   ctx.font=Math.round(ts*.17)+"px serif";ctx.globalAlpha=.8;ctx.fillText("🔒",c.x,c.y-ts*.20);ctx.globalAlpha=1;
 });ctx.drawImage(sp,c.x-(w+10)/2,c.y-(h+14)/2,w+10,h+14);
    if(!f){const cost=unlockCost(i),label=(cost>=10000?(cost/1000).toFixed(cost>=100000?0:1)+"k":cost)+(S.level<unlockLv(i)?" Lv"+unlockLv(i):"");
-    const bw=Math.max(34,ts*.58),bh=15,by=c.y-ts*.06;
+    const bw=Math.max(30,ts*.50),bh=13,by=c.y-ts*.02;
     ctx.fillStyle="#8a5a33";ctx.fillRect(c.x-1.6,by+bh-2,3.2,7);
     ctx.fillStyle="#c98d54";rr(c.x-bw/2,by,bw,bh,4);ctx.fill();
     ctx.strokeStyle="#8a5a33";ctx.lineWidth=1.4;rr(c.x-bw/2,by,bw,bh,4);ctx.stroke();
     ctx.fillStyle="#ffd94d";ctx.beginPath();ctx.arc(c.x-bw/2+8,by+bh/2,4,0,7);ctx.fill();
     ctx.strokeStyle="#d9a41f";ctx.lineWidth=1;ctx.stroke();
-    ctx.font="bold 9px sans-serif";ctx.fillStyle="#fff7e0";ctx.fillText(label,c.x+4,by+bh/2+3.2);}continue;}
+    ctx.font="bold 8px sans-serif";ctx.fillStyle="#fff7e0";ctx.fillText(label,c.x+4,by+bh/2+2.8);}continue;}
   const dry=p.crop&&p.need==="water";
   const sp2=sprite("soil"+i+(dry?"d":"w")+"_"+Math.round(ts)+"x"+Math.round(h),w+10,h+16,()=>{ctx.translate(-c.x+(w+10)/2,-c.y+(h+16)/2);  // 田埂 ridge + moist soil gradient
   diamond(c.x,c.y+2.5,w*1.015,h*1.05,"#8a5a33");
@@ -1052,9 +1052,9 @@ function draw(t){
      sy3=c.y-ts*.30+Math.sin(a)*ts*.13,rr2=1.6+br*1.6;
     ctx.beginPath();ctx.moveTo(sx3,sy3-rr2*2);ctx.lineTo(sx3+rr2,sy3);
     ctx.lineTo(sx3,sy3+rr2*2);ctx.lineTo(sx3-rr2,sy3);ctx.closePath();ctx.fill();}}
-  const stage=prog<.33?0:prog<.75?1:prog<1?2:3,cw=ts*1.6,ch=ts*1.38;
+  const stage=prog<.33?0:prog<.75?1:prog<1?2:3,cw=ts*1.18,ch=ts*1.02;
   const csp=sprite("crop"+crop.id+stage+"_"+Math.round(ts),cw,ch,()=>{
-   drawCropArt(crop,prog,{x:cw/2,y:ch*.72},ts*1.22,0,0);});
+   drawCropArt(crop,prog,{x:cw/2,y:ch*.72},ts*.97,0,0);});
   let sqx=1,sqy=1;const pa=plotAnim[i];
   if(pa){const k=(performance.now()-pa)/460; // 播种 squash 弹跳（锚定根部）
    if(k>=0&&k<1){const e=Math.sin(k*Math.PI*2.1)*(1-k);sqx=1+e*.17;sqy=1-e*.19;}
@@ -1064,8 +1064,10 @@ function draw(t){
   if(p.stolen&&prog>=1){ctx.font=Math.round(ts*.24)+"px serif";ctx.fillText("🧺",c.x+ts*.27,c.y-ts*.3);}
   if(prog<1){ctx.fillStyle="rgba(255,255,255,.78)";rr(c.x-ts*.3,c.y+ts*.17,ts*.6,6,3);ctx.fill();
    ctx.fillStyle=p.need?"#f5a623":"#58c24a";rr(c.x-ts*.3,c.y+ts*.17,ts*.6*prog,6,3);ctx.fill();}
-  else{ctx.font="bold "+Math.max(9,ts*.2)+"px sans-serif";ctx.fillStyle="#e07b00";
-   ctx.fillText(f?"可偷!":"成熟!",c.x,c.y+ts*.31);}
+  else{const bx=c.x+ts*.30,by2=c.y-ts*.34+Math.sin(t/360+i)*1.5;
+   ctx.fillStyle="#ff9800";ctx.beginPath();ctx.arc(bx,by2,7.5,0,7);ctx.fill();
+   ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();
+   ctx.font="bold 10px sans-serif";ctx.fillStyle="#fff";ctx.fillText(f?"偷":"✓",bx,by2+3.5);}
   if(p.need){const ni={water:"💧",weed:"🌾",pest:"🐛"}[p.need],by=c.y-ts*.43+Math.sin(t/300+i)*2;
    ctx.fillStyle="rgba(255,255,255,.96)";ctx.beginPath();ctx.arc(c.x+ts*.3,by,ts*.17,0,7);ctx.fill();
    ctx.font=Math.round(ts*.24)+"px serif";ctx.fillText(ni,c.x+ts*.3,by+ts*.08);}}
@@ -1289,11 +1291,11 @@ function steal(f,p,crop,c){if(S.stealDay!==todayStr()){S.stealDay=todayStr();S.s
  if(Math.random()<f.dog*.16){const fine=20+f.dog*15;S.coins=Math.max(0,S.coins-fine);
   dogAlert(c.x,c.y);sfxKind("error");shake(4,260);floater(c.x,c.y-30,"🐶汪汪!被抓了 -"+fine,"#c62828");
   toast("被"+f.name+"的看门狗抓住了！赔了 "+fine+" 金币😅");
-  S.messages.unshift({from:"系统",text:"你偷"+f.name+"的"+crop.name+"被狗抓了🐶",time:"刚刚"});return;}
+  S.stealLog.unshift({text:"偷"+f.name+"的"+crop.name+"被狗抓，赔"+fine+"金币",fid:f.id});S.messages.unshift({from:"系统",text:"你偷"+f.name+"的"+crop.name+"被狗抓了🐶",time:"刚刚"});return;}
  p.stolen=true;S.stealCount[f.id]=done+1;S.stats.steal++;
  addItem(crop.id,1);gainExp(3);sfxKind("steal");burstToCoin(c.x,c.y-22,crop.icon,1);
  floater(c.x,c.y-26,"偷到"+crop.icon+"×1","#6a1b9a");
- toast("嘿嘿，偷到"+f.name+"的"+crop.name+"×1（今日 "+(done+1)+"/3）");}
+ S.stealLog.unshift({text:"偷到"+f.name+"的"+crop.name+"×1",fid:f.id});toast("嘿嘿，偷到"+f.name+"的"+crop.name+"×1（今日 "+(done+1)+"/3）");}
 cv.addEventListener("pointerdown",e=>{startMusicOnce();const i=pickPlot(e.clientX,e.clientY);if(i>=0)clickPlot(i);});
 /* ---------- HUD ---------- */
 const bagCount=()=>Object.values(S.bag).reduce((a,b)=>a+b,0);
@@ -1312,7 +1314,8 @@ function updateHUD(){genOrders();
   (c.time>=60?(c.time/60)+"小时":c.time+"分钟")+(S.level<c.lv?" · 需Lv."+c.lv:"")+
   "' onclick='selSeed(\""+c.id+"\")'>"+c.icon+"<small>"+c.name+" 🪙"+c.seed+(S.level<c.lv?" Lv."+c.lv:"")+"</small></div>").join("");
  const prodTotal=Object.keys(ANIMALS).reduce((s,k)=>s+S.prod[k],0);
- $("quickbar").innerHTML="<button class='qbtn"+(S.auto?" on":"")+"' onclick='toggleAuto()'>🤖自动托管 "+(S.auto?"开":"关")+"</button>"+
+ $("quickbar").innerHTML="<button class='qbtn"+(S.signDay===todayStr()?"":" on")+"' onclick='openSign()'>📅签到"+(S.signDay===todayStr()?"✓":"")+"</button>"+
+  "<button class='qbtn"+(S.auto?" on":"")+"' onclick='toggleAuto()'>🤖自动托管 "+(S.auto?"开":"关")+"</button>"+
   "<button class='qbtn"+(S.autoSell?" on":"")+"' onclick='toggleAutoSell()'>💰自动卖 "+(S.autoSell?"开":"关")+"</button>"+
   "<button class='qbtn' onclick='onePlant()'>🌱一键播种</button>"+
   "<button class='qbtn' onclick='oneCare()'>💧一键照顾</button>"+
@@ -1509,12 +1512,12 @@ const ripeCount=f=>f.plots.filter(p=>p.crop&&!p.need&&!p.stolen&&p.growth>=cropB
 const needCount=f=>f.plots.filter(p=>p.need).length;
 function openFriends(){openModal("<h2>👥 我的好友</h2>"+S.friends.map(f=>
  "<div class='row'><span class='ava'>"+f.ava+"</span><span class='grow'><b>"+esc(f.name)+"</b> Lv."+f.level+
- (f.dog?" <span class='tag'>🐶看门狗Lv."+f.dog+"</span>":"")+"<br><span class='hint'>"+
+ (f.dog?" <span class='tag'>🐶狗Lv."+f.dog+" 被抓"+(f.dog*16)+"%</span>":" <span class='tag'>无狗·放心偷</span>")+"<br><span class='hint'>"+
  (ripeCount(f)?"🍉 "+ripeCount(f)+" 块成熟可偷 ":"")+(needCount(f)?"💧 "+needCount(f)+" 块需要帮忙":"")+
  "</span></span><button class='btn' onclick='visit(\""+f.id+"\")'>串门</button></div>").join("")+
  "<button class='btn orange' style='width:100%;padding:11px;margin-top:10px' onclick='openAddFriend()'>➕ 加好友</button>"+
  "<p class='hint' style='text-align:center;margin-top:8px'>我的好友码：<b>"+S.myCode+"</b></p>");}
-function visit(id){viewFriend=id;closeModal();updateHUD();toast("来到"+friend().name+"的农场，成熟的点一下就能偷🤫");}
+function visit(id){viewFriend=id;closeModal();updateHUD();toast("来到"+friend().name+"的农场"+(friend().dog?"，看门狗被抓率"+(friend().dog*16)+"%小心🐶":"，没狗放心偷🤫"));}
 function openAddFriend(){openModal("<h2>➕ 加好友</h2><p class='hint'>输入好友码（FARM-1234）。演示版输入任意合规码加一位新朋友。</p>"+
  "<input type='text' id='friendcode' placeholder='例如 FARM-8888' maxlength='12'>"+
  "<button class='btn' style='width:100%;padding:11px;margin-top:12px' onclick='addFriend()'>添加好友</button>"+
@@ -1528,7 +1531,7 @@ function addFriend(){const code=($("friendcode").value||"").trim().toUpperCase()
   level:3+Math.floor(Math.random()*10),coins:2000+Math.floor(Math.random()*12000),
   dog:Math.floor(Math.random()*3),plots:makeFriendFarm(Math.floor(Math.random()*99999),24)});
  sfx(990);toast("🎉 和 "+n+" 成为好友啦");save();openFriends();}
-function openBoard(){openModal("<h2>💬 留言板</h2>"+
+function openBoard(){openModal("<h2>💬 留言板</h2>"+(S.stealLog.length?"<h3 style='margin:4px 0'>🤫 偷菜战报</h3>"+S.stealLog.slice(0,5).map(l=>"<div class='row'><span class='grow'>"+esc(l.text)+"</span><button class='btn orange' onclick='visit(\""+l.fid+"\")'>去复仇</button></div>").join(""):"")+
  S.messages.slice(0,20).map(m=>"<div class='msg'><b>"+esc(m.from)+"</b> <span class='hint'>"+esc(m.time)+
  "</span><br>"+esc(m.text)+"</div>").join("")+
  "<input type='text' id='msginput' placeholder='说点什么…比如：谁偷了我的西瓜！' maxlength='60'>"+
@@ -1545,6 +1548,17 @@ function openRank(){const all=[{name:"我",ava:"🧑‍🌾",level:S.level,coins
  "<div class='row'"+(p.me?" style='background:#fff3cf;border-radius:12px'":"")+
  "><span style='font-size:19px;width:32px'>"+(["🥇","🥈","🥉"][i]||i+1)+"</span><span class='ava'>"+p.ava+
  "</span><span class='grow'><b>"+esc(p.name)+"</b> Lv."+p.level+"</span><span>🪙"+p.coins+"</span></div>").join(""));}
+function openSign(){const done=S.signDay===todayStr(),rw=[200,400,800];
+ openModal("<h2>📅 每日签到</h2><p class='hint'>连签3天一轮，奖励递增。已连签 "+S.signStreak+" 天。</p>"+
+ rw.map((r,i)=>"<div class='row'><span class='grow'>第"+(i+1)+"天</span><b>🪙"+r+"</b>"+(S.signStreak%3>i||done&&S.signStreak%3===i+1?" <span class='tag'>已领</span>":"")+"</div>").join("")+
+ (S.offlineBonus?"<button class='btn orange' style='width:100%;padding:11px;margin-top:10px' onclick='claimOffline()'>🌙 追回离线收益 🪙"+S.offlineBonus+"（看广告占位）</button>":"")+
+ "<button class='btn' style='width:100%;padding:11px;margin-top:10px' "+(done?"disabled":"")+" onclick='claimSign()'>"+(done?"今天已签到，明天见🌻":"签到领奖励")+"</button>");}
+function claimSign(){if(S.signDay===todayStr())return;const y=new Date(Date.now()-864e5);
+ const yStr=y.getFullYear()+"-"+(y.getMonth()+1)+"-"+y.getDate();
+ S.signStreak=S.signDay===yStr?S.signStreak+1:1;S.signDay=todayStr();
+ const rw=[200,400,800][(S.signStreak-1)%3];S.coins+=rw;S.stats.earn+=rw;
+ sfxKind("unlock");toast("📅 签到成功 +"+rw+"金币，连签"+S.signStreak+"天");save();updateHUD();openSign();}
+function claimOffline(){showAd(()=>{S.coins+=S.offlineBonus;toast("🌙 离线收益追回 +"+S.offlineBonus+"金币");S.offlineBonus=0;save();updateHUD();openSign();});}
 function openDog(){const cost=150*S.dogLv,chance=Math.round(S.dogLv*16);
  openModal("<h2>🐶 我的看门狗 Lv."+S.dogLv+"</h2>"+
  "<div class='dog-hero'><span class='dog-face'>🐶</span><i>💗</i><i>💕</i><i>💗</i><i>💕</i></div>"+
@@ -1614,7 +1628,7 @@ function sfx(f){ensureAudio();if(AC){tone(f,AC.currentTime,.18,"sine",.07);
  tone(f*2,AC.currentTime,.10,"sine",.018);}}
 /* ---------- 启动：离线生长 + 存档兼容 ---------- */
 (function(){const away=(Date.now()-(S.lastSeen||Date.now()))/1000;
- if(away>60){applyElapsed(away);setTimeout(()=>toast("🌻 你不在时农场也在长，欢迎回来"),600);}
+ if(away>60){applyElapsed(away);if(away>8*3600)S.offlineBonus=Math.min(2000,Math.round((away-8*3600)/3600)*50);setTimeout(()=>toast("🌻 你不在时农场也在长，欢迎回来"+(S.offlineBonus?"，签到页可追回离线收益":"")),600);}
  genOrders();if(S.auto)autoFarm();updateHUD();requestAnimationFrame(loop);
  if(!localStorage.getItem("happy_farm_seen2")){try{localStorage.setItem("happy_farm_seen2","1");}catch(e){}
   setTimeout(()=>toast("🌻 点空地种菜，浇水收获；好友串门偷菜。⚡演示加速可关"),500);}})();
