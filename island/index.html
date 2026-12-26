@@ -121,52 +121,100 @@ function beep(f,d,type){if(!soundOn)return;try{audioCtx=audioCtx||new(window.Aud
  g.gain.setValueAtTime(.12,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+(d||.16));
  o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+(d||.16));}catch(e){}}
 
-/* ===== 背景音乐：WebAudio 合成热带度假 BGM（C大调·轻松幸福） ===== */
-let musicOn=S.music!==false,bgmMaster=null,bgmTimer=null,bgmStep=0,bgmNext=0,bgmNoiseBuf=null,oceanGain=null;
+/* ===== 背景音乐 v9：钢琴+弦乐垫（完整乐句·轻松幸福） ===== */
+let musicOn=S.music!==false,bgmMaster=null,bgmBus=null,bgmTimer=null,bgmStep=0,bgmNext=0,bgmNoiseBuf=null,oceanGain=null,bgmSong=null;
 const mf=m=>440*Math.pow(2,(m-69)/12);
-/* 白天：C-F-C-G 明亮进行；夜晚：Cmaj7-Am7-Fmaj7-G 舒缓版（仍大调温暖） */
-const BGM_DAY={bpm:96,chords:[[48,[60,64,67]],[53,[57,60,65]],[48,[60,64,67]],[55,[59,62,67]]],
- mel:[76,0,79,81,79,0,76,74, 77,0,76,74,72,0,74,76, 76,0,79,81,84,0,81,79, 81,79,76,74,72,0,0,0]};
-const BGM_NIGHT={bpm:70,chords:[[48,[59,64,67]],[45,[57,60,64]],[53,[57,60,64]],[55,[59,62,65]]],
- mel:[76,0,0,79,0,0,76,0, 72,0,0,76,0,0,74,0, 77,0,0,76,0,0,74,0, 76,0,74,0,72,0,0,0]};
+/* 白天 8 小节：I–V–vi–IV ×2（末小节属和弦回环），旋律起承转合、问答句 */
+const BGM_DAY={bpm:100,
+ chords:[[48,[60,64,67]],[43,[59,62,67]],[45,[57,60,64]],[41,[57,60,65]],
+         [48,[60,64,67]],[43,[59,62,67]],[41,[57,60,65]],[43,[59,62,65]]],
+ mel:{0:[76,3],3:[74,1],4:[72,2],6:[74,2], 8:[71,3],11:[74,1],12:[79,4],
+      16:[76,2],18:[72,1],19:[74,1],20:[76,4], 24:[77,3],27:[76,1],28:[74,4],
+      32:[76,2],34:[79,2],36:[81,2],38:[79,2], 40:[71,2],42:[74,2],44:[79,4],
+      48:[81,2],50:[79,1],51:[77,1],52:[76,4], 56:[74,2],58:[71,2],60:[72,4]}};
+/* 夜晚 8 小节：Cmaj7–Am7–Fmaj7–G7 舒缓钢琴，旋律稀疏绵长 */
+const BGM_NIGHT={bpm:66,
+ chords:[[48,[59,64,67]],[45,[57,60,64]],[41,[57,60,64]],[43,[59,62,65]],
+         [48,[59,64,67]],[45,[57,60,64]],[41,[57,60,64]],[43,[59,62,65]]],
+ mel:{0:[72,4],4:[71,4], 8:[69,4],12:[72,4], 16:[76,4],20:[72,4], 24:[74,4],28:[71,4],
+      32:[72,6],38:[74,2], 40:[76,4],44:[72,4], 48:[69,4],52:[72,4], 56:[74,4],60:[71,4]}};
 function bgmCtx(){audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
- if(!bgmMaster){bgmMaster=audioCtx.createGain();bgmMaster.gain.value=.9;bgmMaster.connect(audioCtx.destination);}
+ if(!bgmMaster){const c=audioCtx;
+  const comp=c.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=4;comp.connect(c.destination);
+  bgmMaster=c.createGain();bgmMaster.gain.value=.85;bgmMaster.connect(comp);
+  bgmBus=c.createGain();bgmBus.connect(bgmMaster);
+  /* 混响：生成衰减噪声脉冲的卷积混响 */
+  const len=c.sampleRate*2.4,imp=c.createBuffer(2,len,c.sampleRate);
+  for(let ch=0;ch<2;ch++){const d=imp.getChannelData(ch);
+   for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6);}
+  const verb=c.createConvolver();verb.buffer=imp;
+  const verbGain=c.createGain();verbGain.gain.value=.38;
+  bgmBus.connect(verbGain);verbGain.connect(verb);verb.connect(bgmMaster);
+  /* 延迟反馈：给旋律一点空间回声 */
+  const dly=c.createDelay(1);dly.delayTime.value=.29;
+  const fb=c.createGain();fb.gain.value=.30;
+  const dlyF=c.createBiquadFilter();dlyF.type='lowpass';dlyF.frequency.value=2400;
+  const wet=c.createGain();wet.gain.value=.10;
+  bgmBus.connect(dly);dly.connect(dlyF);dlyF.connect(fb);fb.connect(dly);dlyF.connect(wet);wet.connect(bgmMaster);}
  return audioCtx;}
-function pluck(midi,t,vol,dur){const c=audioCtx,o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain(),g2=c.createGain();
- o.type='triangle';o.frequency.value=mf(midi);o2.type='sine';o2.frequency.value=mf(midi)*2;
- g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+dur);
- g2.gain.setValueAtTime(vol*.25,t);g2.gain.exponentialRampToValueAtTime(.0005,t+dur*.5);
- o.connect(g);g.connect(bgmMaster);o2.connect(g2);g2.connect(bgmMaster);
- o.start(t);o.stop(t+dur+.05);o2.start(t);o2.stop(t+dur*.5+.05);}
-function softBass(midi,t,vol,dur){const c=audioCtx,o=c.createOscillator(),g=c.createGain();
- o.type='sine';o.frequency.value=mf(midi);
- g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+dur);
- o.connect(g);g.connect(bgmMaster);o.start(t);o.stop(t+dur+.05);}
+/* 钢琴感音色：多泛音 + 快速起音 + 指数衰减，低通随音高走 */
+function piano(midi,t,vol,dur){const c=audioCtx,f=mf(midi);
+ const flt=c.createBiquadFilter();flt.type='lowpass';flt.frequency.value=Math.min(6500,f*7);flt.Q.value=.4;
+ const out=c.createGain();out.gain.value=1;flt.connect(out);out.connect(bgmBus);
+ [[1,1],[2,.48],[3,.22],[4.01,.10],[5.02,.045]].forEach(([mul,g])=>{
+  const o=c.createOscillator(),gn=c.createGain();o.type='sine';o.frequency.value=f*mul;
+  const dec=dur*(mul===1?1:Math.max(.25,1.15-mul*.18));
+  gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(vol*g,t+.006);
+  gn.gain.exponentialRampToValueAtTime(.0006,t+dec);
+  o.connect(gn);gn.connect(flt);o.start(t);o.stop(t+dec+.05);});}
+/* 温暖弦乐垫：双锯齿微失谐 + 低通 + 慢起慢落 */
+function strings(notes,t,dur,vol){const c=audioCtx;
+ notes.forEach(m=>{const f=mf(m);
+  const flt=c.createBiquadFilter();flt.type='lowpass';flt.frequency.value=950;flt.Q.value=.3;
+  const g=c.createGain();g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(vol,t+Math.min(.6,dur*.3));
+  g.gain.setValueAtTime(vol,t+dur*.75);
+  g.gain.linearRampToValueAtTime(0,t+dur+.25);
+  flt.connect(g);g.connect(bgmBus);
+  [-6,6].forEach(det=>{const o=c.createOscillator();o.type='sawtooth';
+   o.frequency.value=f;o.detune.value=det;o.connect(flt);o.start(t);o.stop(t+dur+.3);});});}
+function softBass(midi,t,vol,dur){const c=audioCtx;
+ [[1,1],[2,.28]].forEach(([mul,g])=>{const o=c.createOscillator(),gn=c.createGain();
+  o.type=mul===1?'sine':'triangle';o.frequency.value=mf(midi)*mul;
+  gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(vol*g,t+.025);
+  gn.gain.exponentialRampToValueAtTime(.0008,t+dur);
+  o.connect(gn);gn.connect(bgmBus);o.start(t);o.stop(t+dur+.05);});}
 function noiseBuf(){if(bgmNoiseBuf)return bgmNoiseBuf;const c=audioCtx,b=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=b.getChannelData(0);
  for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;bgmNoiseBuf=b;return b;}
 function shaker(t,vol){const c=audioCtx,src=c.createBufferSource();src.buffer=noiseBuf();
- const f=c.createBiquadFilter();f.type='highpass';f.frequency.value=6000;
- const g=c.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0005,t+.07);
- src.connect(f);f.connect(g);g.connect(bgmMaster);src.start(t,Math.random());src.stop(t+.09);}
+ const f=c.createBiquadFilter();f.type='highpass';f.frequency.value=7000;
+ const g=c.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0004,t+.06);
+ src.connect(f);f.connect(g);g.connect(bgmBus);src.start(t,Math.random());src.stop(t+.08);}
 function startOcean(){const c=audioCtx;if(oceanGain)return;
  const src=c.createBufferSource();src.buffer=noiseBuf();src.loop=true;
- const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=420;
- oceanGain=c.createGain();oceanGain.gain.value=.016;
- const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.07;lg.gain.value=.009;
+ const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=400;
+ oceanGain=c.createGain();oceanGain.gain.value=.011;
+ const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.07;lg.gain.value=.006;
  lfo.connect(lg);lg.connect(oceanGain.gain);
- src.connect(f);f.connect(oceanGain);oceanGain.connect(bgmMaster);src.start();lfo.start();}
+ src.connect(f);f.connect(oceanGain);oceanGain.connect(bgmBus);src.start();lfo.start();}
 function bgmSchedule(){const c=audioCtx;
- while(bgmNext<c.currentTime+.3){const night=nightF>.5,song=night?BGM_NIGHT:BGM_DAY;
-  const stepDur=60/song.bpm/2,bar=(bgmStep>>3)%4,inBar=bgmStep%8,ch=song.chords[bar],t=bgmNext;
-  if(inBar===0||inBar===4)softBass(ch[0],t,night?.035:.05,stepDur*3.4);
-  if(night){if(inBar===0||inBar===3||inBar===6)ch[1].forEach((m,i)=>pluck(m,t+i*.045,.020,1.1));}
-  else{if(inBar%2===0)ch[1].forEach((m,i)=>pluck(m,t+i*.028,.026,.55));
-       if(inBar===7)ch[1].forEach((m,i)=>pluck(m,t+i*.02,.016,.4));}
-  const mel=song.mel[bgmStep%32];if(mel)pluck(mel,t,night?.040:.058,night?1.2:.7);
-  if(!night&&inBar%2===1)shaker(t,.012);if(night&&inBar===4)shaker(t,.005);
+ while(bgmNext<c.currentTime+.35){
+  const pos=bgmStep%64,inBar=pos%8,bar=(pos>>3)%8;
+  if(inBar===0||!bgmSong)bgmSong=(nightF>.5)?BGM_NIGHT:BGM_DAY; /* 小节头切换昼夜，不打断乐句 */
+  const song=bgmSong,night=song===BGM_NIGHT,stepDur=60/song.bpm/2,ch=song.chords[bar],t=bgmNext;
+  if(inBar===0){strings(ch[1],t,stepDur*8,night?.020:.015);
+   softBass(ch[0],t,night?.055:.07,stepDur*7);}
+  if(inBar===4)softBass(ch[0]+7,t,night?.030:.042,stepDur*3.6);
+  /* 钢琴分解和弦伴奏 */
+  const arpPat=[0,1,2,1];
+  if(night){if(inBar===0||inBar===4)piano(ch[1][arpPat[inBar/2%4]]+12,t,.045,1.6);}
+  else if(inBar%2===0)piano(ch[1][arpPat[(inBar/2)%4]]+12,t,.052,.9);
+  const mel=song.mel[pos];
+  if(mel)piano(mel[0],t,night?.13:.16,Math.max(.9,mel[1]*stepDur*1.5));
+  if(!night&&inBar%2===1)shaker(t,.007);
   bgmStep++;bgmNext+=stepDur;}}
 function startBGM(){if(!musicOn)return;try{const c=bgmCtx();if(c.state==='suspended')c.resume();
- bgmMaster.gain.cancelScheduledValues(c.currentTime);bgmMaster.gain.setTargetAtTime(.9,c.currentTime,.3);
+ bgmMaster.gain.cancelScheduledValues(c.currentTime);bgmMaster.gain.setTargetAtTime(.85,c.currentTime,.3);
  startOcean();if(bgmTimer)return;bgmNext=Math.max(bgmNext,c.currentTime+.06);
  bgmTimer=setInterval(bgmSchedule,110);bgmSchedule();}catch(e){}}
 function stopBGM(){if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null;}
