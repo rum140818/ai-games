@@ -137,17 +137,23 @@ function beep(f,d,type){if(!soundOn)return;try{audioCtx=audioCtx||new(window.Aud
  g.gain.setValueAtTime(.12,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+(d||.16));
  o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+(d||.16));}catch(e){}}
 
-/* ===== 背景音乐 v14：电钢琴+弦乐（慢速摇摆·歌唱性旋律） ===== */
+/* ===== 背景音乐 v15：电钢琴+弦乐（欢快明亮·跳跃旋律·轻摇摆） ===== */
 let musicOn=S.music!==false,bgmMaster=null,bgmBus=null,bgmTimer=null,bgmStep=0,bgmNext=0,bgmNoiseBuf=null,oceanGain=null,bgmSong=null;
 const mf=m=>440*Math.pow(2,(m-69)/12);
-/* 白天 76 BPM F大调：Fmaj7–Dm7–Bbmaj7–C9sus，旋律级进连贯、长音歌唱，八分音符带摇摆 */
-const BGM_DAY={bpm:76,swing:.64,
+/* 白天 112 BPM F大调：Fmaj7–Dm7–Bbmaj7–C9sus，旋律明亮跳跃、短音切分，八分音符轻摇摆不僵硬 */
+const BGM_DAY={bpm:112,swing:.58,
  chords:[[41,[53,57,60,64]],[38,[50,53,57,60]],[34,[58,62,65,69]],[36,[55,58,62,65]],
          [41,[53,57,60,64]],[38,[50,53,57,60]],[34,[58,62,65,69]],[36,[55,58,62,65]]],
- mel:{0:[69,6],6:[67,2], 8:[65,5],13:[67,3], 16:[70,6],22:[69,2], 24:[67,8],
-      32:[69,3],35:[72,3],38:[74,2], 40:[72,6],46:[69,2], 48:[70,4],52:[74,4], 56:[72,4],60:[69,4]}};
-/* 夜晚 58 BPM：Fmaj7–Am7–Dm7–Bbmaj7，旋律稀疏绵长、几乎全是长音 */
-const BGM_NIGHT={bpm:58,swing:.60,
+ mel:{0:[72,2],2:[77,1],3:[76,1],4:[74,2],6:[72,1],7:[74,1],
+      8:[74,2],10:[77,1],11:[81,1],12:[79,2],14:[77,1],15:[74,1],
+      16:[74,2],18:[70,1],19:[74,1],20:[77,2],22:[79,1],23:[77,1],
+      24:[76,2],26:[79,1],27:[76,1],28:[72,3],31:[74,1],
+      32:[77,1],33:[81,1],34:[79,1],35:[77,1],36:[74,2],38:[72,1],39:[74,1],
+      40:[77,2],42:[81,1],43:[79,1],44:[77,2],46:[74,2],
+      48:[70,1],49:[74,1],50:[77,1],51:[82,1],52:[81,2],54:[79,1],55:[77,1],
+      56:[79,2],58:[76,1],59:[74,1],60:[72,4]}};
+/* 夜晚 72 BPM：Fmaj7–Am7–Dm7–Bbmaj7，旋律稀疏绵长、几乎全是长音 */
+const BGM_NIGHT={bpm:72,swing:.56,
  chords:[[41,[53,57,60,64]],[45,[52,55,60,64]],[38,[50,53,57,60]],[34,[58,62,65,69]],
          [41,[53,57,60,64]],[45,[52,55,60,64]],[38,[50,53,57,60]],[34,[58,62,65,69]]],
  mel:{0:[65,8], 8:[64,8], 16:[62,8], 24:[65,8], 32:[69,8], 40:[67,8], 48:[65,8], 56:[64,8]}};
@@ -223,8 +229,11 @@ function bgmSchedule(){const c=audioCtx;
   /* 电钢琴稀疏点缀和弦音，不机械打拍 */
   if(inBar===3)epiano(ch[1][2]+12,t,.034*vel,stepDur*4);
   if(inBar===6&&!night)epiano(ch[1][1]+12,t,.028*vel,stepDur*3);
+  if(inBar===2&&!night)epiano(ch[1][3]+12,t,.024*vel,stepDur*2);
+  if(inBar===7&&!night)epiano(ch[1][0]+24,t,.020*vel,stepDur*2);
+  if(inBar===4&&!night)softBass(ch[0]+12,t,.030,stepDur*1.8); /* 白天八度跳音，欢快弹跳 */
   const mel=song.mel[pos];
-  if(mel)epiano(mel[0],t,(night?.115:.14)*vel,Math.max(1.4,mel[1]*stepDur*1.9)); /* 长尾连奏 */
+  if(mel)epiano(mel[0],t,(night?.115:.15)*vel,night?Math.max(1.4,mel[1]*stepDur*1.9):Math.max(.55,mel[1]*stepDur*1.6)); /* 白天短尾跳跃，夜晚长尾连奏 */
   bgmStep++;bgmNext+=stepDur*2*(inBar%2?1-song.swing:song.swing);}}
 function startBGM(){if(!musicOn)return;try{const c=bgmCtx();if(c.state==='suspended')c.resume();
  bgmMaster.gain.cancelScheduledValues(c.currentTime);bgmMaster.gain.setTargetAtTime(.80,c.currentTime,.3);
