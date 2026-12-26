@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🎮 AI 指挥部 · 五人办公室</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#dfe8ff;min-height:100vh;padding:22px 14px 44px;
+ background:radial-gradient(circle at 18% 8%,rgba(87,200,255,.20),transparent 34%),radial-gradient(circle at 84% 14%,rgba(124,92,255,.20),transparent 36%),linear-gradient(180deg,#0d1528,#16213c 58%,#101a30)}
+.wrap{max-width:1280px;margin:0 auto;position:relative;z-index:1}
+h1{text-align:center;font-size:34px;letter-spacing:3px}
+.sub{text-align:center;color:#8fa3cc;font-size:14px;margin:7px 0 16px}
+.stats{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:18px}
+.stat{background:rgba(255,255,255,.07);border:2px solid #33477a;border-radius:16px;padding:9px 26px;text-align:center;box-shadow:0 4px 0 #0a1122}
+.stat b{font-size:20px;display:block;color:#57c8ff}.stat span{font-size:12px;color:#8fa3cc}
+
+/* ===== 房间 ===== */
+.room{position:relative;border-radius:28px;overflow:hidden;border:3px solid #3d5a96;min-height:680px;padding:18px 20px 22px;
+ box-shadow:0 22px 50px rgba(0,0,0,.5),inset 0 0 90px rgba(87,200,255,.07);
+ background:linear-gradient(180deg,#22335c 0%,#2a3d6b 52%,#31477a 57%,#4a3b2e 57.4%,#3a2d22 100%)}
+.room:before{content:"";position:absolute;left:0;right:0;bottom:0;height:42.6%;pointer-events:none;
+ background:
+  repeating-linear-gradient(90deg,rgba(0,0,0,.22) 0 2px,transparent 2px 92px),
+  repeating-linear-gradient(0deg,rgba(0,0,0,.20) 0 2px,transparent 2px 34px),
+  linear-gradient(180deg,rgba(255,205,140,.16),rgba(0,0,0,.28));
+ transform:perspective(520px) rotateX(24deg);transform-origin:bottom}
+.room:after{content:"";position:absolute;left:0;right:0;top:57%;height:7px;background:#57c8ff;opacity:.5;box-shadow:0 0 18px #57c8ff;pointer-events:none}
+.ceiling-lights{position:relative;z-index:6;text-align:center;font-size:19px;letter-spacing:64px;margin:-4px 0 10px;text-shadow:0 0 16px #ffe9a8}
+
+/* 落地窗 */
+.windows{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;height:238px}
+.pane{position:relative;overflow:hidden;border:7px solid #1b2947;border-radius:16px;
+ background:linear-gradient(180deg,#0a1230 0%,#16265c 55%,#2c3f7d 100%);box-shadow:inset 0 0 34px rgba(0,0,0,.55)}
+.pane:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.10) 0 18%,transparent 32%)}
+.moon{position:absolute;top:18px;right:22px;width:42px;height:42px;border-radius:50%;background:#fff3b0;box-shadow:0 0 28px #fff3b0,0 0 60px rgba(255,243,176,.5)}
+.moon:after{content:"";position:absolute;top:5px;left:9px;width:9px;height:9px;border-radius:50%;background:rgba(210,185,110,.55);box-shadow:14px 13px 0 -2px rgba(210,185,110,.5)}
+.star{position:absolute;width:3.5px;height:3.5px;border-radius:50%;background:#fff;animation:tw 1.7s infinite alternate}
+@keyframes tw{from{opacity:.25;transform:scale(.7)}to{opacity:1;transform:scale(1.3)}}
+.skyline{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;gap:3px;padding:0 4px}
+.bldg{flex:1;background:#0b1531;border-top:2px solid #2c4476;position:relative}
+.bldg i{position:absolute;width:5px;height:6px;background:#ffd76e;border-radius:1px;box-shadow:0 0 6px #ffd76e}
+.bldg i.off{background:#22335c;box-shadow:none}
+
+/* 墙面行：白板 / 时钟 / 书架 */
+.wallrow{position:relative;z-index:6;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin:16px 2px 4px}
+.whiteboard{background:#eef4ff;color:#22335c;border:5px solid #8a97ad;border-radius:12px;padding:10px 16px;font-size:13.5px;line-height:1.8;transform:rotate(-1deg);box-shadow:0 8px 18px rgba(0,0,0,.35)}
+.whiteboard b{color:#1c5fd6;font-size:15px}
+.whiteboard .done-line{text-decoration:line-through;color:#7a8aa5}
+.clock{flex:none;width:74px;height:74px;border-radius:50%;background:#eaf2ff;border:6px solid #57c8ff;position:relative;box-shadow:0 8px 18px rgba(0,0,0,.35)}
+.clock:before{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#22335c;z-index:3}
+.clock i{position:absolute;left:50%;bottom:50%;transform-origin:bottom center;border-radius:3px}
+.clock .h{width:5px;height:19px;margin-left:-2.5px;background:#22335c}
+.clock .m{width:3.5px;height:27px;margin-left:-1.75px;background:#e2543e}
+.shelf{text-align:right;font-size:27px;line-height:1.45;text-shadow:0 4px 6px rgba(0,0,0,.35)}
+.shelf .plank{height:8px;background:linear-gradient(180deg,#c98a5e,#a96f42);border-radius:4px;margin:2px 0 6px;box-shadow:0 4px 8px rgba(0,0,0,.35)}
+
+/* ===== 分区 ===== */
+.zones{position:relative;z-index:5;display:grid;grid-template-columns:minmax(0,1fr) 302px;gap:22px;margin-top:14px;align-items:start}
+.zone-label{display:inline-block;font-size:15px;font-weight:800;letter-spacing:2px;color:#0d1528;background:linear-gradient(90deg,#57c8ff,#6ee7a8);padding:5px 18px;border-radius:99px;box-shadow:0 4px 0 rgba(0,0,0,.35);margin-bottom:12px}
+.rest .zone-label{background:linear-gradient(90deg,#f2a541,#ffd76e)}
+.desks{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.station{text-align:center;position:relative;min-width:0}
+.bubble{position:relative;display:inline-block;max-width:100%;background:#f2f7ff;color:#26335c;font-size:12px;font-weight:600;
+ border:2.5px solid var(--c);border-radius:15px;padding:7px 9px;line-height:1.45;min-height:48px;word-break:break-word;
+ box-shadow:0 6px 14px rgba(0,0,0,.3);animation:pop .5s cubic-bezier(.34,1.56,.64,1),floaty 3s .5s infinite ease-in-out;z-index:8}
+.bubble:after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-7px;border:7px solid transparent;border-top-color:var(--c);border-bottom:none}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.person{position:relative;height:158px;margin-top:8px}
+.person svg{height:158px;width:auto;max-width:100%;filter:drop-shadow(0 7px 7px rgba(0,0,0,.35))}
+.inner{height:100%}
+.working .inner{animation:bob .45s infinite alternate}
+.thinking .inner{animation:sway 1.8s infinite ease-in-out;transform-origin:50% 90%}
+.done .inner{animation:hop .5s infinite alternate}
+.idle .inner{animation:breathe 2.6s infinite ease-in-out}
+.offline .inner{opacity:.5;filter:grayscale(.75)}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes hop{from{transform:translateY(0)}to{transform:translateY(-13px)}}
+@keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+.working .arm-l{animation:typeL .26s infinite alternate;transform-origin:38px 92px}
+.working .arm-r{animation:typeR .3s infinite alternate;transform-origin:82px 92px}
+@keyframes typeL{from{transform:rotate(-6deg)}to{transform:rotate(9deg)}}
+@keyframes typeR{from{transform:rotate(6deg)}to{transform:rotate(-9deg)}}
+.zzz{position:absolute;top:0;right:8%;font-size:21px;z-index:8;animation:floaty 2.2s infinite}
+.spark{position:absolute;font-size:15px;z-index:8;animation:tw 1.3s infinite alternate}
+
+/* 桌子 */
+.desk{position:relative;height:62px;margin-top:-36px;z-index:7}
+.desk .top{height:15px;border-radius:8px;background:linear-gradient(180deg,#e8b07e,#d1945c);box-shadow:0 4px 0 #a96f42}
+.desk .leg{position:absolute;top:15px;width:10px;height:47px;background:#a96f42;border-radius:3px}
+.monitor{position:absolute;left:50%;bottom:15px;width:76px;height:52px;margin-left:-38px;background:#141d38;
+ border:5px solid #33477a;border-radius:10px;overflow:hidden;text-align:left;padding:5px 7px;box-shadow:0 0 18px rgba(87,200,255,.5)}
+.monitor span{display:block;height:4.5px;border-radius:3px;background:#6ee7a8;margin:3.5px 0;animation:code 1s infinite alternate}
+.monitor span:nth-child(2){width:70%;background:#8fd3ff}.monitor span:nth-child(3){width:88%;background:#ffd76e}
+.monitor span:nth-child(4){width:52%;background:#ff9ec2}
+@keyframes code{from{opacity:.3}to{opacity:1}}
+.coffee{position:absolute;right:4%;bottom:15px;font-size:20px}
+.coffee i{position:absolute;left:7px;top:-12px;width:4px;height:11px;border-radius:3px;background:rgba(255,255,255,.85);animation:steam 1.6s infinite}
+@keyframes steam{0%{transform:translateY(3px);opacity:0}45%{opacity:.95}100%{transform:translateY(-8px);opacity:0}}
+.plush{position:absolute;left:4%;bottom:15px;font-size:21px}
+.name{font-weight:800;font-size:16.5px;margin-top:9px;text-shadow:0 2px 4px rgba(0,0,0,.4)}
+.role{font-size:11px;color:#b9c8e8;line-height:1.4;min-height:15px}
+.badge{display:inline-block;margin-top:5px;font-size:11.5px;font-weight:700;padding:3px 12px;border-radius:99px;background:#33477a;color:#dfe8ff}
+.badge.working{background:#ffe1a8;color:#9a6200}.badge.thinking{background:#d3d8ff;color:#3a4a9e}
+.badge.done{background:#c9f2dc;color:#177245}.badge.offline{background:#4a5568;color:#cbd5e0}
+
+/* 休息区 */
+.rest{position:relative;text-align:center;padding-top:2px}
+.tv{margin:2px auto 10px;width:230px;max-width:100%;background:#0b1226;border:6px solid #33477a;border-radius:14px;padding:8px;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.tv .screen{height:104px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:44px;
+ background:linear-gradient(135deg,#1c5fd6,#12a594 55%,#57c8ff);animation:tvglow 3.2s infinite alternate}
+@keyframes tvglow{from{filter:brightness(.92)}to{filter:brightness(1.14)}}
+.tv .stand{width:70px;height:9px;margin:7px auto 0;background:#33477a;border-radius:4px}
+.sofa{font-size:104px;line-height:1.05;filter:drop-shadow(0 12px 12px rgba(0,0,0,.4));animation:breathe 3.4s infinite ease-in-out}
+.rest-rug{margin:-16px auto 8px;width:88%;height:54px;border-radius:50%;
+ background:radial-gradient(ellipse at center,#33507e 0 42%,#2a4470 43% 68%,#22365c 69%);opacity:.92}
+.rest-items{font-size:31px;letter-spacing:14px;text-shadow:0 5px 7px rgba(0,0,0,.4)}
+.rest-note{font-size:12.5px;color:#b9c8e8;margin-top:7px}
+.plant{position:absolute;font-size:42px;filter:drop-shadow(0 5px 5px rgba(0,0,0,.35))}
+.cat{position:absolute;bottom:8px;left:24px;font-size:30px;z-index:9;animation:catwalk 26s linear infinite;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+@keyframes catwalk{0%{left:24px;transform:scaleX(1)}48%{left:calc(100% - 76px);transform:scaleX(1)}52%{left:calc(100% - 76px);transform:scaleX(-1)}98%{left:24px;transform:scaleX(-1)}100%{left:24px;transform:scaleX(1)}}
+
+/* 下方列表 */
+h2{font-size:18px;margin:26px 0 11px}
+.chat,.feed{background:rgba(255,255,255,.06);border:2px solid #33477a;border-radius:18px;padding:12px 18px;box-shadow:0 5px 0 #0a1122}
+.msg{display:flex;gap:10px;margin:11px 0;align-items:flex-start}
+.msg .ava{font-size:26px}.msg .who{font-size:11.5px;color:#57c8ff;font-weight:700;margin-bottom:2px}
+.msg .txt{background:#232f52;border:1.5px solid #33477a;border-radius:4px 15px 15px 15px;padding:8px 12px;font-size:14px;line-height:1.55;max-width:86%}
+.msg time{font-size:11px;color:#8fa3cc;font-weight:400}
+.feed div{padding:9px 0;border-bottom:1.5px dashed #33477a;font-size:14px}
+.feed div:last-child{border-bottom:none}
+.feed time{color:#57c8ff;font-size:12px;font-weight:700;margin-right:10px}
+.foot{text-align:center;color:#8fa3cc;font-size:12px;margin-top:16px}
+
+/* ===== 移动端 ===== */
+@media(max-width:900px){
+ .zones{grid-template-columns:1fr}
+ .room{min-height:1020px}
+ .rest{margin-top:26px;border-top:2px dashed rgba(143,163,204,.45);padding-top:20px}
+ .windows{height:190px;gap:9px}
+}
+@media(max-width:640px){
+ body{padding:14px 8px 34px}h1{font-size:26px}
+ .room{min-height:1080px;padding:14px 12px 20px}
+ .windows{height:158px;gap:7px}.pane{border-width:5px}
+ .desks{grid-template-columns:repeat(3,1fr);gap:14px 8px}
+ .bubble{font-size:10.5px;min-height:42px}
+ .person{height:122px}.person svg{height:122px}
+ .monitor{width:62px;height:44px;margin-left:-31px}
+ .whiteboard{font-size:11.5px;padding:8px 11px}
+ .shelf{display:none}
+ .clock{width:58px;height:58px;border-width:5px}
+ .sofa{font-size:92px}
+ .ceiling-lights{letter-spacing:34px}
+}
+</style></head><body><div class="wrap">
+<h1>🎮 AI 指挥部</h1>
+<div class="sub">多多指挥 · DeepSeek 干活 · 豆包写文案 · 硅基流动聚合 · 千问额度担当 —— bit 老板的 AI 团队</div>
+<div class="stats">
+<div class="stat"><b id="balance">-</b><span>团队余额</span></div>
+<div class="stat"><b id="spend">-</b><span>今日花费</span></div>
+<div class="stat"><b id="tasks">-</b><span>今日完成</span></div>
+</div>
+
+<div class="room">
+<div class="ceiling-lights">💡💡💡💡💡</div>
+<div class="windows" id="windows">
+<div class="pane"></div><div class="pane"></div><div class="pane"></div><div class="pane"></div>
+</div>
+<div class="wallrow">
+<div class="whiteboard"><b>📌 今日目标</b><br>· 把游戏做大做深<br>· 羊毛薅到手<br><span class="done-line">· 团队扩到五人</span><br>· 老板满意 ✨</div>
+<div class="clock"><i class="h" id="hh"></i><i class="m" id="mm"></i></div>
+<div class="shelf">📚🧸🏆<div class="plank"></div>🌱📦🎲<div class="plank"></div></div>
+</div>
+
+<div class="zones">
+<section class="work">
+<span class="zone-label">💻 工作区</span>
+<div class="desks" id="desks"></div>
+</section>
+<section class="rest">
+<span class="zone-label">🛋️ 休息区</span>
+<div class="tv"><div class="screen">🎮</div><div class="stand"></div></div>
+<div class="sofa">🛋️</div>
+<div class="rest-rug"></div>
+<div class="rest-items">🎮🍕🥤</div>
+<div class="rest-note">干完活来这儿瘫一会儿 · 猫在巡逻 🐈</div>
+<div class="plant" style="left:-6px;bottom:34px">🪴</div>
+<div class="plant" style="right:-4px;bottom:34px">🌵</div>
+</section>
+</div>
+<div class="cat">🐈</div>
+</div>
+
+<h2>💬 团队对话直播</h2>
+<div class="chat" id="chat"></div>
+<h2>📋 动态流水</h2>
+<div class="feed" id="feed"></div>
+<div class="foot" id="foot">加载中…</div>
+</div>
+<script>
+var LABEL={idle:"☕ 空闲待命",working:"⌨️ 埋头干活",thinking:"💭 思考中",done:"🎉 已交活",offline:"💤 离线"};
+var PLUSH={duoduo:"🧭",deepseek:"🐋",doubao:"🧸",siliconflow:"🧪",qwen:"🌊"};
+/* 五人造型：发型 hair 样式 + 配色 */
+var LOOK={
+ duoduo:{c:"#e2543e",hair:"#23283d",shirt:"#e2543e",pants:"#2c3a5e",shoes:"#f2f7ff",skin:"#ffd9b8",style:"spiky"},
+ deepseek:{c:"#2f6fed",hair:"#2f6fed",shirt:"#3a5a9e",pants:"#26335c",shoes:"#57c8ff",skin:"#ffe3cf",style:"sweep"},
+ doubao:{c:"#f2a541",hair:"#6a4426",shirt:"#f2a541",pants:"#5e4028",shoes:"#e2543e",skin:"#ffd2a8",style:"cap"},
+ siliconflow:{c:"#7c5cff",hair:"#7c5cff",shirt:"#4a3a8e",pants:"#2c2450",shoes:"#b9a5ff",skin:"#ffe3cf",style:"mohawk"},
+ qwen:{c:"#12a594",hair:"#0f7a6d",shirt:"#12a594",pants:"#1e4a52",shoes:"#f2f7ff",skin:"#ffd9b8",style:"bun"}};
+
+function hairSVG(L){
+ switch(L.style){
+ case "spiky": /* 多多：黑刺猬头 + 耳机 */
+  return '<polygon points="27,44 30,20 40,34 45,12 55,29 62,10 69,29 79,14 83,34 92,22 93,46 84,34 72,40 60,33 47,40 36,34" fill="'+L.hair+'"/>'+
+  '<path d="M26,52 Q28,16 60,15 Q92,16 94,52" fill="none" stroke="#141c33" stroke-width="7" stroke-linecap="round"/>'+
+  '<rect x="17" y="44" width="15" height="26" rx="7" fill="#141c33"/><rect x="88" y="44" width="15" height="26" rx="7" fill="#141c33"/>'+
+  '<rect x="20" y="50" width="9" height="14" rx="4" fill="#e2543e"/><rect x="91" y="50" width="9" height="14" rx="4" fill="#e2543e"/>';
+ case "sweep": /* DeepSeek：蓝发侧分 + 眼镜 */
+  return '<path d="M26,50 Q24,14 60,13 Q96,14 94,50 Q94,34 78,30 Q52,24 36,36 Q28,42 26,50Z" fill="'+L.hair+'"/>'+
+  '<g fill="rgba(170,215,255,.25)" stroke="#1b2947" stroke-width="3.5">'+
+  '<rect x="33" y="44" width="23" height="19" rx="6"/><rect x="64" y="44" width="23" height="19" rx="6"/></g>'+
+  '<path d="M56,50 h8 M33,48 l-7,-3 M87,48 l7,-3" stroke="#1b2947" stroke-width="3.5" fill="none"/>';
+ case "cap": /* 豆包：棕发 + 红棒球帽 */
+  return '<path d="M27,58 Q24,26 44,20 L44,58 Q34,62 27,58Z M93,58 Q96,26 76,20 L76,58 Q86,62 93,58Z" fill="'+L.hair+'"/>'+
+  '<path d="M28,40 Q30,12 60,12 Q90,12 92,40Z" fill="#d63a2e"/>'+
+  '<ellipse cx="60" cy="41" rx="42" ry="8" fill="#b52a20"/><circle cx="60" cy="13" r="5" fill="#b52a20"/>'+
+  '<path d="M60,13 Q44,22 40,39 M60,13 Q76,22 80,39" stroke="#b52a20" stroke-width="2.5" fill="none"/>';
+ case "mohawk": /* 硅基流动：紫色莫霍克 */
+  return '<path d="M27,52 Q27,24 44,18 L44,36 Q33,38 27,52Z M93,52 Q93,24 76,18 L76,36 Q87,38 93,52Z" fill="#3a2a6e"/>'+
+  '<polygon points="46,38 48,8 56,26 61,4 67,26 74,10 75,38 66,30 60,36 53,30" fill="'+L.hair+'"/>';
+ case "bun": /* 千问：青色丸子头 */
+  return '<circle cx="60" cy="9" r="11" fill="'+L.hair+'"/><circle cx="60" cy="9" r="4.5" fill="#12a594"/>'+
+  '<path d="M26,52 Q24,16 60,15 Q96,16 94,52 Q92,32 76,29 Q60,36 44,29 Q28,32 26,52Z" fill="'+L.hair+'"/>';
+ }
+ return "";
+}
+function personSVG(m){
+ var L=LOOK[m.id]||LOOK.duoduo;
+ return '<svg viewBox="0 0 120 160" role="img" aria-label="'+m.name+'">'+
+ /* 腿 + 鞋 */
+ '<rect x="42" y="116" width="14" height="30" rx="5" fill="'+L.pants+'"/>'+
+ '<rect x="64" y="116" width="14" height="30" rx="5" fill="'+L.pants+'"/>'+
+ '<ellipse cx="47" cy="150" rx="12" ry="6" fill="'+L.shoes+'"/><ellipse cx="73" cy="150" rx="12" ry="6" fill="'+L.shoes+'"/>'+
+ /* 手臂（在身体后层伸向桌子） */
+ '<g class="arm-l"><rect x="16" y="86" width="30" height="13" rx="6.5" fill="'+L.shirt+'" transform="rotate(38 38 92)"/><circle cx="24" cy="112" r="7" fill="'+L.skin+'"/></g>'+
+ '<g class="arm-r"><rect x="74" y="86" width="30" height="13" rx="6.5" fill="'+L.shirt+'" transform="rotate(-38 82 92)"/><circle cx="96" cy="112" r="7" fill="'+L.skin+'"/></g>'+
+ /* 身体 */
+ '<rect x="34" y="80" width="52" height="44" rx="15" fill="'+L.shirt+'"/>'+
+ '<polygon points="48,80 72,80 60,94" fill="#f2f7ff"/>'+
+ '<rect x="34" y="108" width="52" height="7" fill="rgba(0,0,0,.16)"/>'+
+ /* 头 */
+ '<circle cx="26" cy="52" r="8" fill="'+L.skin+'"/><circle cx="94" cy="52" r="8" fill="'+L.skin+'"/>'+
+ '<circle cx="60" cy="50" r="34" fill="'+L.skin+'"/>'+
+ /* 脸 */
+ '<ellipse cx="47" cy="54" rx="4.6" ry="6.4" fill="#26335c"/><ellipse cx="73" cy="54" rx="4.6" ry="6.4" fill="#26335c"/>'+
+ '<circle cx="48.6" cy="51.4" r="1.7" fill="#fff"/><circle cx="74.6" cy="51.4" r="1.7" fill="#fff"/>'+
+ '<path d="M40,44 q7,-4 14,0 M66,44 q7,-4 14,0" stroke="#5e4028" stroke-width="2.6" fill="none" stroke-linecap="round"/>'+
+ '<ellipse cx="38" cy="65" rx="6" ry="3.4" fill="rgba(255,150,120,.4)"/><ellipse cx="82" cy="65" rx="6" ry="3.4" fill="rgba(255,150,120,.4)"/>'+
+ '<path d="M53,66 q7,6 14,0" stroke="#b5522e" stroke-width="3" fill="none" stroke-linecap="round"/>'+
+ hairSVG(L)+
+ '</svg>';
+}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(ch){
+ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]})}
+function station(m){
+ var L=LOOK[m.id]||LOOK.duoduo;
+ return '<div class="station '+esc(m.status)+'" style="--c:'+L.c+'">'+
+ '<div class="bubble">'+esc(m.task)+'</div>'+
+ '<div class="person"><div class="inner">'+
+ (m.status==="offline"?'<div class="zzz">💤</div>':"")+
+ (m.status==="done"?'<span class="spark" style="top:4px;left:10%">✨</span><span class="spark" style="top:24px;right:8%;animation-delay:.4s">⭐</span>':"")+
+ personSVG(m)+
+ '</div></div>'+
+ '<div class="desk"><div class="plush">'+(PLUSH[m.id]||"🧭")+'</div>'+
+ '<div class="monitor"><span></span><span></span><span></span><span></span></div>'+
+ '<div class="coffee">☕<i></i></div><div class="top"></div>'+
+ '<div class="leg" style="left:8%"></div><div class="leg" style="right:8%"></div></div>'+
+ '<div class="name">'+esc(m.emoji)+" "+esc(m.name)+'</div><div class="role">'+esc(m.role)+'</div>'+
+ '<span class="badge '+esc(m.status)+'">'+(LABEL[m.status]||esc(m.status))+'</span></div>';
+}
+function render(s){
+ document.getElementById("balance").textContent=s.balance;
+ document.getElementById("spend").textContent=s.spend;
+ document.getElementById("tasks").textContent=s.tasks+" 单";
+ document.getElementById("desks").innerHTML=(s.members||[]).map(station).join("");
+ document.getElementById("chat").innerHTML=(s.dialogues||[]).map(function(d){
+  return '<div class="msg"><div class="ava">'+esc(d.emoji)+'</div><div><div class="who">'+esc(d.who)+' <time>'+esc(d.time)+'</time></div><div class="txt">'+esc(d.text)+'</div></div></div>'}).join("")||'<div style="color:#8fa3cc;font-size:14px">暂无对话</div>';
+ document.getElementById("feed").innerHTML=(s.activities||[]).map(function(a){
+  return '<div><time>'+esc(a.time)+'</time>'+esc(a.text)+'</div>'}).join("");
+ document.getElementById("foot").textContent="状态更新于 "+s.updated+" · 每 10 秒自动刷新";
+}
+function load(){fetch("state.json?t="+Date.now()).then(function(r){return r.json()}).then(render)
+ .catch(function(){document.getElementById("foot").textContent="状态文件加载失败，稍后自动重试"})}
+function tick(){var d=new Date();
+ document.getElementById("hh").style.transform="rotate("+((d.getHours()%12)*30+d.getMinutes()*.5)+"deg)";
+ document.getElementById("mm").style.transform="rotate("+(d.getMinutes()*6)+"deg)";}
+/* 生成窗外星空 + 城市天际线（亮灯窗户） */
+(function(){
+ var panes=document.querySelectorAll(".pane");
+ panes.forEach(function(pane,pi){
+  var html="";
+  if(pi===2)html+='<div class="moon"></div>';
+  for(var i=0;i<16;i++){
+   html+='<span class="star" style="top:'+(4+Math.random()*46)+'%;left:'+(3+Math.random()*93)+'%;animation-delay:'+(Math.random()*1.6).toFixed(2)+'s"></span>';
+  }
+  html+='<div class="skyline">';
+  for(var b=0;b<7;b++){
+   var h=34+Math.random()*58;
+   html+='<div class="bldg" style="height:'+h.toFixed(0)+'px">';
+   var rows=Math.floor(h/15);
+   for(var r=0;r<rows;r++)for(var c=0;c<2;c++){
+    if(Math.random()<.62)html+='<i class="'+(Math.random()<.3?"off":"")+'" style="top:'+(6+r*14)+'px;left:'+(5+c*13)+'px"></i>';
+   }
+   html+='</div>';
+  }
+  html+='</div>';
+  pane.innerHTML=html;
+ });
+})();
+load();setInterval(load,10000);tick();setInterval(tick,30000);
+</script></body></html>

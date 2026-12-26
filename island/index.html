@@ -1,0 +1,1251 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>海岛度假村</title>
+<style>
+:root{
+  --bg:#e8f7f4; --card:#ffffff; --card2:#f2fbf8; --ink:#123a3a; --muted:#5b7d7a;
+  --teal:#0aa6a6; --teal-d:#077f83; --coral:#ff7a59; --sun:#ffb020; --pink:#ff5d8f;
+  --line:#d7ece7; --good:#17a673; --bad:#e5484d; --shadow:0 8px 24px rgba(7,90,90,.12);
+  --radius:18px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0a1e2a; --card:#12303e; --card2:#0f2a38; --ink:#e6f6f3; --muted:#9fc4bd;
+    --line:#1e4553; --shadow:0 8px 24px rgba(0,0,0,.35); }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  background:var(--bg);color:var(--ink);
+  padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 76px)}
+button{font-family:inherit;cursor:pointer;border:none;min-height:40px}
+button:disabled{cursor:not-allowed;opacity:.55}
+h2{font-size:19px;margin:4px 0 10px} h3{font-size:16px;margin:18px 0 8px}
+p{line-height:1.55}
+#splash{position:fixed;inset:0;z-index:140;background:linear-gradient(180deg,#7fd8f7,#0aa6a6);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;
+  transition:opacity .5s;font-size:20px;font-weight:700}
+#splash .big{font-size:64px;animation:bob 1.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-12px) rotate(4deg)}}
+.topbar{position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--card) 92%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+  padding:calc(env(safe-area-inset-top,0px) + 8px) 14px 8px}
+.topbar-in{max-width:1280px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.brand{font-weight:900;font-size:19px;margin-right:4px;white-space:nowrap}
+.brand .stars{color:var(--sun);font-size:14px;letter-spacing:1px}
+.res{display:flex;gap:8px;flex-wrap:wrap;flex:1}
+.pill{background:var(--card2);border:1px solid var(--line);border-radius:999px;
+  padding:6px 12px;font-size:14px;font-weight:700;white-space:nowrap;display:flex;gap:6px;align-items:center}
+.pill small{color:var(--muted);font-weight:600}
+.pill.money{color:var(--teal-d)} @media(prefers-color-scheme:dark){.pill.money{color:#3fe0c5}}
+main{max-width:1280px;margin:0 auto;padding:14px;display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:980px){ main{grid-template-columns:minmax(420px,5fr) 7fr;align-items:start}
+  body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  .leftcol{position:sticky;top:76px} }
+/* ---------- Scene ---------- */
+.scene{position:relative;height:340px;border-radius:24px;overflow:hidden;box-shadow:var(--shadow);
+  background:linear-gradient(180deg,var(--sky1,#5ec8f2) 0%,var(--sky2,#b8ecff) 46%,#2ec4b6 47%,#0e9bb5 68%,#ffe3a3 69%,#ffd98a 100%);
+  transition:background 2s;user-select:none}
+@media(max-width:560px){.scene{height:290px}}
+.sun{position:absolute;width:64px;height:64px;border-radius:50%;font-size:52px;line-height:64px;text-align:center;
+  filter:drop-shadow(0 0 18px rgba(255,200,60,.9));transition:left 2s,top 2s;z-index:2}
+.cloud{position:absolute;font-size:44px;opacity:.95;z-index:2;animation:drift linear infinite;pointer-events:none}
+@keyframes drift{from{transform:translateX(-90px)}to{transform:translateX(560px)}}
+.waves{position:absolute;left:0;right:0;top:55%;height:60px;z-index:3;pointer-events:none;overflow:hidden}
+.waves svg{width:200%;height:100%;animation:waveMove 7s linear infinite}
+.waves.w2{top:60%;opacity:.55}.waves.w2 svg{animation-duration:11s;animation-direction:reverse}
+@keyframes waveMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.boat{position:absolute;top:52%;font-size:30px;z-index:3;animation:sail 26s ease-in-out infinite alternate;pointer-events:none}
+@keyframes sail{from{left:4%}to{left:82%}}
+.palm{position:absolute;bottom:52px;font-size:74px;z-index:5;transform-origin:bottom center;
+  animation:sway 4s ease-in-out infinite;pointer-events:none}
+.palm.r{right:2px;animation-delay:-2s;transform:scaleX(-1)}
+.palm.l{left:0}
+@keyframes sway{0%,100%{rotate:-2deg}50%{rotate:2.5deg}}
+.buildings{position:absolute;left:44px;right:44px;bottom:64px;z-index:4;display:flex;flex-wrap:wrap;
+  gap:2px 6px;justify-content:center;align-items:flex-end;pointer-events:none}
+.bld{position:relative;text-align:center;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.bld .ic{display:block;filter:drop-shadow(0 3px 3px rgba(0,60,60,.3))}
+.bld .ct{position:absolute;top:-6px;right:-10px;background:var(--coral);color:#fff;font-size:11px;
+  font-weight:800;border-radius:999px;padding:1px 6px}
+@keyframes pop{from{transform:scale(0) translateY(16px)}to{transform:scale(1)}}
+.walker{position:absolute;bottom:26px;font-size:26px;z-index:6;pointer-events:none;
+  animation:walk linear forwards}
+@keyframes walk{from{transform:translateX(-40px)}to{transform:translateX(560px)}}
+.scene-tag{position:absolute;top:10px;left:12px;z-index:7;background:rgba(0,50,60,.45);color:#fff;
+  border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;backdrop-filter:blur(4px)}
+.scene-tag2{left:auto;right:12px}
+.no-anim .cloud,.no-anim .waves svg,.no-anim .boat,.no-anim .palm,.no-anim .walker{animation:none!important}
+@media(prefers-reduced-motion:reduce){.cloud,.waves svg,.boat,.palm{animation:none}}
+.under-scene{margin-top:12px;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin-bottom:12px}
+.meter{font-size:13px;font-weight:700}
+.meter .bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:4px}
+.meter .fill{height:100%;border-radius:99px;transition:width .6s}
+.fill.sat{background:linear-gradient(90deg,#ff5d8f,#ffb020)}
+.fill.rep{background:linear-gradient(90deg,#0aa6a6,#3fe0c5)}
+.meter small{color:var(--muted);font-weight:600}
+#clickBtn{width:100%;padding:16px;border-radius:18px;font-size:21px;font-weight:900;color:#fff;
+  background:linear-gradient(135deg,#ff7a59,#ff5d8f);box-shadow:0 10px 22px rgba(255,93,143,.4);
+  transition:transform .08s;position:relative}
+#clickBtn:active{transform:scale(.97)}
+#clickBtn small{display:block;font-size:13px;font-weight:700;opacity:.92;margin-top:3px}
+.feed{margin-top:10px;font-size:13.5px;color:var(--muted);min-height:40px;line-height:1.5}
+.feed b{color:var(--ink)}
+.float-num{position:fixed;z-index:120;font-weight:900;font-size:21px;color:var(--coral);
+  pointer-events:none;text-shadow:0 2px 0 #fff;animation:floatUp 1.1s ease-out forwards}
+@keyframes floatUp{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(-84px) scale(1.25)}}
+/* ---------- Tabs ---------- */
+.tabs{display:flex;gap:6px;position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--card);
+  border-top:1px solid var(--line);padding:6px 8px calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 6px)}
+.tabs button{flex:1;background:transparent;border-radius:14px;font-size:13px;font-weight:800;color:var(--muted);
+  padding:6px 2px;min-height:52px;position:relative}
+.tabs button .tic{display:block;font-size:21px;line-height:1.15}
+.tabs button.on{background:linear-gradient(135deg,#0aa6a6,#2ec4b6);color:#fff}
+.tabs .dot{position:absolute;top:4px;right:calc(50% - 22px);width:10px;height:10px;border-radius:50%;
+  background:var(--coral);border:2px solid var(--card)}
+@media(min-width:980px){.tabs{position:static;border:none;background:transparent;padding:0;margin-bottom:12px}
+  .tabs button{background:var(--card);box-shadow:var(--shadow);min-height:56px}}
+.panel{display:none}.panel.on{display:block;animation:fadeIn .25s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
+.seg{display:inline-flex;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.seg button{border-radius:999px;padding:6px 16px;font-weight:800;background:transparent;color:var(--muted);min-height:36px}
+.seg button.on{background:var(--teal);color:#fff}
+.row-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.hint{color:var(--muted);font-size:13px;line-height:1.55}
+/* facility cards */
+.fac{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:12px 14px;margin-bottom:10px;position:relative;overflow:hidden}
+.fac .ic{font-size:40px;width:58px;height:58px;flex:none;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(145deg,#d9f7ee,#bdeffb);border-radius:16px}
+@media(prefers-color-scheme:dark){.fac .ic{background:linear-gradient(145deg,#17424f,#123a4d)}}
+.fac .mid{flex:1;min-width:0}
+.fac .nm{font-weight:900;font-size:16px}
+.fac .nm .cnt{color:var(--coral)}
+.tag{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+.tag.zone{background:#e0f5f1;color:#077f83}.tag.lock{background:#ffe4de;color:#c93a22}
+@media(prefers-color-scheme:dark){.tag.zone{background:#17424f;color:#3fe0c5}.tag.lock{background:#4d2620;color:#ffab91}}
+.fac .desc{font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.45}
+.fac .prod{font-size:13px;font-weight:800;color:var(--teal-d);margin-top:3px}
+@media(prefers-color-scheme:dark){.fac .prod{color:#3fe0c5}}
+.mile{height:6px;background:var(--line);border-radius:99px;margin-top:6px;overflow:hidden;max-width:220px}
+.mile i{display:block;height:100%;background:var(--sun);border-radius:99px}
+.buy{flex:none;background:linear-gradient(135deg,#0aa6a6,#2ec4b6);color:#fff;border-radius:14px;
+  padding:10px 14px;font-weight:900;font-size:15px;min-width:104px;box-shadow:0 6px 14px rgba(10,166,166,.35)}
+.buy small{display:block;font-size:11.5px;font-weight:700;opacity:.9}
+.buy:disabled{background:#d3e4e0;color:#3d5c57;box-shadow:none;opacity:1}
+.fac.locked{opacity:.75}.fac.locked .ic{filter:grayscale(1)}
+.zone-title{font-size:15px;font-weight:900;margin:18px 2px 8px;color:var(--teal-d)}
+@media(prefers-color-scheme:dark){.zone-title{color:#3fe0c5}}
+/* staff */
+.staff-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px}
+.staff{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px;text-align:center;
+  border-top:5px solid #b9cdc9}
+.staff.rR{border-top-color:#3fa7ff}.staff.rSR{border-top-color:#b45cff}.staff.rSSR{border-top-color:var(--sun)}
+.staff .ava{font-size:44px;line-height:1.2}
+.staff.locked .ava{filter:grayscale(1) brightness(.4);opacity:.5}
+.staff .nm{font-weight:900}.staff .role{font-size:12px;color:var(--muted)}
+.rar{font-size:11px;font-weight:900;letter-spacing:1px}
+.rar.N{color:#8aa}.rar.R{color:#3fa7ff}.rar.SR{color:#b45cff}.rar.SSR{color:#e89400}
+.staff .bonus{font-size:12.5px;font-weight:700;margin:6px 0;color:var(--teal-d)}
+@media(prefers-color-scheme:dark){.staff .bonus{color:#3fe0c5}}
+.energy{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0}
+.energy i{display:block;height:100%;background:linear-gradient(90deg,#ffb020,#ff7a59);transition:width .5s}
+.staff .btns{display:flex;gap:6px}
+.staff .btns button{flex:1;border-radius:10px;font-weight:800;font-size:13px;padding:7px 2px;min-height:38px}
+.btn-soft{background:var(--card2);border:1px solid var(--line);color:var(--ink)}
+.btn-main{background:linear-gradient(135deg,#0aa6a6,#2ec4b6);color:#fff}
+.btn-coral{background:linear-gradient(135deg,#ff7a59,#ff5d8f);color:#fff}
+.btn-gold{background:linear-gradient(135deg,#ffb020,#ff8a3d);color:#fff}
+.big-btn{width:100%;padding:14px;border-radius:16px;font-size:17px;font-weight:900;margin:6px 0}
+.big-btn small{display:block;font-size:12.5px;font-weight:700;opacity:.92;margin-top:2px}
+/* quest / list rows */
+.qrow{display:flex;gap:10px;align-items:center;background:var(--card2);border:1px solid var(--line);
+  border-radius:14px;padding:11px 13px;margin-bottom:9px}
+.qrow .ic{font-size:26px;flex:none}
+.qrow .mid{flex:1;min-width:0}.qrow .t{font-weight:800;font-size:14.5px}
+.qrow .p{font-size:12.5px;color:var(--muted)}
+.qbar{height:7px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:5px}
+.qbar i{display:block;height:100%;background:linear-gradient(90deg,#0aa6a6,#3fe0c5)}
+.claim{flex:none;border-radius:12px;padding:9px 15px;font-weight:900;background:var(--sun);color:#5c3a00}
+.claim:disabled{background:var(--line);color:var(--muted)}
+.done-tag{color:var(--good);font-weight:900;font-size:13px;flex:none}
+/* collection */
+.col-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:9px}
+.col-item{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
+.col-item .ic{font-size:34px}.col-item .nm{font-size:12.5px;font-weight:800;margin-top:3px}
+.col-item .ds{font-size:11px;color:var(--muted);line-height:1.4}
+.col-item.locked{opacity:.55}.col-item.locked .ic{filter:grayscale(1) brightness(.35)}
+/* manage */
+.kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14.5px}
+.kv:last-child{border-bottom:none}.kv b{text-align:right}
+.syn{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line)}
+.syn:last-child{border-bottom:none}
+.syn .st{flex:none;font-weight:900;font-size:13px;border-radius:8px;padding:3px 9px;background:var(--line);color:var(--muted)}
+.syn.on .st{background:#d9f7ee;color:#0a7a55}
+@media(prefers-color-scheme:dark){.syn.on .st{background:#17453a;color:#3fe0c5}}
+table.tiers{width:100%;border-collapse:collapse;font-size:14px}
+table.tiers td,table.tiers th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+textarea{width:100%;min-height:84px;border-radius:12px;border:1px solid var(--line);background:var(--card2);
+  color:var(--ink);padding:10px;font-family:monospace;font-size:12px}
+.switch-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.switch{width:56px;height:32px;border-radius:99px;background:var(--line);position:relative;flex:none;min-height:32px}
+.switch i{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.switch.on{background:var(--teal)}.switch.on i{left:27px}
+/* modal & toast */
+.mask{position:fixed;inset:0;z-index:150;background:rgba(4,40,48,.55);display:none;
+  align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(3px)}
+.mask.show{display:flex}
+.modal{background:var(--card);border-radius:24px;max-width:440px;width:100%;padding:24px;box-shadow:var(--shadow);
+  animation:pop .35s cubic-bezier(.2,1.5,.4,1);max-height:86vh;overflow:auto}
+.modal .mic{font-size:56px;text-align:center;line-height:1.2}
+.modal h2{text-align:center;font-size:22px}
+.modal .mtext{text-align:center;color:var(--muted);line-height:1.65;font-size:15px}
+.modal .choices{display:grid;gap:10px;margin-top:18px}
+.modal .choices button{padding:14px;border-radius:14px;font-weight:900;font-size:15.5px;text-align:left}
+.modal .choices button small{display:block;font-weight:700;opacity:.85;font-size:12.5px;margin-top:2px}
+#toasts{position:fixed;top:calc(env(safe-area-inset-top,0px) + 64px);left:50%;transform:translateX(-50%);
+  z-index:160;display:flex;flex-direction:column;gap:8px;align-items:center;width:min(92vw,430px);pointer-events:none}
+.toast{background:rgba(6,58,66,.94);color:#fff;border-radius:14px;padding:11px 16px;font-size:14px;font-weight:700;
+  box-shadow:var(--shadow);animation:toastIn .3s;text-align:center;line-height:1.5}
+@keyframes toastIn{from{opacity:0;transform:translateY(-12px)}to{opacity:1}}
+.empty{text-align:center;color:var(--muted);padding:22px 12px;line-height:1.7}
+.empty .ic{font-size:44px;display:block;margin-bottom:6px}
+.checkin{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.checkin .day{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:9px 2px;text-align:center;font-size:12px;font-weight:800}
+.checkin .day .ic{font-size:22px;display:block}
+.checkin .day.got{background:#d9f7ee;color:#0a7a55}
+.checkin .day.today{outline:2.5px solid var(--sun)}
+@media(prefers-color-scheme:dark){.checkin .day.got{background:#17453a;color:#3fe0c5}}
+</style>
+</head>
+<body>
+<div id="splash"><div class="big">🏝️</div><div>海岛度假村</div><div style="font-size:14px;opacity:.9">正在把椰子搬上沙滩…</div></div>
+
+<header class="topbar"><div class="topbar-in">
+  <div class="brand">🏝️ 海岛度假村 <span class="stars" id="brandStars">★</span></div>
+  <div class="res">
+    <span class="pill money">💰 <span id="rMoney">0</span></span>
+    <span class="pill">🦪 <span id="rPearl">0</span> <small>珍珠</small></span>
+    <span class="pill">📈 <span id="rIncome">0</span><small>/秒</small></span>
+    <span class="pill" id="rSeason">🌸 春季</span>
+  </div>
+</div></header>
+
+<main>
+  <div class="leftcol">
+    <div class="scene" id="scene">
+      <div class="sun" id="sun">☀️</div>
+      <div class="cloud" style="top:16px;animation-duration:46s">☁️</div>
+      <div class="cloud" style="top:52px;font-size:30px;animation-duration:64s;animation-delay:-30s">☁️</div>
+      <div class="cloud" style="top:8px;font-size:26px;animation-duration:80s;animation-delay:-55s">☁️</div>
+      <div class="scene-tag" id="islandTag">🏖️ 珊瑚岛 · 1星度假村</div>
+      <div class="scene-tag scene-tag2" id="dayTag">第1天</div>
+      <div class="boat">⛵</div>
+      <div class="waves"><svg viewBox="0 0 1200 60" preserveAspectRatio="none"><path d="M0,30 Q75,5 150,30 T300,30 T450,30 T600,30 T750,30 T900,30 T1050,30 T1200,30 L1200,60 L0,60 Z" fill="rgba(255,255,255,.35)"/></svg></div>
+      <div class="waves w2"><svg viewBox="0 0 1200 60" preserveAspectRatio="none"><path d="M0,30 Q75,55 150,30 T300,30 T450,30 T600,30 T750,30 T900,30 T1050,30 T1200,30 L1200,60 L0,60 Z" fill="rgba(255,255,255,.5)"/></svg></div>
+      <div class="buildings" id="buildings"></div>
+      <div class="palm l">🌴</div><div class="palm r">🌴</div>
+      <div id="walkers"></div>
+    </div>
+    <div class="under-scene">
+      <div class="meters">
+        <div class="meter">😊 游客满意度 <span id="satNum">60</span><div class="bar"><div class="fill sat" id="satBar" style="width:60%"></div></div><small id="satTip">多建不同设施能提升满意度</small></div>
+        <div class="meter">⭐ 口碑 <span id="repNum">50</span><div class="bar"><div class="fill rep" id="repBar" style="width:50%"></div></div><small id="repTip">口碑越高，富豪游客越多</small></div>
+      </div>
+      <button id="clickBtn">🛎️ 接待游客<small id="clickVal">点击赚钱，攒钱建第一个沙滩椅！</small></button>
+      <div class="feed" id="feed">海风正好，第一位游客已经在码头探头探脑了。</div>
+    </div>
+  </div>
+
+  <div class="rightcol">
+    <nav class="tabs" id="tabs">
+      <button data-tab="fac" class="on"><span class="tic">🏖️</span>设施</button>
+      <button data-tab="staff"><span class="tic">🧑‍🤝‍🧑</span>员工</button>
+      <button data-tab="quest"><span class="tic">📋</span>任务<span class="dot" id="questDot" style="display:none"></span></button>
+      <button data-tab="col"><span class="tic">🐚</span>图鉴</button>
+      <button data-tab="manage"><span class="tic">👑</span>经营</button>
+      <button data-tab="set"><span class="tic">⚙️</span>设置</button>
+    </nav>
+    <section class="panel on" id="panel-fac"></section>
+    <section class="panel" id="panel-staff"></section>
+    <section class="panel" id="panel-quest"></section>
+    <section class="panel" id="panel-col"></section>
+    <section class="panel" id="panel-manage"></section>
+    <section class="panel" id="panel-set"></section>
+  </div>
+</main>
+
+<div id="toasts"></div>
+<div class="mask" id="mask"><div class="modal" id="modalBox"></div></div>
+<script>
+"use strict";
+/* ================= 数据 ================= */
+var ZONES={beach:"🏖️ 海滩区",food:"🍤 餐饮区",stay:"🛏️ 住宿区",fun:"🎡 娱乐区",adv:"🤿 探险区"};
+var FAC=[
+{id:"chair",ic:"🏖️",nm:"沙滩椅阵",zone:"beach",star:1,cost:15,inc:.8,desc:"一把椅子一把伞，躺平也能赚钱。游客的快乐源泉，岛主的印钞机雏形。"},
+{id:"coconut",ic:"🥥",nm:"椰子摊",zone:"beach",star:1,cost:90,inc:4,desc:"现砍现喝，吸管一插，烦恼清零。摊主砍椰子的手法堪比武侠片。"},
+{id:"surf",ic:"🏄",nm:"冲浪小屋",zone:"beach",star:1,cost:550,inc:20,desc:"浪人聚集地。摔进海里不要钱，站起来拍照收费。"},
+{id:"volley",ic:"🏐",nm:"沙滩排球场",zone:"beach",star:2,cost:2600,inc:75,desc:"输的队伍请全场喝椰子，赢的队伍……也请。"},
+{id:"bbq",ic:"🍤",nm:"海鲜大排档",zone:"food",star:1,cost:1500,inc:48,desc:"蒜蓉粉丝扇贝、炭烤生蚝，香到隔壁岛的海鸥都来排队。"},
+{id:"bar",ic:"🍹",nm:"落日鸡尾酒吧",zone:"food",star:2,cost:11000,inc:300,desc:"主打「晚霞特调」，喝一口，朋友圈文案自动生成。"},
+{id:"tent",ic:"⛺",nm:"星空帐篷营地",zone:"stay",star:2,cost:5200,inc:150,desc:"躺着数星星，数到第100颗自动睡着，治失眠一绝。"},
+{id:"villa",ic:"🏡",nm:"海景别墅",zone:"stay",star:2,cost:42000,inc:1050,desc:"推窗见海，蜜月游客的心头好。管家24小时待命，连拖鞋都摆成心形。"},
+{id:"pool",ic:"🏊",nm:"无边泳池",zone:"fun",star:3,cost:170000,inc:3800,desc:"水天一色，拍照不用滤镜。泳池边永远有人在摆拍。"},
+{id:"waterpark",ic:"🎢",nm:"水上乐园",zone:"fun",star:3,cost:680000,inc:14000,desc:"三层滑梯加造浪池，小朋友的尖叫声是这里的背景音乐。"},
+{id:"dive",ic:"🤿",nm:"潜水中心",zone:"adv",star:3,cost:2700000,inc:52000,desc:"带游客看珊瑚和海龟，顺便解锁海洋生物图鉴。"},
+{id:"spa",ic:"♨️",nm:"温泉会所",zone:"fun",star:4,cost:10000000,inc:185000,desc:"火山温泉配精油按摩，出来的人都像被重新格式化过。"},
+{id:"yacht",ic:"🛥️",nm:"游艇码头",zone:"adv",star:4,cost:40000000,inc:700000,desc:"出海兜风、海钓、看日落。富豪游客的钱包在这里自动打开。"},
+{id:"lighthouse",ic:"🗼",nm:"灯塔观景台",zone:"adv",star:5,cost:160000000,inc:2600000,desc:"登顶俯瞰全岛，求婚成功率高达99%，剩下1%是恐高。"},
+{id:"aquarium",ic:"🐠",nm:"海底水族馆",zone:"fun",star:5,cost:640000000,inc:9800000,desc:"鲨鱼从头顶游过，游客尖叫，门票钱哗哗进账。"},
+{id:"mall",ic:"🛍️",nm:"海岛免税店",zone:"food",star:5,cost:2500000000,inc:36000000,desc:"游客说「就看看」，出来时人手三个袋子。"},
+{id:"heli",ic:"🚁",nm:"直升机观光",zone:"adv",star:6,cost:10000000000,inc:140000000,desc:"上帝视角看海岛，朋友圈点赞收割机。"},
+{id:"undersea",ic:"🍽️",nm:"海底餐厅",zone:"food",star:6,cost:40000000000,inc:530000000,desc:"边吃牛排边看魔鬼鱼路过，这顿饭能吹一辈子。"},
+{id:"club",ic:"👑",nm:"私人岛屿俱乐部",zone:"stay",star:7,cost:160000000000,inc:2000000000,desc:"会员制，只接待「有故事的人」。入会费够买一艘游艇。"},
+{id:"skyhotel",ic:"🏨",nm:"空中花园酒店",zone:"stay",star:7,cost:650000000000,inc:7800000000,desc:"住在云端，泳池在天上。7星度假村的门面担当。"}
+];
+var SYNERGY=[
+{nm:"🥥 椰林午后",need:{chair:10,coconut:5},bonus:.15,desc:"沙滩椅×10 + 椰子摊×5"},
+{nm:"🏄 浪人天堂",need:{surf:5,dive:3},bonus:.25,desc:"冲浪小屋×5 + 潜水中心×3"},
+{nm:"👨‍👩‍👧 亲子乐园",need:{waterpark:3,pool:5,aquarium:1},bonus:.40,desc:"水上乐园×3 + 无边泳池×5 + 水族馆×1"},
+{nm:"🍽️ 吃货天堂",need:{bbq:10,bar:5,undersea:1},bonus:.40,desc:"大排档×10 + 鸡尾酒吧×5 + 海底餐厅×1"},
+{nm:"💎 豪华套餐",need:{villa:3,spa:2,yacht:1},bonus:.50,desc:"海景别墅×3 + 温泉×2 + 游艇码头×1"},
+{nm:"👑 岛主排面",need:{yacht:3,heli:2,club:1},bonus:1.0,desc:"游艇码头×3 + 直升机×2 + 私人俱乐部×1"}
+];
+/* 员工: [名字,头像,职位,稀有度,加成类型] 类型 g=全局收益 c=点击 s=满意度 f=客流(点击暴击率) */
+var STAFF=[
+["阿浪","🧑","救生员","N","g"],["小椰","👩","椰子摊主","N","c"],["大壮","🧔","沙滩保安","N","s"],
+["贝贝","👧","前台小妹","N","f"],["老陈","👴","渔船船长","N","g"],["阿花","👵","保洁阿姨","N","s"],
+["杰克","🕶️","冲浪教练","R","c"],["米娅","💃","调酒师","R","g"],["大刘","👨‍🍳","海鲜大厨","R","g"],
+["小鱼","🧜‍♀️","潜水教练","R","f"],["阿Ken","🎧","DJ","R","s"],["露露","📸","旅拍摄影师","R","f"],
+["海子","🏄‍♂️","冲浪冠军","SR","c"],["苏菲","👩‍💼","大堂经理","SR","g"],["马可","🍸","金牌调酒师","SR","g"],
+["珊珊","🐬","海豚训练师","SR","f"],["老船长","🧭","游艇船长","SR","g"],["安娜","💆‍♀️","SPA首席","SR","s"],
+["波塞冬","🔱","海洋之子","SSR","g"],["维纳斯","👸","海岛女神","SSR","f"],
+["李白","🍶","驻岛诗人","SSR","s"],["马斯克岛主","🚀","神秘投资人","SSR","g"],
+["小龙女","🐉","龙宫使者","SSR","c"],["财神爷","🧧","财神本尊","SSR","g"]
+].map(function(a,i){return{id:"s"+i,nm:a[0],ava:a[1],role:a[2],rar:a[3],type:a[4]};});
+var RAR_BONUS={N:.02,R:.05,SR:.12,SSR:.30};
+var RAR_W={N:55,R:30,SR:12,SSR:3};
+var TYPE_NM={g:"全局收益",c:"接待收益",s:"满意度",f:"稀有游客率"};
+var GUESTS=[
+{id:"backpack",ic:"🎒",nm:"背包客",mult:1,w:52,desc:"预算有限，快乐无限。"},
+{id:"family",ic:"👨‍👩‍👧",nm:"家庭游客",mult:3,w:28,desc:"孩子要玩水，钱包要放血。"},
+{id:"honey",ic:"💑",nm:"蜜月情侣",mult:8,w:13,desc:"为浪漫买单，从不看价格。"},
+{id:"rich",ic:"🤑",nm:"富豪游客",mult:25,w:5.5,desc:"包下整排沙滩椅，就为清净。"},
+{id:"star",ic:"🌟",nm:"明星游客",mult:100,w:1.5,desc:"戴着墨镜口罩，还额外送珍珠。"}
+];
+var SEASONS=[
+{nm:"春季",ic:"🌸",mult:1.1,desc:"春暖花开，客流小涨"},
+{nm:"夏季",ic:"☀️",mult:1.5,desc:"旺季！人山人海，价格翻倍"},
+{nm:"秋季",ic:"🍂",mult:1.0,desc:"秋高气爽，平稳经营"},
+{nm:"冬季",ic:"❄️",mult:.75,desc:"淡季，适合修整和培训员工"}
+];
+var FESTIVALS={3:"🎵 夏日音乐节",10:"🏮 海岛灯会",17:"🎆 跨年烟火秀",24:"🦀 海鲜美食节"};
+var STAR_REQ=[null,null,
+{earn:5e4,fac:15,rep:55,cost:2e4},{earn:2e6,fac:40,rep:60,cost:5e5},
+{earn:8e7,fac:80,rep:65,cost:2e7},{earn:3e9,fac:130,rep:70,cost:8e8},
+{earn:1.2e11,fac:190,rep:75,cost:3e10},{earn:5e12,fac:260,rep:80,cost:1.2e12}];
+var ISLAND_NM=["珊瑚岛","椰林岛","珍珠岛","翡翠岛","蓝宝石岛","黄金岛","钻石岛","彩虹岛","星辰岛","传说之岛"];
+var OCEAN=[["🐢","绿海龟","慢吞吞的老寿星"],["🐬","宽吻海豚","爱跟船赛跑"],["🦈","礁鲨","看着凶，其实社恐"],
+["🐙","章鱼","八只手都在忙"],["🦑","鱿鱼","夜里会发光"],["🐡","河豚","生气就变球"],
+["🦀","椰子蟹","能爬上椰子树"],["🦞","锦绣龙虾","海底的贵族"],["🐠","小丑鱼","住在海葵里"],
+["🐟","金枪鱼","游得比船快"],["🦭","海豹","圆滚滚的游泳健将"],["🐳","座头鲸","歌声传遍大海"],
+["🦐","皮皮虾","一拳能打碎玻璃"],["🐚","女王凤凰螺","壳里藏着海浪声"],["⭐","海星","断了胳膊能再生"],
+["🪼","水母","透明的伞，带电的触手"],["🐊","咸水鳄","远古活化石"],["🦩","火烈鸟","单脚站着睡觉"]];
+var SOUVENIR=[["🐚","贝壳风铃","风一吹就唱歌"],["🥥","椰子雕刻","刻的是你的脸"],["🪸","珊瑚摆件","大海的盆景"],
+["🧴","防晒霜","岛主同款"],["👒","草帽","遮阳又出片"],["🕶️","墨镜","明星同款"],["🏄","迷你冲浪板","巴掌大小"],
+["🍍","菠萝干","甜到齁"],["🧂","海盐","大海的味道"],["🕯️","香薰蜡烛","海风味"],["📿","贝壳手链","纯手工编织"],
+["🎐","玻璃浮球","渔民的幸运物"],["🪙","海盗金币","据说是真的"],["🗺️","藏宝图","X标记处什么都没有"],
+["🦪","珍珠母贝","开出过珍珠"],["🌺","鸡蛋花发夹","戴上就是岛民"],["🍹","鸡尾酒杯","刻着落日"],
+["🏝️","水晶球","里面有个小海岛"]];
+var GUEST_COL=[["🎒","背包客小王","走了30个国家"],["👨‍👩‍👧","幸福一家人","孩子玩疯了"],["💑","新婚夫妻","在灯塔求的婚"],
+["🤑","王总","包了整层别墅"],["🌟","神秘明星","全程戴墨镜"],["🧑‍🎨","写生画家","画了100张海景"],
+["👵","银发团团长","广场舞跳到沙滩上"],["🧒","小探险家","收集了50个贝壳"],["🤵","婚礼策划师","来踩点的"],
+["🧘","瑜伽达人","在日出时打坐"],["🎣","钓鱼佬","除了鱼什么都钓到了"],["👽","不明访客","登记的名字是乱码"]];
+/* 事件: [图标,标题,正文, 选项A,效果A, 选项B,效果B] 效果: {min:收益分钟数,rep:口碑,pearl:珍珠,buff:[倍率,秒],costMin:花费分钟数,col:随机图鉴} */
+var EVENTS=[
+["🌀","台风预警！","气象台说台风今晚登陆，沙滩椅们瑟瑟发抖。","花钱加固设施",{costMin:8,rep:4},"赌一把，照常营业",{min:15,rep:-6}],
+["🦈","鲨鱼传闻","有人说在浅滩看到了鲨鱼鳍，其实是海豚在卖萌。","发公告辟谣",{rep:3},"借势搞「鲨鱼观光」",{min:20,rep:-3}],
+["📱","网红打卡","百万粉丝网红在你的无边泳池直播，弹幕全是「求地址」。","送她免费套房",{costMin:5,buff:[1.6,240],rep:3},"蹭热度卖同款椰子",{min:18}],
+["💒","婚礼包场","一对新人想包下整个沙滩办婚礼，出手相当阔绰。","接！浪漫拉满",{min:45,rep:5},"怕影响散客，婉拒",{rep:2,pearl:3}],
+["🍾","漂流瓶","巡逻的员工捡到一个漂流瓶，里面有张藏宝图。","按图索骥",{pearl:8,col:1},"当纪念品卖掉",{min:12}],
+["🐢","海龟产卵","一只绿海龟在沙滩上产卵，游客们自发围成保护圈。","设保护区，上热搜",{rep:6,buff:[1.4,300]},"低调处理",{rep:2,col:1}],
+["🎤","明星入住","某顶流悄悄入住海景别墅，狗仔已经在码头蹲守。","严防死守保隐私",{rep:5,pearl:5},"假装不知道",{min:25,rep:-4}],
+["🌧️","暴雨突袭","说好的晴天呢？暴雨把游客全赶进了大排档。","大排档全场八折",{min:15,rep:3},"发免费雨衣",{costMin:3,rep:4}],
+["🦀","螃蟹大军","成千上万只螃蟹横穿沙滩，像一场红色阅兵。","办螃蟹节",{min:30,buff:[1.5,240]},"赶紧清理",{costMin:4,rep:1}],
+["💰","神秘投资人","一位戴金链子的大哥说要投资你的度假村。","接受投资",{min:60},"婉拒，保持独立",{rep:4,pearl:4}],
+["🤢","差评风波","一位游客发长文吐槽排队太久，点赞过万。","诚恳道歉+补偿",{costMin:6,rep:5},"装没看见",{rep:-7}],
+["🎣","钓鱼比赛","游客自发组织钓鱼大赛，奖品是一箱椰子。","官方赞助",{costMin:3,rep:4,buff:[1.3,240]},"收场地费",{min:14}],
+["🌋","火山温泉新泉眼","后山冒出一个新的温泉眼，水温刚刚好。","开发成新卖点",{min:35,rep:3},"先观察观察",{pearl:3}],
+["👻","幽灵船传闻","夜里有人看到海面上有发光的船影……","组织夜游探险",{min:28,rep:2},"请道士做法",{costMin:5,rep:3}],
+["🍍","菠萝大丰收","岛上的菠萝熟透了，甜得发齁。","办菠萝宴",{min:22,rep:3},"做成菠萝干卖",{min:16,pearl:2}],
+["🧜‍♀️","美人鱼目击","好几个游客说看到了美人鱼，照片糊得像马赛克。","顺势宣传",{buff:[1.7,300],rep:2},"科学辟谣",{rep:3}],
+["⚡","停电之夜","全岛停电，游客们却在沙滩上点起蜡烛看星星。","办星空派对",{rep:6,min:10},"抢修电路",{costMin:7,rep:2}],
+["🐬","海豚群造访","一群海豚在码头边跳跃，游客尖叫声震天。","开观豚专线",{min:32,col:1},"让它们自由玩耍",{rep:4,col:1}],
+["🏴‍☠️","海盗宝藏","施工队挖到一个锈迹斑斑的箱子，里面是……","打开看看",{pearl:12},"上交博物馆",{rep:7,pearl:4}],
+["📺","电视台采访","旅游频道要来拍专题片，问你有什么想说的。","好好表现",{buff:[1.8,360],rep:4},"低调，怕太火",{rep:2,min:10}],
+["🦟","蚊虫大作战","雨季蚊子成军，游客的腿成了自助餐。","全岛消杀",{costMin:6,rep:4},"发驱蚊手环",{costMin:2,rep:2}],
+["🎆","烟火秀邀约","市政府邀请你的度假村承办海岛烟火秀。","接！排面拉满",{costMin:10,buff:[2,300],rep:5},"婉拒，太吵了",{rep:1,pearl:3}],
+["🧊","冰山漂来","一块小冰山漂到近海，游客排队合影。","卖冰山矿泉水",{min:26},"围起来保护",{rep:3,col:1}],
+["👑","王室度假","某国王室低调来度假，安保要求极高。","全力接待",{min:80,rep:6},"太麻烦，婉拒",{rep:-2,pearl:5}],
+["🌊","巨浪来袭","三米高的浪，冲浪客们眼睛都亮了。","办冲浪大赛",{min:30,rep:4},"关闭海滩保安全",{rep:3,costMin:4}],
+["🍦","冰淇淋车抛锚","冰淇淋车坏在沙滩中间，免费派发中。","帮忙派发，博好感",{rep:5},"趁机卖椰子",{min:15}],
+["🦜","会说话的鹦鹉","一只鹦鹉飞来，天天喊「欢迎光临」。","收编为迎宾大使",{rep:4,buff:[1.3,300]},"送去动物园",{pearl:4}],
+["💎","珍珠母贝","潜水教练捞到一个超大的珍珠母贝。","开贝直播",{pearl:10,rep:2},"放生，积德",{rep:5}],
+["🚢","邮轮靠港","一艘豪华邮轮临时靠港，2000名游客涌上岛。","全员加班接待",{min:70,rep:-2},"限流，保品质",{min:30,rep:4}],
+["🌈","双彩虹","雨后出现双彩虹，整个沙滩都在拍照。","发朋友圈引流",{buff:[1.5,240],rep:2},"许个愿",{pearl:3}],
+["🧑‍🍳","米其林大厨","一位米其林大厨想在你的大排档搞快闪。","立刻安排",{min:40,rep:5},"怕抢生意",{min:8}],
+["🏖️","沙滩寻宝","游客在沙子里挖到一枚古钱币，寻宝热兴起。","办寻宝活动",{min:24,rep:3,col:1},"立牌提醒别乱挖",{rep:2}]
+];
+/* 主线任务: [标题,指标,目标,金币奖励,珍珠奖励] */
+var QUESTS=[
+["接待第一批游客","clicks",5,100,0],["建起沙滩椅阵","fac_chair",3,200,0],
+["开一家椰子摊","fac_coconut",1,400,2],["累计接待50位游客","clicks",50,800,0],
+["冲浪小屋开张","fac_surf",1,1500,2],["设施总数达到10","fac",10,3000,3],
+["招募第一位员工","staff",1,4000,0],["累计收入达到10万","earn",100000,8000,5],
+["晋升2星度假村","star",2,20000,8],["设施总数达到25","fac",25,30000,0],
+["员工达到5人","staff",5,50000,8],["口碑达到65","rep",65,80000,5],
+["晋升3星度假村","star",3,300000,15],["解锁5件图鉴","col",5,500000,10],
+["设施总数达到60","fac",60,1000000,0],["累计收入达到1亿","earn",1e8,3000000,20],
+["晋升4星度假村","star",4,20000000,30],["处理10次随机事件","events",10,50000000,20],
+["设施总数达到110","fac",110,150000000,0],["晋升5星度假村","star",5,1000000000,50],
+["扩建3块地皮","plots",3,2000000000,30],["晋升6星度假村","star",6,50000000000,80],
+["设施总数达到220","fac",220,200000000000,0],["晋升7星度假村","star",7,2000000000000,150],
+["开一座分岛（转生）","prestige",1,0,100]
+];
+/* 成就: [图标,标题,指标,目标,珍珠奖励] */
+var ACH=[
+["🛎️","初来乍到","clicks",10,1],["🛎️","接待达人","clicks",500,3],["🛎️","万人迷岛主","clicks",5000,10],
+["🛎️","游客收割机","clicks",30000,30],["🏗️","小有规模","fac",10,2],["🏗️","初具雏形","fac",50,5],
+["🏗️","海岛小镇","fac",120,12],["🏗️","度假帝国","fac",250,30],["🏗️","基建狂魔","fac",400,60],
+["💰","第一桶金","earnAll",10000,1],["💰","百万富翁","earnAll",1e6,3],["💰","千万身家","earnAll",1e7,6],
+["💰","亿万岛主","earnAll",1e8,12],["💰","十亿俱乐部","earnAll",1e9,25],["💰","百亿传说","earnAll",1e10,50],
+["💰","万亿神话","earnAll",1e12,120],["🧑‍🤝‍🧑","组建团队","staff",3,2],["🧑‍🤝‍🧑","人才济济","staff",10,8],
+["🧑‍🤝‍🧑","全明星阵容","staff",20,25],["⭐","崭露头角","star",2,5],["⭐","小有名气","star",3,10],
+["⭐","声名远播","star",4,20],["⭐","享誉全国","star",5,40],["⭐","世界级度假村","star",7,150],
+["😊","口碑爆棚","rep",90,15],["🐚","收藏新手","col",5,3],["🐚","图鉴达人","col",20,12],
+["🐚","博物学家","col",40,40],["🎲","见多识广","events",10,5],["🎲","大风大浪","events",50,20],
+["🏝️","连锁经营","prestige",1,30],["🏝️","海岛大亨","prestige",3,100]
+];
+var DAILY=[
+{id:"dClick",t:"接待30位游客",target:30,reward:3},{id:"dBuild",t:"建造/升级5次设施",target:5,reward:3},
+{id:"dEarn",t:"今日收入达到当前收益的10分钟",target:1,reward:4},{id:"dPull",t:"招募1位员工",target:1,reward:4},
+{id:"dEvent",t:"处理1次随机事件",target:1,reward:5}
+];
+
+/* ================= 状态 ================= */
+var SAVE_KEY="hai-dao-du-jia-cun-save-v1";
+function defaultState(){return{
+  money:30,pearl:5,badges:0,star:1,rep:50,sat:60,plots:0,prestige:0,
+  fac:{},staff:{},pulls:0,buffs:[],debt:0,invest:null,
+  clicks:0,earnRun:0,earnAll:0,events:0,guestSeen:{},ocean:{},souv:{},
+  questIdx:0,achClaimed:{},day:1,dayProgress:0,
+  dailyDate:"",daily:{},dailyClaimed:{},checkinDate:"",checkinStreak:0,
+  sound:true,anim:true,tutorialDone:false,lastSeen:Date.now(),createdAt:Date.now()
+};}
+var S=defaultState();
+function load(){
+  try{var raw=localStorage.getItem(SAVE_KEY);if(!raw)return false;
+    var d=JSON.parse(raw),def=defaultState();
+    for(var k in def){if(d[k]!==undefined)S[k]=d[k];}
+    return true;}catch(e){return false;}
+}
+function save(){S.lastSeen=Date.now();try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
+/* ================= 工具 ================= */
+var $=function(id){return document.getElementById(id);};
+function fmt(n){
+  if(!isFinite(n))return"∞";if(n<0)return"-"+fmt(-n);
+  var units=[[1e20,"垓"],[1e16,"京"],[1e12,"兆"],[1e8,"亿"],[1e4,"万"]];
+  for(var i=0;i<units.length;i++){if(n>=units[i][0]){var v=n/units[i][0];
+    return (v>=100?v.toFixed(0):v>=10?v.toFixed(1):v.toFixed(2)).replace(/\.0+$/,"").replace(/(\.\d)0$/,"$1")+units[i][1];}}
+  return n>=100?Math.floor(n).toLocaleString("zh-CN"):n>=10?n.toFixed(1).replace(/\.0$/,""):n.toFixed(1).replace(/\.0$/,"");
+}
+function fmtInt(n){return Math.floor(n).toLocaleString("zh-CN");}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function todayStr(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
+function facById(id){for(var i=0;i<FAC.length;i++)if(FAC[i].id===id)return FAC[i];return null;}
+function facCount(id){return S.fac[id]||0;}
+function totalFac(){var t=0;for(var k in S.fac)t+=S.fac[k];return t;}
+function staffCount(){return Object.keys(S.staff).length;}
+function colCount(){return Object.keys(S.ocean).length+Object.keys(S.souv).length+Object.keys(S.guestSeen).length;}
+function season(){return SEASONS[Math.floor((S.day-1)/7)%4];}
+function festival(){return FESTIVALS[S.day%28]||null;}
+/* ================= 数值 ================= */
+function staffBonus(){
+  var b={g:0,c:0,s:0,f:0};
+  for(var id in S.staff){var st=S.staff[id];if(!st.working||st.energy<=0)continue;
+    var def=null;for(var i=0;i<STAFF.length;i++)if(STAFF[i].id===id)def=STAFF[i];
+    if(!def)continue;
+    var v=RAR_BONUS[def.rar]*(1+0.3*(st.lv-1));
+    b[def.type]+= def.type==="s"? v*40 : v;
+  }
+  return b;
+}
+function synergyBonus(){
+  var total=0,active=[];
+  SYNERGY.forEach(function(sy){var ok=true;
+    for(var k in sy.need)if(facCount(k)<sy.need[k])ok=false;
+    if(ok){total+=sy.bonus;active.push(sy.nm);}});
+  return{bonus:total,active:active};
+}
+function buffMult(){var m=1,now=Date.now();
+  S.buffs=S.buffs.filter(function(b){return b.until>now;});
+  S.buffs.forEach(function(b){m*=b.mult;});return m;}
+function globalMult(){
+  var sb=staffBonus(),sy=synergyBonus();
+  return (1+S.badges*0.12)*(1+sb.g)*(1+sy.bonus)*season().mult
+    *(festival()?1.6:1)*(0.7+S.rep/100*0.6)*(1+S.plots*0.05)*buffMult();
+}
+function baseIncome(){var t=0;
+  FAC.forEach(function(f){var c=facCount(f.id);if(c>0)
+    t+=c*f.inc*Math.pow(2,Math.floor(c/25));});
+  return t;}
+function income(){return baseIncome()*globalMult();}
+function clickBase(){var sb=staffBonus();
+  return (6+baseIncome()*0.03)*(1+sb.c)*(1+S.badges*0.12)*season().mult*(festival()?1.6:1)*buffMult();}
+function satTarget(){
+  var diversity=FAC.filter(function(f){return facCount(f.id)>0;}).length;
+  var sb=staffBonus();
+  return clamp(52+diversity*2.2+sb.s+S.plots*1.5+staffCount()*0.6-(S.debt>0?3:0),30,99);
+}
+function facCap(){return 30+S.plots*15;}
+function facCost(f,n){ /* 买n个总价 */
+  var c=facCount(f.id),r=1.16;
+  return f.cost*Math.pow(r,c)*(Math.pow(r,n)-1)/(r-1);
+}
+function maxAffordable(f){
+  var cap=facCap()-facCount(f.id);if(cap<=0)return 0;
+  var r=1.16,c=facCount(f.id),first=f.cost*Math.pow(r,c);
+  if(S.money<first)return 0;
+  var n=Math.floor(Math.log(1+S.money*(r-1)/first)/Math.log(r));
+  return clamp(n,0,cap);
+}
+function recruitCost(){return Math.round(600*Math.pow(1.28,S.pulls));}
+function prestigeGain(){return Math.floor(Math.sqrt(S.earnRun/1e8));}
+function metric(key){
+  if(key==="clicks")return S.clicks;
+  if(key==="fac")return totalFac();
+  if(key==="staff")return staffCount();
+  if(key==="earn")return S.earnRun;
+  if(key==="earnAll")return S.earnAll;
+  if(key==="star")return S.star;
+  if(key==="rep")return Math.floor(S.rep);
+  if(key==="col")return colCount();
+  if(key==="events")return S.events;
+  if(key==="plots")return S.plots;
+  if(key==="prestige")return S.prestige;
+  if(key.indexOf("fac_")===0)return facCount(key.slice(4));
+  return 0;
+}
+function addMoney(n){S.money+=n;if(n>0){S.earnRun+=n;S.earnAll+=n;
+  if(S.dailyDate===todayStr())S.daily.dEarnRaw=(S.daily.dEarnRaw||0)+n;}}
+/* ================= 音效 ================= */
+var AC=null;
+function beep(freq,dur,type,vol){
+  if(!S.sound)return;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==="suspended")AC.resume();
+    var o=AC.createOscillator(),g=AC.createGain();
+    o.type=type||"sine";o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||.08,AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+(dur||.12));
+    o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(dur||.12));
+  }catch(e){}
+}
+function sndCoin(){beep(880,.09,"sine",.06);setTimeout(function(){beep(1320,.12,"sine",.05);},60);}
+function sndBuild(){beep(440,.12,"triangle",.09);setTimeout(function(){beep(660,.14,"triangle",.09);},90);}
+function sndFanfare(){[523,659,784,1046].forEach(function(f,i){setTimeout(function(){beep(f,.22,"triangle",.1);},i*120);});}
+function sndPop(){beep(620,.07,"sine",.05);}
+/* ================= UI 通用 ================= */
+function toast(msg,ms){
+  var t=document.createElement("div");t.className="toast";t.innerHTML=msg;
+  $("toasts").appendChild(t);
+  setTimeout(function(){t.style.opacity="0";t.style.transition="opacity .4s";
+    setTimeout(function(){t.remove();},420);},ms||3400);
+  while($("toasts").children.length>3)$("toasts").firstChild.remove();
+}
+var modalQueue=[],modalOpen=false;
+function showModal(html){modalQueue.push(html);pumpModal();}
+function pumpModal(){
+  if(modalOpen||!modalQueue.length)return;
+  modalOpen=true;$("modalBox").innerHTML=modalQueue.shift();
+  $("mask").classList.add("show");
+}
+function closeModal(){modalOpen=false;$("mask").classList.remove("show");setTimeout(pumpModal,150);}
+function floatNum(x,y,text,color){
+  if(!S.anim)return;
+  var el=document.createElement("div");el.className="float-num";el.textContent=text;
+  el.style.left=(x-30+Math.random()*40)+"px";el.style.top=(y-14)+"px";
+  if(color)el.style.color=color;
+  document.body.appendChild(el);setTimeout(function(){el.remove();},1150);
+}
+function setFeed(html){$("feed").innerHTML=html;}
+var FEED_LINES=[
+"一位游客在椰子树下睡着了，醒来说这是今年最香的一觉。",
+"海鸥试图偷薯条，被救生员用眼神制止了。",
+"游客们在沙滩上写下「下次还来」，浪花表示同意。",
+"小朋友堆的沙堡被评为今日最佳建筑。",
+"有人问能不能把海景打包带走，前台微笑着递上明信片。",
+"落日时分，整个沙滩都在拍照，快门声比海浪还响。",
+"一对老夫妻在长椅上看海，说这是他们第40次来海边。",
+"冲浪教练又救回一个「旱鸭子」，收获锦旗一面。"
+];
+
+/* ================= 渲染:场景与顶栏 ================= */
+function renderTop(){
+  $("rMoney").textContent=fmt(S.money);
+  $("rPearl").textContent=fmtInt(S.pearl);
+  $("rIncome").textContent=fmt(income());
+  var se=season(),fe=festival();
+  $("rSeason").innerHTML=se.ic+" "+se.nm+(fe?" · "+fe:"");
+  $("brandStars").textContent="★★★★★★★".slice(0,S.star)+"☆☆☆☆☆☆☆".slice(0,7-S.star);
+  var isl=ISLAND_NM[Math.min(S.prestige,ISLAND_NM.length-1)];
+  $("islandTag").textContent="🏖️ "+isl+(S.prestige>0?"（第"+(S.prestige+1)+"座岛）":"")+" · "+S.star+"星度假村";
+  $("dayTag").textContent="第"+S.day+"天 · "+se.nm;
+  $("satNum").textContent=Math.round(S.sat);
+  $("satBar").style.width=S.sat+"%";
+  $("repNum").textContent=Math.round(S.rep);
+  $("repBar").style.width=S.rep+"%";
+  $("satTip").textContent=S.sat>=85?"游客幸福感爆棚，好评如潮！":S.sat>=65?"状态不错，继续保持":"满意度偏低，小心差评！多建不同设施";
+  $("repTip").textContent="口碑加成收益 ×"+(0.7+S.rep/100*0.6).toFixed(2)+(S.badges?" · 徽章加成 +"+(S.badges*12)+"%":"");
+  $("clickVal").textContent="每次接待约 +💰"+fmt(clickBase())+" 起 · 富豪/明星游客给得更多";
+  /* 任务红点 */
+  var hasClaim=false;
+  if(S.questIdx<QUESTS.length&&metric(QUESTS[S.questIdx][1])>=QUESTS[S.questIdx][2])hasClaim=true;
+  ACH.forEach(function(a,i){if(!S.achClaimed[i]&&metric(a[2])>=a[3])hasClaim=true;});
+  if(S.checkinDate!==todayStr())hasClaim=true;
+  $("questDot").style.display=hasClaim?"block":"none";
+}
+function renderScene(){
+  var html="";
+  FAC.forEach(function(f){var c=facCount(f.id);if(c<=0)return;
+    var size=26+Math.min(30,c*1.2)+(f.cost>1e6?10:0);
+    html+='<div class="bld" title="'+f.nm+'"><span class="ic" style="font-size:'+size+'px">'+f.ic+'</span><span class="ct">'+c+'</span></div>';
+  });
+  $("buildings").innerHTML=html||'<div style="font-size:13.5px;font-weight:800;color:rgba(0,70,80,.75);background:rgba(255,255,255,.65);border-radius:16px;padding:6px 12px;text-align:center;max-width:82%">🏝️ 一片净土，等你来建！<br>先攒钱买沙滩椅</div>';
+}
+function updateSky(){
+  var phase=(Date.now()/1000%240)/240; /* 4分钟昼夜 */
+  var scene=$("scene"),sun=$("sun");
+  var left=6+phase*82;
+  var height=Math.sin(phase*Math.PI);
+  sun.style.left=left+"%";sun.style.top=(8+(1-height)*30)+"%";
+  if(phase<.42){scene.style.setProperty("--sky1","#5ec8f2");scene.style.setProperty("--sky2","#b8ecff");sun.textContent="☀️";}
+  else if(phase<.58){scene.style.setProperty("--sky1","#ff9a5c");scene.style.setProperty("--sky2","#ffd9a0");sun.textContent="🌇";}
+  else if(phase<.92){scene.style.setProperty("--sky1","#16283f");scene.style.setProperty("--sky2","#2c4a6b");sun.textContent="🌙";}
+  else{scene.style.setProperty("--sky1","#ffb3c7");scene.style.setProperty("--sky2","#ffe3ec");sun.textContent="🌅";}
+}
+function spawnWalker(ic){
+  if(!S.anim)return;
+  var w=document.createElement("div");w.className="walker";w.textContent=ic||"🚶";
+  w.style.animationDuration=(9+Math.random()*7)+"s";
+  w.style.bottom=(18+Math.random()*26)+"px";
+  $("walkers").appendChild(w);
+  setTimeout(function(){w.remove();},17000);
+  while($("walkers").children.length>7)$("walkers").firstChild.remove();
+}
+/* ================= 渲染:设施 ================= */
+var buyAmt=1;
+function renderFac(){
+  var html='<div class="row-head"><h2>🏗️ 建造设施</h2><div class="seg" id="buySeg">'
+    +[1,10,"max"].map(function(v){return '<button data-amt="'+v+'" class="'+(String(buyAmt)===String(v)?"on":"")+'">'+(v==="max"?"最大":"×"+v)+'</button>';}).join("")
+    +'</div></div><p class="hint">设施自动赚钱，离线也有收益（50%，上限8小时）。每种设施每满25个产量翻倍。当前每种上限 '+facCap()+' 个，扩建地皮可提高。</p>';
+  var lastZone="";
+  var zoneOrder={beach:0,food:1,stay:2,fun:3,adv:4};
+  FAC.slice().sort(function(a,b){return zoneOrder[a.zone]-zoneOrder[b.zone]||a.cost-b.cost;}).forEach(function(f){
+    if(f.zone!==lastZone){lastZone=f.zone;html+='<div class="zone-title">'+ZONES[f.zone]+'</div>';}
+    var c=facCount(f.id),locked=S.star<f.star;
+    var n=buyAmt==="max"?Math.max(1,maxAffordable(f)):buyAmt;
+    n=Math.min(n,Math.max(0,facCap()-c));
+    var cost=n>0?facCost(f,n):0;
+    var each=f.inc*Math.pow(2,Math.floor(c/25))*globalMult();
+    var milePct=(c%25)/25*100;
+    html+='<div class="fac'+(locked?" locked":"")+'">'
+      +'<div class="ic">'+f.ic+'</div><div class="mid">'
+      +'<div class="nm">'+f.nm+(c?' <span class="cnt">×'+c+'</span>':"")
+      +'<span class="tag zone">'+ZONES[f.zone].split(" ")[1]+'</span>'
+      +(locked?'<span class="tag lock">'+f.star+'星解锁</span>':"")+'</div>'
+      +'<div class="desc">'+f.desc+'</div>'
+      +'<div class="prod">'+(c>0?"💰 "+fmt(each*c)+"/秒（每个 "+fmt(each)+"）":"每个 💰 "+fmt(f.inc*globalMult())+"/秒")
+      +(c>0&&c%25!==0||c===0?' · 距产量翻倍还差 '+(25-c%25)+' 个':"")+'</div>'
+      +(c>0?'<div class="mile"><i style="width:'+milePct+'%"></i></div>':"")
+      +'</div>'
+      +(locked?'<button class="buy" disabled>🔒 '+f.star+'星<small>去「经营」晋升评星</small></button>'
+        :c>=facCap()?'<button class="buy" disabled>已满<small>扩建地皮提高上限</small></button>'
+        :'<button class="buy" data-buy="'+f.id+'" '+(S.money<cost?"disabled":"")+'>建造 ×'+n+'<small>💰 '+fmt(cost)+(S.money<cost?" · 还差 "+fmt(cost-S.money):"")+'</small></button>')
+      +'</div>';
+  });
+  $("panel-fac").innerHTML=html;
+}
+/* ================= 渲染:员工 ================= */
+function renderStaff(){
+  var sb=staffBonus();
+  var html='<div class="card"><h2>🎰 招募员工</h2>'
+    +'<p class="hint">抽卡招募，重复抽到自动升级。概率：N 55% · R 30% · SR 12% · SSR 3%。珍珠招募保底 SR 以上。员工工作会消耗精力，精力耗尽自动休息；休息时不提供加成但恢复精力。</p>'
+    +'<div class="kv"><span>当前加成（在岗员工）</span><b>收益 +'+Math.round(sb.g*100)+'% · 接待 +'+Math.round(sb.c*100)+'% · 满意度 +'+sb.s.toFixed(1)+' · 稀有游客 +'+Math.round(sb.f*100)+'%</b></div>'
+    +'<button class="big-btn btn-coral" data-act="pullMoney" '+(S.money<recruitCost()?"disabled":"")+'>💰 金币招募 ×1<small>花费 💰'+fmt(recruitCost())+(S.money<recruitCost()?"（钱不够，先接待游客）":"")+'</small></button>'
+    +'<button class="big-btn btn-gold" data-act="pullPearl" '+(S.pearl<5?"disabled":"")+'>🦪 珍珠招募 ×1（保底SR）<small>花费 5 珍珠 · 现有 '+S.pearl+' 珍珠</small></button></div>';
+  html+='<div class="row-head"><h2>🧑‍🤝‍🧑 员工名册 '+staffCount()+'/'+STAFF.length+'</h2>'
+    +'<button class="btn-soft" data-act="allWork" style="border-radius:12px;padding:8px 14px;font-weight:800">全员上岗</button></div>';
+  if(staffCount()===0)html+='<div class="card empty"><span class="ic">🏝️</span>还没有员工，岛主一个人又当救生员又砍椰子。<br>招募第一位伙伴吧！</div>';
+  html+='<div class="staff-grid">';
+  STAFF.forEach(function(def){
+    var st=S.staff[def.id];
+    if(!st){html+='<div class="staff locked r'+def.rar+'"><div class="ava">'+def.ava+'</div>'
+      +'<div class="nm">？？？</div><div class="role">'+def.role+'</div>'
+      +'<div class="rar '+def.rar+'">'+def.rar+'</div>'
+      +'<div class="bonus">'+TYPE_NM[def.type]+' +'+Math.round(RAR_BONUS[def.rar]*100)+'%</div>'
+      +'<div class="hint">尚未招募</div></div>';return;}
+    var bonus=def.type==="s"?(RAR_BONUS[def.rar]*(1+0.3*(st.lv-1))*40).toFixed(1):Math.round(RAR_BONUS[def.rar]*(1+0.3*(st.lv-1))*100)+"%";
+    var trainCost=Math.round(1500*Math.pow(4,{N:0,R:1,SR:2,SSR:3}[def.rar])*Math.pow(st.lv,2.2));
+    html+='<div class="staff r'+def.rar+'"><div class="ava">'+def.ava+'</div>'
+      +'<div class="nm">'+def.nm+' <span style="color:var(--coral)">Lv.'+st.lv+'</span></div>'
+      +'<div class="role">'+def.role+'</div><div class="rar '+def.rar+'">'+def.rar+'</div>'
+      +'<div class="bonus">'+TYPE_NM[def.type]+' +'+bonus+(st.working&&st.energy>0?"":"（休息中）")+'</div>'
+      +'<div class="energy"><i style="width:'+st.energy+'%"></i></div>'
+      +'<div class="hint">精力 '+Math.round(st.energy)+'/100</div>'
+      +'<div class="btns"><button class="btn-soft" data-shift="'+def.id+'">'+(st.working?"😴 休息":"💪 上岗")+'</button>'
+      +'<button class="btn-main" data-train="'+def.id+'" '+(S.money<trainCost?"disabled":"")+'>培训 💰'+fmt(trainCost)+'</button></div></div>';
+  });
+  html+='</div>';
+  $("panel-staff").innerHTML=html;
+}
+
+/* ================= 渲染:任务 ================= */
+function qrowHtml(ic,title,cur,target,rewardTxt,btnHtml){
+  var pct=clamp(cur/target*100,0,100);
+  return '<div class="qrow"><div class="ic">'+ic+'</div><div class="mid">'
+    +'<div class="t">'+title+'</div><div class="p">'+fmt(Math.min(cur,target))+' / '+fmt(target)+' · 奖励 '+rewardTxt+'</div>'
+    +'<div class="qbar"><i style="width:'+pct+'%"></i></div></div>'+btnHtml+'</div>';
+}
+function checkinReward(day){return [2,3,5,3,5,8,15][day];}
+function renderQuest(){
+  ensureDaily();
+  var html='<div class="card"><h2>📅 每日签到</h2><div class="checkin">';
+  var streak=S.checkinDate===todayStr()?S.checkinStreak:S.checkinStreak+1;
+  for(var i=0;i<7;i++){
+    var got=S.checkinDate===todayStr()?i<S.checkinStreak:i<S.checkinStreak;
+    var isToday=S.checkinDate!==todayStr()&&i===S.checkinStreak%7;
+    html+='<div class="day'+(got?" got":"")+(isToday?" today":"")+'"><span class="ic">'+(got?"✅":"🦪")+'</span>第'+(i+1)+'天<br>'+checkinReward(i)+'珍珠</div>';
+  }
+  html+='</div><button class="big-btn btn-gold" data-act="checkin" '+(S.checkinDate===todayStr()?"disabled":"")+'>'
+    +(S.checkinDate===todayStr()?"✅ 今天已签到，明天再来":"🦪 签到领珍珠")+'</button></div>';
+  html+='<div class="card"><h2>🎯 主线任务</h2>';
+  if(S.questIdx>=QUESTS.length){
+    html+='<div class="empty"><span class="ic">👑</span>主线任务全部完成！你已经是传说级岛主了。<br>接下来：开分岛、集齐图鉴、冲更高收益。</div>';
+  }else{
+    var q=QUESTS[S.questIdx],cur=metric(q[1]);
+    html+=qrowHtml("🎯",q[0],cur,q[2],(q[3]?"💰"+fmt(q[3])+" ":"")+(q[4]?"🦪"+q[4]:""),
+      '<button class="claim" data-act="claimQuest" '+(cur<q[2]?"disabled":"")+'>领取</button>');
+    html+='<p class="hint">完成当前主线后解锁下一个，共 '+QUESTS.length+' 个（当前第 '+(S.questIdx+1)+' 个）。</p>';
+  }
+  html+='</div><div class="card"><h2>☀️ 每日任务</h2>';
+  DAILY.forEach(function(d){
+    var cur=d.id==="dEarn"?((S.daily.dEarnRaw||0)>=Math.max(1000,income()*600)?1:0):(S.daily[d.id]||0);
+    var claimed=S.dailyClaimed[d.id];
+    html+=qrowHtml("☀️",d.t,cur,d.target,"🦪"+d.reward,
+      claimed?'<span class="done-tag">已领取 ✓</span>':'<button class="claim" data-daily="'+d.id+'" '+(cur<d.target?"disabled":"")+'>领取</button>');
+  });
+  html+='<p class="hint">每日任务每天0点刷新。</p></div>';
+  html+='<div class="card"><h2>🏆 成就（'+Object.keys(S.achClaimed).length+'/'+ACH.length+'）</h2>';
+  ACH.forEach(function(a,i){
+    var cur=metric(a[2]),claimed=S.achClaimed[i];
+    html+=qrowHtml(a[0],a[1],cur,a[3],"🦪"+a[4],
+      claimed?'<span class="done-tag">已达成 ✓</span>':'<button class="claim" data-ach="'+i+'" '+(cur<a[3]?"disabled":"")+'>领取</button>');
+  });
+  html+='</div>';
+  $("panel-quest").innerHTML=html;
+}
+/* ================= 渲染:图鉴 ================= */
+function colSection(title,list,owned){
+  var got=Object.keys(owned).length;
+  var html='<div class="card"><h2>'+title+'（'+got+'/'+list.length+'）</h2><div class="col-grid">';
+  list.forEach(function(it,i){
+    var has=owned[i];
+    html+='<div class="col-item'+(has?"":" locked")+'"><div class="ic">'+it[0]+'</div>'
+      +'<div class="nm">'+(has?it[1]:"？？？")+'</div><div class="ds">'+(has?it[2]:"尚未发现")+'</div></div>';
+  });
+  return html+'</div></div>';
+}
+function renderCol(){
+  $("panel-col").innerHTML=
+    '<p class="hint" style="margin:2px 4px 12px">接待游客、潜水、处理事件都可能解锁图鉴。集齐图鉴是岛主的浪漫。</p>'
+    +colSection("🐠 海洋生物图鉴",OCEAN,S.ocean)
+    +colSection("🐚 纪念品图鉴",SOUVENIR,S.souv)
+    +colSection("🧳 游客图鉴",GUEST_COL,S.guestSeen);
+}
+/* ================= 渲染:经营 ================= */
+function renderManage(){
+  var html="";
+  /* 评星 */
+  html+='<div class="card"><h2>⭐ 度假村评级：'+S.star+' 星</h2>';
+  if(S.star>=7){html+='<p class="hint">👑 已达最高 7 星！你的度假村是海岛界的传说。开分岛开启新周目吧。</p>';}
+  else{
+    var r=STAR_REQ[S.star+1];
+    var rows=[["本岛累计收入",S.earnRun,r.earn],["设施总数",totalFac(),r.fac],["口碑",Math.floor(S.rep),r.rep]];
+    rows.forEach(function(row){
+      html+='<div class="kv"><span>'+(row[1]>=row[2]?"✅":"⬜")+' '+row[0]+'</span><b>'+fmt(row[1])+' / '+fmt(row[2])+'</b></div>';
+    });
+    var ok=rows.every(function(row){return row[1]>=row[2];})&&S.money>=r.cost;
+    html+='<button class="big-btn btn-gold" data-act="starUp" '+(ok?"":"disabled")+'>⭐ 晋升 '+(S.star+1)+' 星<small>评审费 💰'+fmt(r.cost)+(S.money<r.cost?"（钱不够）":"")+' · 解锁新设施</small></button>';
+  }
+  html+='</div>';
+  /* 联动 */
+  var sy=synergyBonus();
+  html+='<div class="card"><h2>🔗 设施联动加成（当前 +'+Math.round(sy.bonus*100)+'%）</h2>';
+  SYNERGY.forEach(function(s){
+    var on=sy.active.indexOf(s.nm)>=0;
+    html+='<div class="syn'+(on?" on":"")+'"><div style="flex:1"><b>'+s.nm+'</b> <span style="color:var(--coral);font-weight:900">+'+Math.round(s.bonus*100)+'%</span><div class="hint">'+s.desc+'</div></div><span class="st">'+(on?"已激活":"未激活")+'</span></div>';
+  });
+  html+='</div>';
+  /* 游客分层+季节 */
+  html+='<div class="card"><h2>🧳 游客分层</h2><table class="tiers"><tr><th>游客</th><th>消费</th><th>说明</th></tr>';
+  GUESTS.forEach(function(g){html+='<tr><td>'+g.ic+' '+g.nm+'</td><td>×'+g.mult+'</td><td class="hint">'+g.desc+'</td></tr>';});
+  html+='</table><p class="hint">口碑越高、评星越高，富豪和明星游客出现概率越大。明星游客还会额外送珍珠。</p>'
+    +'<h3>🗓️ 季节（每7天一季）</h3>';
+  SEASONS.forEach(function(se,i){
+    var cur=Math.floor((S.day-1)/7)%4===i;
+    html+='<div class="kv"><span>'+se.ic+' '+se.nm+(cur?"（当前）":"")+'</span><b>收益 ×'+se.mult+' · '+se.desc+'</b></div>';
+  });
+  var fe=festival();
+  html+='<div class="kv"><span>🎉 节日活动</span><b>'+(fe?fe+" 进行中！收益×1.6":"本岛第3/10/17/24天（每28天循环）有节日")+'</b></div></div>';
+  /* 地皮/贷款/投资 */
+  var plotCost=Math.round(20000*Math.pow(6,S.plots));
+  html+='<div class="card"><h2>🏝️ 扩建与财务</h2>'
+    +'<div class="kv"><span>已扩建地皮</span><b>'+S.plots+' 块（收益 +'+(S.plots*5)+'%，设施上限 '+facCap()+'）</b></div>'
+    +'<button class="big-btn btn-main" data-act="buyPlot" '+(S.money<plotCost||S.plots>=10?"disabled":"")+'>🏝️ 扩建一块地皮<small>'+(S.plots>=10?"已扩建到最大":"花费 💰"+fmt(plotCost)+" · 收益+5%，设施上限+15")+'</small></button>';
+  var loanAmt=Math.max(5000,Math.round(income()*600));
+  if(S.debt>0){
+    html+='<div class="kv"><span>💳 待还贷款</span><b>💰'+fmt(S.debt)+'</b></div>'
+      +'<button class="big-btn btn-coral" data-act="repay" '+(S.money<S.debt?"disabled":"")+'>💳 还清贷款<small>'+(S.money<S.debt?"钱不够，先赚钱":"还清后满意度恢复")+'</small></button>';
+  }else{
+    html+='<button class="big-btn btn-soft" data-act="loan" style="border:1px solid var(--line)">💳 银行贷款<small>借 💰'+fmt(loanAmt)+'，需还 💰'+fmt(loanAmt*1.25)+'（利息25%）</small></button>';
+  }
+  if(S.invest){
+    var left=Math.max(0,Math.ceil((S.invest.until-Date.now())/1000));
+    html+='<div class="kv"><span>📈 投资中</span><b>💰'+fmt(S.invest.amount)+' → 预计 💰'+fmt(S.invest.amount*1.35)+'（'+left+'秒后）</b></div>';
+  }else{
+    var invAmt=Math.floor(S.money*0.25);
+    html+='<button class="big-btn btn-soft" data-act="invest" style="border:1px solid var(--line)" '+(invAmt<1000?"disabled":"")+'>📈 投资理财<small>投入现有资金的25%（💰'+fmt(invAmt)+'），3分钟后返还135%'+(invAmt<1000?" · 资金太少":"")+'</small></button>';
+  }
+  html+='</div>';
+  /* 转生 */
+  var gain=prestigeGain();
+  html+='<div class="card"><h2>🚢 开分岛（转生）</h2>'
+    +'<p class="hint">把这座岛交给职业经理人，去开发一座新岛。金币、设施、评星、地皮重置；员工、图鉴、成就、珍珠保留。每枚🏅海岛徽章永久 +12% 全部收益。</p>'
+    +'<div class="kv"><span>已开分岛</span><b>'+S.prestige+' 座</b></div>'
+    +'<div class="kv"><span>持有徽章</span><b>🏅 '+S.badges+'（+'+(S.badges*12)+'%）</b></div>'
+    +'<div class="kv"><span>现在开分岛可得</span><b>🏅 '+gain+' 枚</b></div>'
+    +'<button class="big-btn btn-coral" data-act="prestige" '+(gain<1?"disabled":"")+'>🚢 开分岛<small>'+(gain<1?"本岛累计收入达到1亿后可获得第1枚徽章":"获得 🏅"+gain+"，开启第"+(S.prestige+2)+"座岛")+'</small></button></div>';
+  /* 数据 */
+  html+='<div class="card"><h2>📊 经营数据</h2>'
+    +'<div class="kv"><span>总收益倍率</span><b>×'+globalMult().toFixed(2)+'</b></div>'
+    +'<div class="kv"><span>累计接待游客</span><b>'+fmtInt(S.clicks)+' 位</b></div>'
+    +'<div class="kv"><span>本岛累计收入</span><b>💰'+fmt(S.earnRun)+'</b></div>'
+    +'<div class="kv"><span>历史总收入</span><b>💰'+fmt(S.earnAll)+'</b></div>'
+    +'<div class="kv"><span>处理随机事件</span><b>'+S.events+' 次</b></div>'
+    +'<div class="kv"><span>经营天数</span><b>第 '+S.day+' 天</b></div></div>';
+  $("panel-manage").innerHTML=html;
+}
+/* ================= 渲染:设置 ================= */
+function renderSet(){
+  $("panel-set").innerHTML='<div class="card"><h2>⚙️ 设置</h2>'
+    +'<div class="switch-row"><span>🔊 音效</span><button class="switch'+(S.sound?" on":"")+'" data-act="toggleSound" aria-label="音效开关"><i></i></button></div>'
+    +'<div class="switch-row"><span>🎞️ 动画（海浪/云朵/游客走动）</span><button class="switch'+(S.anim?" on":"")+'" data-act="toggleAnim" aria-label="动画开关"><i></i></button></div>'
+    +'<p class="hint">存档自动保存在本机浏览器，关掉页面下次打开继续玩，离线也有收益。</p></div>'
+    +'<div class="card"><h2>💾 存档导出 / 导入</h2>'
+    +'<textarea id="saveText" placeholder="点「导出」生成存档码；或把存档码粘贴到这里点「导入」"></textarea>'
+    +'<button class="big-btn btn-main" data-act="exportSave">📤 导出存档码</button>'
+    +'<button class="big-btn btn-soft" data-act="importSave" style="border:1px solid var(--line)">📥 导入存档码</button></div>'
+    +'<div class="card"><h2>🧭 玩法说明</h2><p class="hint">'
+    +'1️⃣ 点「接待游客」赚钱，游客分背包客到明星五档，越稀有给得越多。<br>'
+    +'2️⃣ 建设施自动赚钱，凑齐联动组合有额外加成，每满25个产量翻倍。<br>'
+    +'3️⃣ 抽卡招募员工，注意排班精力；培训和重复抽卡都能升级。<br>'
+    +'4️⃣ 满意度和口碑影响收益，随机事件要做抉择，台风天记得加固。<br>'
+    +'5️⃣ 评星晋升解锁新区域设施；收入够高后开分岛转生，徽章永久加成。<br>'
+    +'6️⃣ 每7天换一季，夏季旺季收益最高；节日活动收益×1.6。</p>'
+    +'<button class="big-btn btn-soft" data-act="tutorial" style="border:1px solid var(--line)">📖 重看新手引导</button></div>'
+    +'<div class="card"><h2>⚠️ 危险区</h2>'
+    +'<button class="big-btn btn-coral" data-act="resetSave">🗑️ 重置存档（从头开始）</button></div>';
+}
+var currentTab="fac";
+function renderPanel(){
+  if(currentTab==="fac")renderFac();
+  else if(currentTab==="staff")renderStaff();
+  else if(currentTab==="quest")renderQuest();
+  else if(currentTab==="col")renderCol();
+  else if(currentTab==="manage")renderManage();
+  else renderSet();
+}
+function renderAll(){renderTop();renderScene();renderPanel();}
+
+/* ================= 玩法逻辑 ================= */
+function ensureDaily(){
+  var t=todayStr();
+  if(S.dailyDate!==t){S.dailyDate=t;S.daily={};S.dailyClaimed={};}
+}
+function dailyAdd(id,n){ensureDaily();S.daily[id]=(S.daily[id]||0)+(n||1);}
+function unlockCollection(kind){
+  var list=kind==="ocean"?OCEAN:kind==="souv"?SOUVENIR:GUEST_COL;
+  var owned=kind==="ocean"?S.ocean:kind==="souv"?S.souv:S.guestSeen;
+  var locked=[];list.forEach(function(it,i){if(!owned[i])locked.push(i);});
+  if(!locked.length)return null;
+  var idx=locked[Math.floor(Math.random()*locked.length)];
+  owned[idx]=1;
+  var label=kind==="ocean"?"海洋生物":kind==="souv"?"纪念品":"游客";
+  toast("🐚 图鉴解锁【"+label+"】"+list[idx][0]+" "+list[idx][1]+"！");
+  sndFanfare();
+  return list[idx];
+}
+function rollGuest(){
+  var sb=staffBonus();
+  var weights=GUESTS.map(function(g,i){
+    var w=g.w;
+    if(i>=2)w*=1+(S.rep-50)/60+(S.star-1)*0.25+sb.f;
+    if(i===0)w*=Math.max(.4,1.3-S.star*0.1);
+    return Math.max(.1,w);
+  });
+  var total=weights.reduce(function(a,b){return a+b;},0),r=Math.random()*total;
+  for(var i=0;i<GUESTS.length;i++){r-=weights[i];if(r<=0)return GUESTS[i];}
+  return GUESTS[0];
+}
+function doClick(ev){
+  var g=rollGuest();
+  var crit=Math.random()<0.05;
+  var gain=clickBase()*g.mult*(crit?5:1)*(0.85+Math.random()*0.3);
+  gain=Math.max(1,Math.round(gain));
+  addMoney(gain);S.clicks++;dailyAdd("dClick");
+  sndCoin();
+  var x=ev&&ev.clientX?ev.clientX:window.innerWidth/2;
+  var y=ev&&ev.clientY?ev.clientY:300;
+  floatNum(x,y,"+💰"+fmt(gain)+(crit?" 暴击!":""),g.mult>=25?"#e89400":null);
+  spawnWalker(g.ic);
+  if(g.id==="star"){S.pearl+=2;toast("🌟 明星游客悄悄入住！额外送你 2 珍珠，记得保密。");}
+  else if(g.id==="rich")setFeed("🤑 <b>富豪游客</b>包下整排沙滩椅，消费 💰"+fmt(gain)+"，眼睛都不眨。");
+  else if(crit)setFeed("🎉 <b>暴击接待！</b>"+g.ic+" "+g.nm+" 被你的服务感动，消费翻了5倍：💰"+fmt(gain));
+  else setFeed(g.ic+" 接待了<b>"+g.nm+"</b>，消费 💰"+fmt(gain)+"。"+g.desc);
+  /* 图鉴掉落 */
+  if(Math.random()<0.02)unlockCollection("souv");
+  if(facCount("dive")>0&&Math.random()<0.015)unlockCollection("ocean");
+  if(Math.random()<0.01)unlockCollection("guest");
+  renderTop();
+  if(currentTab==="fac")renderFac();
+}
+function buyFac(id){
+  var f=facById(id);if(!f||S.star<f.star)return;
+  var n=buyAmt==="max"?maxAffordable(f):Math.min(buyAmt,facCap()-facCount(id));
+  if(n<=0){toast("💰 钱不够或已达上限，先接待游客攒钱吧。");return;}
+  var cost=facCost(f,n);
+  if(S.money<cost){toast("💰 还差 "+fmt(cost-S.money)+"，再接待几位游客！");return;}
+  S.money-=cost;S.fac[id]=facCount(id)+n;dailyAdd("dBuild",n);
+  sndBuild();
+  toast(f.ic+" "+f.nm+" ×"+n+" 建成！当前共 "+S.fac[id]+" 个。");
+  setFeed(f.ic+" <b>"+f.nm+"</b> 扩建完成，游客们已经排起队了。");
+  renderAll();save();
+}
+function pullStaff(usePearl){
+  if(usePearl){if(S.pearl<5){toast("🦪 珍珠不够，做任务/签到可以领。");return;}S.pearl-=5;}
+  else{var cost=recruitCost();if(S.money<cost){toast("💰 钱不够招募，先赚钱。");return;}S.money-=cost;}
+  S.pulls++;dailyAdd("dPull");
+  var r=Math.random()*100,rar;
+  if(usePearl)rar=r<20?"SSR":"SR";
+  else rar=r<RAR_W.SSR?"SSR":r<RAR_W.SSR+RAR_W.SR?"SR":r<RAR_W.SSR+RAR_W.SR+RAR_W.R?"R":"N";
+  var pool=STAFF.filter(function(d){return d.rar===rar;});
+  var def=pool[Math.floor(Math.random()*pool.length)];
+  var isNew=!S.staff[def.id];
+  if(isNew)S.staff[def.id]={lv:1,energy:100,working:true};
+  else S.staff[def.id].lv++;
+  if(rar==="SSR"||rar==="SR")sndFanfare();else sndPop();
+  showModal('<div class="mic">'+def.ava+'</div><h2>'+(isNew?"新员工加入！":"重复招募，自动升级！")+'</h2>'
+    +'<p class="mtext"><b style="font-size:19px">'+def.nm+'</b> · '+def.role+'<br>'
+    +'<span class="rar '+def.rar+'" style="font-size:16px">'+def.rar+'</span> · '+TYPE_NM[def.type]+'加成<br>'
+    +(isNew?"已经上岗，开始为度假村发光发热了。":"升到 Lv."+S.staff[def.id].lv+"，加成更强了。")+'</p>'
+    +'<div class="choices"><button class="btn-main" data-close="1" style="text-align:center">太好了！</button></div>');
+  renderAll();save();
+}
+function applyEffect(eff){
+  var msgs=[];
+  var base=Math.max(income(),clickBase()*2,20);
+  if(eff.costMin){var c=Math.min(S.money,base*eff.costMin*60);S.money-=c;msgs.push("花费 💰"+fmt(c));}
+  if(eff.min){var g=base*eff.min*60;addMoney(g);msgs.push("收入 💰"+fmt(g));}
+  if(eff.rep){S.rep=clamp(S.rep+eff.rep,0,100);msgs.push("口碑 "+(eff.rep>0?"+":"")+eff.rep);}
+  if(eff.pearl){S.pearl+=eff.pearl;msgs.push("珍珠 +"+eff.pearl);}
+  if(eff.buff){S.buffs.push({mult:eff.buff[0],until:Date.now()+eff.buff[1]*1000});
+    msgs.push("收益 ×"+eff.buff[0]+" 持续 "+Math.round(eff.buff[1]/60)+" 分钟");}
+  if(eff.col)unlockCollection(["ocean","souv","guest"][Math.floor(Math.random()*3)]);
+  return msgs.join(" · ");
+}
+var pendingEvent=null;
+function triggerEvent(){
+  if(modalOpen||pendingEvent)return;
+  var e=EVENTS[Math.floor(Math.random()*EVENTS.length)];
+  pendingEvent=e;
+  function effDesc(eff){
+    var base=Math.max(income(),clickBase()*2,20),parts=[];
+    if(eff.costMin)parts.push("花费约 💰"+fmt(Math.min(S.money,base*eff.costMin*60)));
+    if(eff.min)parts.push("收入约 💰"+fmt(base*eff.min*60));
+    if(eff.rep)parts.push("口碑 "+(eff.rep>0?"+":"")+eff.rep);
+    if(eff.pearl)parts.push("珍珠 +"+eff.pearl);
+    if(eff.buff)parts.push("收益×"+eff.buff[0]+" "+Math.round(eff.buff[1]/60)+"分钟");
+    if(eff.col)parts.push("随机图鉴");
+    return parts.join(" · ");
+  }
+  sndPop();
+  showModal('<div class="mic">'+e[0]+'</div><h2>'+e[1]+'</h2><p class="mtext">'+e[2]+'</p>'
+    +'<div class="choices">'
+    +'<button class="btn-main" data-event="0">'+e[3]+'<small>'+effDesc(e[4])+'</small></button>'
+    +'<button class="btn-soft" data-event="1" style="border:1px solid var(--line)">'+e[5]+'<small>'+effDesc(e[6])+'</small></button>'
+    +'</div>');
+}
+function resolveEvent(idx){
+  if(!pendingEvent)return;
+  var e=pendingEvent;pendingEvent=null;
+  var eff=idx===0?e[4]:e[6];
+  var result=applyEffect(eff);
+  S.events++;dailyAdd("dEvent");
+  closeModal();
+  toast(e[0]+" "+e[1]+"："+(result||"平安无事"));
+  renderAll();save();
+}
+function showTutorial(step){
+  var steps=[
+    ["🏝️","欢迎来到海岛度假村！","你继承了一座小岛和一间漏风的草棚。目标：把它经营成7星传说级度假村，还能开分岛连锁经营！"],
+    ["🛎️","第一步：接待游客","点大按钮接待游客赚钱。游客从背包客到明星分五档，口碑越高，富豪明星来得越多。"],
+    ["🏗️","第二步：建设施","攒钱建沙滩椅、椰子摊……设施自动赚钱，离线也有收益。凑联动组合、抽员工、做任务，收益滚雪球！"],
+    ["⭐","第三步：评星与分岛","晋升评星解锁水上乐园、游艇码头、海底餐厅。赚够1亿就能开分岛转生，徽章永久加成。祝经营愉快，岛主！"]
+  ];
+  step=step||0;
+  var s=steps[step];
+  showModal('<div class="mic">'+s[0]+'</div><h2>'+s[1]+'</h2><p class="mtext">'+s[2]+'</p>'
+    +'<div class="choices"><button class="btn-main" data-tut="'+(step+1)+'" style="text-align:center">'
+    +(step<steps.length-1?"下一步（"+(step+1)+"/"+steps.length+"）":"开始经营！")+'</button>'
+    +(step<steps.length-1?'<button class="btn-soft" data-tut="99" style="text-align:center;border:1px solid var(--line)">跳过引导</button>':"")
+    +'</div>');
+}
+
+/* ================= 交互 ================= */
+$("tabs").addEventListener("click",function(ev){
+  var b=ev.target.closest("[data-tab]");if(!b)return;
+  currentTab=b.getAttribute("data-tab");
+  document.querySelectorAll("#tabs button").forEach(function(x){x.classList.toggle("on",x===b);});
+  document.querySelectorAll(".panel").forEach(function(p){p.classList.toggle("on",p.id==="panel-"+currentTab);});
+  sndPop();renderPanel();
+});
+$("clickBtn").addEventListener("click",doClick);
+document.addEventListener("click",function(ev){
+  var t=ev.target;
+  var amt=t.closest("[data-amt]");
+  if(amt){buyAmt=amt.getAttribute("data-amt")==="max"?"max":parseInt(amt.getAttribute("data-amt"),10);renderFac();return;}
+  var buy=t.closest("[data-buy]");if(buy){buyFac(buy.getAttribute("data-buy"));return;}
+  var shift=t.closest("[data-shift]");
+  if(shift){var st=S.staff[shift.getAttribute("data-shift")];
+    st.working=!st.working;
+    if(st.working&&st.energy<10){st.working=false;toast("😴 精力太低，先让TA休息一会儿。");}
+    renderAll();save();return;}
+  var train=t.closest("[data-train]");
+  if(train){var id=train.getAttribute("data-train"),def=null;
+    STAFF.forEach(function(d){if(d.id===id)def=d;});
+    var s2=S.staff[id];
+    var cost=Math.round(1500*Math.pow(4,{N:0,R:1,SR:2,SSR:3}[def.rar])*Math.pow(s2.lv,2.2));
+    if(S.money<cost){toast("💰 培训费不够。");return;}
+    S.money-=cost;s2.lv++;s2.energy=100;sndBuild();
+    toast("🎓 "+def.nm+" 培训完成，升到 Lv."+s2.lv+"，精力回满！");
+    renderAll();save();return;}
+  var daily=t.closest("[data-daily]");
+  if(daily){var dd=null;DAILY.forEach(function(d){if(d.id===daily.getAttribute("data-daily"))dd=d;});
+    if(dd&&!S.dailyClaimed[dd.id]){S.dailyClaimed[dd.id]=1;S.pearl+=dd.reward;sndFanfare();
+      toast("☀️ 每日任务完成，珍珠 +"+dd.reward);renderAll();save();}return;}
+  var ach=t.closest("[data-ach]");
+  if(ach){var i=parseInt(ach.getAttribute("data-ach"),10);
+    if(!S.achClaimed[i]&&metric(ACH[i][2])>=ACH[i][3]){S.achClaimed[i]=1;S.pearl+=ACH[i][4];sndFanfare();
+      toast("🏆 成就达成【"+ACH[i][1]+"】珍珠 +"+ACH[i][4]);renderAll();save();}return;}
+  var evt=t.closest("[data-event]");
+  if(evt){resolveEvent(parseInt(evt.getAttribute("data-event"),10));return;}
+  var tut=t.closest("[data-tut]");
+  if(tut){var step=parseInt(tut.getAttribute("data-tut"),10);closeModal();
+    if(step<4)setTimeout(function(){showTutorial(step);},200);
+    else{S.tutorialDone=true;save();}return;}
+  if(t.closest("[data-close]")){closeModal();return;}
+  var act=t.closest("[data-act]");if(!act||act.disabled)return;
+  var a=act.getAttribute("data-act");
+  if(a==="pullMoney")pullStaff(false);
+  else if(a==="pullPearl")pullStaff(true);
+  else if(a==="allWork"){for(var k in S.staff)if(S.staff[k].energy>=10)S.staff[k].working=true;
+    toast("💪 全员上岗！（精力不足的继续休息）");renderAll();save();}
+  else if(a==="checkin"){
+    if(S.checkinDate===todayStr())return;
+    var idx=S.checkinStreak%7;
+    S.checkinStreak++;S.checkinDate=todayStr();
+    S.pearl+=checkinReward(idx);sndFanfare();
+    toast("📅 签到成功！珍珠 +"+checkinReward(idx));
+    if(idx===6)unlockCollection("souv");
+    renderAll();save();}
+  else if(a==="claimQuest"){
+    var q=QUESTS[S.questIdx];
+    if(q&&metric(q[1])>=q[2]){if(q[3])addMoney(q[3]);S.pearl+=q[4]||0;S.questIdx++;sndFanfare();
+      toast("🎯 主线完成【"+q[0]+"】奖励已发放！");renderAll();save();}}
+  else if(a==="starUp"){
+    var r=STAR_REQ[S.star+1];
+    if(r&&S.money>=r.cost&&S.earnRun>=r.earn&&totalFac()>=r.fac&&S.rep>=r.rep){
+      S.money-=r.cost;S.star++;sndFanfare();
+      var unlocked=FAC.filter(function(f){return f.star===S.star;}).map(function(f){return f.ic+f.nm;}).join("、");
+      showModal('<div class="mic">⭐</div><h2>晋升 '+S.star+' 星度假村！</h2>'
+        +'<p class="mtext">评审团一致通过！'+(unlocked?"<br>新解锁设施：<b>"+unlocked+"</b>":"")
+        +'<br>富豪和明星游客会来得更勤了。</p>'
+        +'<div class="choices"><button class="btn-gold" data-close="1" style="text-align:center">继续冲！</button></div>');
+      renderAll();save();}}
+  else if(a==="buyPlot"){
+    var pc=Math.round(20000*Math.pow(6,S.plots));
+    if(S.plots<10&&S.money>=pc){S.money-=pc;S.plots++;sndBuild();
+      toast("🏝️ 地皮扩建完成！收益+5%，设施上限提高到 "+facCap());renderAll();save();}}
+  else if(a==="loan"){
+    var amt=Math.max(5000,Math.round(income()*600));
+    addMoney(amt);S.debt=Math.round(amt*1.25);
+    toast("💳 贷款到账 💰"+fmt(amt)+"，记得还 💰"+fmt(S.debt)+"。欠债期间满意度略降。");
+    renderAll();save();}
+  else if(a==="repay"){
+    if(S.money>=S.debt){S.money-=S.debt;S.debt=0;sndFanfare();
+      toast("🎉 贷款还清，无债一身轻！");renderAll();save();}}
+  else if(a==="invest"){
+    var inv=Math.floor(S.money*0.25);
+    if(inv>=1000&&!S.invest){S.money-=inv;
+      S.invest={amount:inv,until:Date.now()+180000};
+      toast("📈 已投入 💰"+fmt(inv)+"，3分钟后返还135%。");renderAll();save();}}
+  else if(a==="prestige"){
+    var gain=prestigeGain();if(gain<1)return;
+    showModal('<div class="mic">🚢</div><h2>开分岛确认</h2>'
+      +'<p class="mtext">将获得 🏅 <b>'+gain+' 枚海岛徽章</b>（永久 +'+(gain*12)+'% 收益）。<br>'
+      +'金币、设施、评星、地皮、贷款将重置；员工、图鉴、成就、珍珠保留。<br>确定出发去新岛吗？</p>'
+      +'<div class="choices"><button class="btn-coral" data-act="prestigeYes" style="text-align:center">🚢 出发！开新岛</button>'
+      +'<button class="btn-soft" data-close="1" style="text-align:center;border:1px solid var(--line)">再想想</button></div>');}
+  else if(a==="prestigeYes"){
+    var g2=prestigeGain();closeModal();
+    S.badges+=g2;S.prestige++;
+    S.money=30;S.fac={};S.star=1;S.plots=0;S.debt=0;S.invest=null;
+    S.earnRun=0;S.rep=Math.max(55,S.rep-10);S.buffs=[];
+    for(var k2 in S.staff){S.staff[k2].energy=100;S.staff[k2].working=true;}
+    sndFanfare();
+    var isl=ISLAND_NM[Math.min(S.prestige,ISLAND_NM.length-1)];
+    showModal('<div class="mic">🏝️</div><h2>抵达'+isl+'！</h2>'
+      +'<p class="mtext">这是你的第 '+(S.prestige+1)+' 座岛。徽章加成已生效（总 +'+(S.badges*12)+'%），'
+      +'老员工们也跟来了。从沙滩椅开始，再创辉煌！</p>'
+      +'<div class="choices"><button class="btn-main" data-close="1" style="text-align:center">开始经营新岛</button></div>');
+    renderAll();save();}
+  else if(a==="toggleSound"){S.sound=!S.sound;if(S.sound)sndPop();renderSet();save();}
+  else if(a==="toggleAnim"){S.anim=!S.anim;applyAnim();renderSet();save();}
+  else if(a==="tutorial"){showTutorial(0);}
+  else if(a==="exportSave"){
+    save();
+    var code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+    var ta=$("saveText");ta.value=code;ta.select();
+    if(navigator.clipboard)navigator.clipboard.writeText(code).then(function(){toast("📤 存档码已复制，粘贴到别处保存。");},function(){toast("📤 存档码已生成，请手动复制。");});
+    else toast("📤 存档码已生成，请手动复制。");}
+  else if(a==="importSave"){
+    try{var raw=$("saveText").value.trim();
+      var data=JSON.parse(decodeURIComponent(escape(atob(raw))));
+      var def=defaultState();
+      for(var kk in def)if(data[kk]!==undefined)S[kk]=data[kk];
+      applyAnim();renderAll();save();toast("📥 存档导入成功，欢迎回来，岛主！");
+    }catch(e){toast("⚠️ 存档码不对劲，检查一下有没有复制完整。");}}
+  else if(a==="resetSave"){
+    showModal('<div class="mic">⚠️</div><h2>重置存档？</h2>'
+      +'<p class="mtext">所有进度（设施、员工、图鉴、徽章）都会消失，回到一座荒岛。此操作不可恢复！</p>'
+      +'<div class="choices"><button class="btn-coral" data-act="resetYes" style="text-align:center">确定重置，从头开始</button>'
+      +'<button class="btn-soft" data-close="1" style="text-align:center;border:1px solid var(--line)">取消，我的岛还在</button></div>');}
+  else if(a==="resetYes"){
+    closeModal();S=defaultState();S.tutorialDone=true;
+    try{localStorage.removeItem(SAVE_KEY);}catch(e){}
+    applyAnim();renderAll();save();
+    toast("🏝️ 新的开始！一座荒岛，一位岛主。");}
+});
+function applyAnim(){document.body.classList.toggle("no-anim",!S.anim);}
+/* ================= 主循环 ================= */
+var lastTick=Date.now(),tickCount=0,nextEventAt=Date.now()+70000+Math.random()*50000;
+function tick(){
+  var now=Date.now(),dt=Math.min(5,(now-lastTick)/1000);lastTick=now;tickCount++;
+  var inc=income();
+  if(inc>0)addMoney(inc*dt);
+  /* 满意度/口碑漂移 */
+  S.sat+=(satTarget()-S.sat)*0.01*dt*10/10;
+  S.sat=clamp(S.sat,0,100);
+  S.rep=clamp(S.rep+(S.sat-S.rep)*0.004*dt,0,100);
+  /* 员工精力 */
+  for(var id in S.staff){var st=S.staff[id];
+    if(st.working){st.energy-=0.09*dt;
+      if(st.energy<=0){st.energy=0;st.working=false;
+        var def=null;STAFF.forEach(function(d){if(d.id===id)def=d;});
+        toast("😴 "+(def?def.nm:"员工")+" 精力耗尽，自动去休息了。");}}
+    else st.energy=Math.min(100,st.energy+0.6*dt);
+  }
+  /* 游戏天数:40秒一天 */
+  S.dayProgress+=dt;
+  if(S.dayProgress>=40){S.dayProgress=0;S.day++;
+    var fe=festival();
+    if(fe)toast("🎉 今天是"+fe+"！收益×1.6，游客挤爆码头！");
+    else if(S.day%7===1)toast(season().ic+" 进入"+season().nm+"："+season().desc+"（收益×"+season().mult+"）");
+    if(currentTab==="manage")renderManage();
+  }
+  /* 投资到期 */
+  if(S.invest&&now>=S.invest.until){
+    var back=Math.round(S.invest.amount*1.35);addMoney(back);S.invest=null;
+    sndFanfare();toast("📈 投资到期！返还 💰"+fmt(back)+"，净赚35%。");
+    if(currentTab==="manage")renderManage();
+  }
+  /* 随机事件 */
+  if(now>=nextEventAt&&S.clicks>=10){
+    nextEventAt=now+80000+Math.random()*70000;
+    triggerEvent();
+  }
+  /* 差评:满意度太低 */
+  if(S.sat<42&&Math.random()<dt*0.004){
+    S.rep=clamp(S.rep-2,0,100);
+    toast("😡 收到一条差评：「排队排到怀疑人生！」口碑-2。提升满意度吧。");
+  }
+  renderTop();
+  if(tickCount%4===0){ /* 每2秒刷新当前面板的数字/按钮状态 */
+    if(currentTab==="fac"||currentTab==="staff"||currentTab==="quest"||currentTab==="manage")renderPanel();
+  }
+  if(tickCount%10===0){updateSky();save();}
+  if(tickCount%16===0&&Math.random()<0.6)setFeed(FEED_LINES[Math.floor(Math.random()*FEED_LINES.length)]);
+  if(tickCount%6===0)spawnWalker(["🚶","🚶‍♀️","🏃","🧑‍🤝‍🧑","👨‍👩‍👧"][Math.floor(Math.random()*5)]);
+}
+/* ================= 初始化 ================= */
+function init(){
+  var hadSave=load();
+  ensureDaily();
+  applyAnim();
+  renderAll();updateSky();
+  /* 离线收益 */
+  if(hadSave&&S.lastSeen){
+    var awaySec=(Date.now()-S.lastSeen)/1000;
+    var inc=income();
+    if(awaySec>300&&inc>0){
+      var gain=inc*Math.min(awaySec,8*3600)*0.5;
+      addMoney(gain);
+      var hrs=Math.floor(awaySec/3600),mins=Math.floor(awaySec%3600/60);
+      showModal('<div class="mic">🌴</div><h2>欢迎回来，岛主！</h2>'
+        +'<p class="mtext">你离开了 '+(hrs?hrs+"小时":"")+mins+'分钟，员工们可没闲着。<br>'
+        +'离线收益（50%效率）：<b style="font-size:20px;color:var(--coral)">💰 '+fmt(gain)+'</b></p>'
+        +'<div class="choices"><button class="btn-main" data-close="1" style="text-align:center">收下，继续经营</button></div>');
+      renderAll();
+    }
+  }
+  if(!S.tutorialDone)setTimeout(function(){showTutorial(0);},600);
+  setInterval(tick,500);
+  document.addEventListener("visibilitychange",function(){if(document.hidden)save();});
+  window.addEventListener("beforeunload",save);
+  setTimeout(function(){var sp=$("splash");sp.style.opacity="0";
+    setTimeout(function(){sp.remove();},550);},500);
+}
+window.addEventListener("error",function(){
+  var sp=$("splash");if(sp)sp.remove();
+});
+init();
+</script>
+</body>
+</html>
