@@ -120,6 +120,63 @@ function beep(f,d,type){if(!soundOn)return;try{audioCtx=audioCtx||new(window.Aud
  const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type||'sine';o.frequency.value=f;
  g.gain.setValueAtTime(.12,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+(d||.16));
  o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+(d||.16));}catch(e){}}
+
+/* ===== 背景音乐：WebAudio 合成热带度假 BGM（C大调·轻松幸福） ===== */
+let musicOn=S.music!==false,bgmMaster=null,bgmTimer=null,bgmStep=0,bgmNext=0,bgmNoiseBuf=null,oceanGain=null;
+const mf=m=>440*Math.pow(2,(m-69)/12);
+/* 白天：C-F-C-G 明亮进行；夜晚：Cmaj7-Am7-Fmaj7-G 舒缓版（仍大调温暖） */
+const BGM_DAY={bpm:96,chords:[[48,[60,64,67]],[53,[57,60,65]],[48,[60,64,67]],[55,[59,62,67]]],
+ mel:[76,0,79,81,79,0,76,74, 77,0,76,74,72,0,74,76, 76,0,79,81,84,0,81,79, 81,79,76,74,72,0,0,0]};
+const BGM_NIGHT={bpm:70,chords:[[48,[59,64,67]],[45,[57,60,64]],[53,[57,60,64]],[55,[59,62,65]]],
+ mel:[76,0,0,79,0,0,76,0, 72,0,0,76,0,0,74,0, 77,0,0,76,0,0,74,0, 76,0,74,0,72,0,0,0]};
+function bgmCtx(){audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+ if(!bgmMaster){bgmMaster=audioCtx.createGain();bgmMaster.gain.value=.9;bgmMaster.connect(audioCtx.destination);}
+ return audioCtx;}
+function pluck(midi,t,vol,dur){const c=audioCtx,o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain(),g2=c.createGain();
+ o.type='triangle';o.frequency.value=mf(midi);o2.type='sine';o2.frequency.value=mf(midi)*2;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+dur);
+ g2.gain.setValueAtTime(vol*.25,t);g2.gain.exponentialRampToValueAtTime(.0005,t+dur*.5);
+ o.connect(g);g.connect(bgmMaster);o2.connect(g2);g2.connect(bgmMaster);
+ o.start(t);o.stop(t+dur+.05);o2.start(t);o2.stop(t+dur*.5+.05);}
+function softBass(midi,t,vol,dur){const c=audioCtx,o=c.createOscillator(),g=c.createGain();
+ o.type='sine';o.frequency.value=mf(midi);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+ o.connect(g);g.connect(bgmMaster);o.start(t);o.stop(t+dur+.05);}
+function noiseBuf(){if(bgmNoiseBuf)return bgmNoiseBuf;const c=audioCtx,b=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=b.getChannelData(0);
+ for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;bgmNoiseBuf=b;return b;}
+function shaker(t,vol){const c=audioCtx,src=c.createBufferSource();src.buffer=noiseBuf();
+ const f=c.createBiquadFilter();f.type='highpass';f.frequency.value=6000;
+ const g=c.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0005,t+.07);
+ src.connect(f);f.connect(g);g.connect(bgmMaster);src.start(t,Math.random());src.stop(t+.09);}
+function startOcean(){const c=audioCtx;if(oceanGain)return;
+ const src=c.createBufferSource();src.buffer=noiseBuf();src.loop=true;
+ const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=420;
+ oceanGain=c.createGain();oceanGain.gain.value=.016;
+ const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.07;lg.gain.value=.009;
+ lfo.connect(lg);lg.connect(oceanGain.gain);
+ src.connect(f);f.connect(oceanGain);oceanGain.connect(bgmMaster);src.start();lfo.start();}
+function bgmSchedule(){const c=audioCtx;
+ while(bgmNext<c.currentTime+.3){const night=nightF>.5,song=night?BGM_NIGHT:BGM_DAY;
+  const stepDur=60/song.bpm/2,bar=(bgmStep>>3)%4,inBar=bgmStep%8,ch=song.chords[bar],t=bgmNext;
+  if(inBar===0||inBar===4)softBass(ch[0],t,night?.035:.05,stepDur*3.4);
+  if(night){if(inBar===0||inBar===3||inBar===6)ch[1].forEach((m,i)=>pluck(m,t+i*.045,.020,1.1));}
+  else{if(inBar%2===0)ch[1].forEach((m,i)=>pluck(m,t+i*.028,.026,.55));
+       if(inBar===7)ch[1].forEach((m,i)=>pluck(m,t+i*.02,.016,.4));}
+  const mel=song.mel[bgmStep%32];if(mel)pluck(mel,t,night?.040:.058,night?1.2:.7);
+  if(!night&&inBar%2===1)shaker(t,.012);if(night&&inBar===4)shaker(t,.005);
+  bgmStep++;bgmNext+=stepDur;}}
+function startBGM(){if(!musicOn)return;try{const c=bgmCtx();if(c.state==='suspended')c.resume();
+ bgmMaster.gain.cancelScheduledValues(c.currentTime);bgmMaster.gain.setTargetAtTime(.9,c.currentTime,.3);
+ startOcean();if(bgmTimer)return;bgmNext=Math.max(bgmNext,c.currentTime+.06);
+ bgmTimer=setInterval(bgmSchedule,110);bgmSchedule();}catch(e){}}
+function stopBGM(){if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null;}
+ if(bgmMaster&&audioCtx)bgmMaster.gain.setTargetAtTime(0,audioCtx.currentTime,.15);bgmNext=0;}
+/* 浏览器策略：首次点击/触摸后才开始播放 */
+['pointerdown','touchstart','keydown'].forEach(ev=>window.addEventListener(ev,()=>startBGM(),{passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!audioCtx)return;
+ if(document.hidden){if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null;}}
+ else if(musicOn)startBGM();});
+
 const ACHS=[[100,'🎉 累计收入破100'],[1000,'🏅 累计收入破1000'],[10000,'🥇 累计收入破1万'],[100000,'👑 累计收入破10万'],[1000000,'💎 累计收入破100万']];
 function checkAch(){S.ach=S.ach||0;while(S.ach<ACHS.length&&S.totalEarned>=ACHS[S.ach][0]){toast('🏆 成就解锁：'+ACHS[S.ach][1]);beep(880,.25,'triangle');setTimeout(()=>beep(1320,.3,'triangle'),140);S.ach++;save();}}
 function satisfaction(){let s=45+builtTypes().length*4+S.staff*3;if(weather==='rain')s-=8;if(gameEvent&&gameEvent.storm)s-=12;return Math.max(10,Math.min(100,Math.round(s)));}
@@ -661,8 +718,9 @@ function fmt(n){return Math.floor(n).toLocaleString();}
 function renderHUD(){
  const phase=(T%190)/190,icon=nightF>.5?'🌙':phase>.5?'🌇':'☀️';
  const incMin=Math.round(builtTypes().reduce((a,t)=>a+t.income*lvl(t.id),0)*(1+attract()*.01)*.6);
- hud.innerHTML=`<span class="pill" id="sndPill" style="pointer-events:auto;cursor:pointer">${soundOn?'🔊':'🔇'}</span><span class="pill">🪙 ${fmt(S.gold)}</span><span class="pill">📈 约${fmt(incMin)}/分</span><span class="pill">🧑 ${visitors.length}</span><span class="pill">😊 ${satisfaction()}%</span><span class="pill">✨ 吸引力 ${attract()}</span><span class="pill">${icon} ${weather==='rain'?'🌧️ 雨':'晴'}</span>`+(gameEvent?`<span class="pill">${gameEvent.name} ${Math.ceil(gameEvent.left)}s</span>`:'');
+ hud.innerHTML=`<span class="pill" id="musPill" title="背景音乐" style="pointer-events:auto;cursor:pointer">${musicOn?'🎵':'🎵✕'}</span><span class="pill" id="sndPill" title="音效" style="pointer-events:auto;cursor:pointer">${soundOn?'🔊':'🔇'}</span><span class="pill">🪙 ${fmt(S.gold)}</span><span class="pill">📈 约${fmt(incMin)}/分</span><span class="pill">🧑 ${visitors.length}</span><span class="pill">😊 ${satisfaction()}%</span><span class="pill">✨ 吸引力 ${attract()}</span><span class="pill">${icon} ${weather==='rain'?'🌧️ 雨':'晴'}</span>`+(gameEvent?`<span class="pill">${gameEvent.name} ${Math.ceil(gameEvent.left)}s</span>`:'');
  const sp=document.getElementById('sndPill');if(sp)sp.onclick=()=>{soundOn=!soundOn;S.sound=soundOn;save();renderHUD();if(soundOn)beep(784,.15);};
+ const mp=document.getElementById('musPill');if(mp)mp.onclick=e=>{e.stopPropagation();musicOn=!musicOn;S.music=musicOn;save();renderHUD();if(musicOn)startBGM();else stopBGM();};
 }
 function renderPanel(){
  const side=document.getElementById('side'),detail=document.getElementById('detail');
