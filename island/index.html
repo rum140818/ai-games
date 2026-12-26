@@ -137,58 +137,58 @@ function beep(f,d,type){if(!soundOn)return;try{audioCtx=audioCtx||new(window.Aud
  g.gain.setValueAtTime(.12,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+(d||.16));
  o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+(d||.16));}catch(e){}}
 
-/* ===== 背景音乐 v9：钢琴+弦乐垫（完整乐句·轻松幸福） ===== */
+/* ===== 背景音乐 v14：电钢琴+弦乐（慢速摇摆·歌唱性旋律） ===== */
 let musicOn=S.music!==false,bgmMaster=null,bgmBus=null,bgmTimer=null,bgmStep=0,bgmNext=0,bgmNoiseBuf=null,oceanGain=null,bgmSong=null;
 const mf=m=>440*Math.pow(2,(m-69)/12);
-/* 白天 8 小节：I–V–vi–IV ×2（末小节属和弦回环），旋律起承转合、问答句 */
-const BGM_DAY={bpm:100,
- chords:[[48,[60,64,67]],[43,[59,62,67]],[45,[57,60,64]],[41,[57,60,65]],
-         [48,[60,64,67]],[43,[59,62,67]],[41,[57,60,65]],[43,[59,62,65]]],
- mel:{0:[76,3],3:[74,1],4:[72,2],6:[74,2], 8:[71,3],11:[74,1],12:[79,4],
-      16:[76,2],18:[72,1],19:[74,1],20:[76,4], 24:[77,3],27:[76,1],28:[74,4],
-      32:[76,2],34:[79,2],36:[81,2],38:[79,2], 40:[71,2],42:[74,2],44:[79,4],
-      48:[81,2],50:[79,1],51:[77,1],52:[76,4], 56:[74,2],58:[71,2],60:[72,4]}};
-/* 夜晚 8 小节：Cmaj7–Am7–Fmaj7–G7 舒缓钢琴，旋律稀疏绵长 */
-const BGM_NIGHT={bpm:66,
- chords:[[48,[59,64,67]],[45,[57,60,64]],[41,[57,60,64]],[43,[59,62,65]],
-         [48,[59,64,67]],[45,[57,60,64]],[41,[57,60,64]],[43,[59,62,65]]],
- mel:{0:[72,4],4:[71,4], 8:[69,4],12:[72,4], 16:[76,4],20:[72,4], 24:[74,4],28:[71,4],
-      32:[72,6],38:[74,2], 40:[76,4],44:[72,4], 48:[69,4],52:[72,4], 56:[74,4],60:[71,4]}};
+/* 白天 76 BPM F大调：Fmaj7–Dm7–Bbmaj7–C9sus，旋律级进连贯、长音歌唱，八分音符带摇摆 */
+const BGM_DAY={bpm:76,swing:.64,
+ chords:[[41,[53,57,60,64]],[38,[50,53,57,60]],[34,[58,62,65,69]],[36,[55,58,62,65]],
+         [41,[53,57,60,64]],[38,[50,53,57,60]],[34,[58,62,65,69]],[36,[55,58,62,65]]],
+ mel:{0:[69,6],6:[67,2], 8:[65,5],13:[67,3], 16:[70,6],22:[69,2], 24:[67,8],
+      32:[69,3],35:[72,3],38:[74,2], 40:[72,6],46:[69,2], 48:[70,4],52:[74,4], 56:[72,4],60:[69,4]}};
+/* 夜晚 58 BPM：Fmaj7–Am7–Dm7–Bbmaj7，旋律稀疏绵长、几乎全是长音 */
+const BGM_NIGHT={bpm:58,swing:.60,
+ chords:[[41,[53,57,60,64]],[45,[52,55,60,64]],[38,[50,53,57,60]],[34,[58,62,65,69]],
+         [41,[53,57,60,64]],[45,[52,55,60,64]],[38,[50,53,57,60]],[34,[58,62,65,69]]],
+ mel:{0:[65,8], 8:[64,8], 16:[62,8], 24:[65,8], 32:[69,8], 40:[67,8], 48:[65,8], 56:[64,8]}};
 function bgmCtx(){audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
  if(!bgmMaster){const c=audioCtx;
   const comp=c.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=4;comp.connect(c.destination);
-  bgmMaster=c.createGain();bgmMaster.gain.value=.85;bgmMaster.connect(comp);
+  bgmMaster=c.createGain();bgmMaster.gain.value=.80;bgmMaster.connect(comp);
   bgmBus=c.createGain();bgmBus.connect(bgmMaster);
   /* 混响：生成衰减噪声脉冲的卷积混响 */
   const len=c.sampleRate*2.4,imp=c.createBuffer(2,len,c.sampleRate);
   for(let ch=0;ch<2;ch++){const d=imp.getChannelData(ch);
    for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6);}
   const verb=c.createConvolver();verb.buffer=imp;
-  const verbGain=c.createGain();verbGain.gain.value=.38;
+  const verbGain=c.createGain();verbGain.gain.value=.30;
   bgmBus.connect(verbGain);verbGain.connect(verb);verb.connect(bgmMaster);
   /* 延迟反馈：给旋律一点空间回声 */
-  const dly=c.createDelay(1);dly.delayTime.value=.29;
-  const fb=c.createGain();fb.gain.value=.30;
+  const dly=c.createDelay(1);dly.delayTime.value=.42;
+  const fb=c.createGain();fb.gain.value=.22;
   const dlyF=c.createBiquadFilter();dlyF.type='lowpass';dlyF.frequency.value=2400;
-  const wet=c.createGain();wet.gain.value=.10;
+  const wet=c.createGain();wet.gain.value=.07;
   bgmBus.connect(dly);dly.connect(dlyF);dlyF.connect(fb);fb.connect(dly);dlyF.connect(wet);wet.connect(bgmMaster);}
  return audioCtx;}
-/* 钢琴感音色：多泛音 + 快速起音 + 指数衰减，低通随音高走 */
-function piano(midi,t,vol,dur){const c=audioCtx,f=mf(midi);
- const flt=c.createBiquadFilter();flt.type='lowpass';flt.frequency.value=Math.min(6500,f*7);flt.Q.value=.4;
+/* 电钢琴音色：温暖泛音+慢起音+颤音（tremolo），连贯不僵硬 */
+function epiano(midi,t,vol,dur){const c=audioCtx,f=mf(midi);
+ const flt=c.createBiquadFilter();flt.type='lowpass';flt.frequency.value=Math.min(3200,f*5);flt.Q.value=.3;
  const out=c.createGain();out.gain.value=1;flt.connect(out);out.connect(bgmBus);
- [[1,1],[2,.48],[3,.22],[4.01,.10],[5.02,.045]].forEach(([mul,g])=>{
+ const trem=c.createOscillator(),tg=c.createGain();trem.frequency.value=4.4;tg.gain.value=vol*.10;
+ trem.connect(tg);tg.connect(out.gain);trem.start(t);trem.stop(t+dur+.1);
+ [[1,1],[2,.34],[3.01,.11],[4.2,.045]].forEach(([mul,g])=>{
   const o=c.createOscillator(),gn=c.createGain();o.type='sine';o.frequency.value=f*mul;
-  const dec=dur*(mul===1?1:Math.max(.25,1.15-mul*.18));
-  gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(vol*g,t+.006);
-  gn.gain.exponentialRampToValueAtTime(.0006,t+dec);
-  o.connect(gn);gn.connect(flt);o.start(t);o.stop(t+dec+.05);});}
+  const dec=dur*(mul===1?1:Math.max(.3,1.1-mul*.16));
+  gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(vol*g,t+.028);
+  gn.gain.setTargetAtTime(vol*g*.55,t+.05,dec*.28);
+  gn.gain.setTargetAtTime(0,t+dec*.72,dec*.16);
+  o.connect(gn);gn.connect(flt);o.start(t);o.stop(t+dec+.4);});}
 /* 温暖弦乐垫：双锯齿微失谐 + 低通 + 慢起慢落 */
 function strings(notes,t,dur,vol){const c=audioCtx;
  notes.forEach(m=>{const f=mf(m);
-  const flt=c.createBiquadFilter();flt.type='lowpass';flt.frequency.value=950;flt.Q.value=.3;
+  const flt=c.createBiquadFilter();flt.type='lowpass';flt.frequency.value=820;flt.Q.value=.3;
   const g=c.createGain();g.gain.setValueAtTime(0,t);
-  g.gain.linearRampToValueAtTime(vol,t+Math.min(.6,dur*.3));
+  g.gain.linearRampToValueAtTime(vol,t+Math.min(1.3,dur*.45));
   g.gain.setValueAtTime(vol,t+dur*.75);
   g.gain.linearRampToValueAtTime(0,t+dur+.25);
   flt.connect(g);g.connect(bgmBus);
@@ -202,10 +202,6 @@ function softBass(midi,t,vol,dur){const c=audioCtx;
   o.connect(gn);gn.connect(bgmBus);o.start(t);o.stop(t+dur+.05);});}
 function noiseBuf(){if(bgmNoiseBuf)return bgmNoiseBuf;const c=audioCtx,b=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=b.getChannelData(0);
  for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;bgmNoiseBuf=b;return b;}
-function shaker(t,vol){const c=audioCtx,src=c.createBufferSource();src.buffer=noiseBuf();
- const f=c.createBiquadFilter();f.type='highpass';f.frequency.value=7000;
- const g=c.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0004,t+.06);
- src.connect(f);f.connect(g);g.connect(bgmBus);src.start(t,Math.random());src.stop(t+.08);}
 function startOcean(){const c=audioCtx;if(oceanGain)return;
  const src=c.createBufferSource();src.buffer=noiseBuf();src.loop=true;
  const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=400;
@@ -214,23 +210,24 @@ function startOcean(){const c=audioCtx;if(oceanGain)return;
  lfo.connect(lg);lg.connect(oceanGain.gain);
  src.connect(f);f.connect(oceanGain);oceanGain.connect(bgmBus);src.start();lfo.start();}
 function bgmSchedule(){const c=audioCtx;
- while(bgmNext<c.currentTime+.35){
+ while(bgmNext<c.currentTime+.45){
   const pos=bgmStep%64,inBar=pos%8,bar=(pos>>3)%8;
   if(inBar===0||!bgmSong)bgmSong=(nightF>.5)?BGM_NIGHT:BGM_DAY; /* 小节头切换昼夜，不打断乐句 */
-  const song=bgmSong,night=song===BGM_NIGHT,stepDur=60/song.bpm/2,ch=song.chords[bar],t=bgmNext;
-  if(inBar===0){strings(ch[1],t,stepDur*8,night?.020:.015);
-   softBass(ch[0],t,night?.055:.07,stepDur*7);}
-  if(inBar===4)softBass(ch[0]+7,t,night?.030:.042,stepDur*3.6);
-  /* 钢琴分解和弦伴奏 */
-  const arpPat=[0,1,2,1];
-  if(night){if(inBar===0||inBar===4)piano(ch[1][arpPat[inBar/2%4]]+12,t,.045,1.6);}
-  else if(inBar%2===0)piano(ch[1][arpPat[(inBar/2)%4]]+12,t,.052,.9);
+  const song=bgmSong,night=song===BGM_NIGHT,stepDur=60/song.bpm/2,ch=song.chords[bar];
+  /* 摇摆：偶数八分拉长、奇数缩短；再加极轻微人性化时值/力度浮动 */
+  const human=Math.sin(bgmStep*12.9898)*.010,t=bgmNext+human;
+  const vel=.92+Math.abs(Math.sin(bgmStep*78.233))*.16;
+  if(inBar===0){strings(ch[1],t,stepDur*8,night?.016:.012);
+   softBass(ch[0],t,night?.050:.062,stepDur*6.5);}
+  if(inBar===5)softBass(ch[0]+7,t,night?.024:.034,stepDur*2.6); /* 切分五音，摇摆感 */
+  /* 电钢琴稀疏点缀和弦音，不机械打拍 */
+  if(inBar===3)epiano(ch[1][2]+12,t,.034*vel,stepDur*4);
+  if(inBar===6&&!night)epiano(ch[1][1]+12,t,.028*vel,stepDur*3);
   const mel=song.mel[pos];
-  if(mel)piano(mel[0],t,night?.13:.16,Math.max(.9,mel[1]*stepDur*1.5));
-  if(!night&&inBar%2===1)shaker(t,.007);
-  bgmStep++;bgmNext+=stepDur;}}
+  if(mel)epiano(mel[0],t,(night?.115:.14)*vel,Math.max(1.4,mel[1]*stepDur*1.9)); /* 长尾连奏 */
+  bgmStep++;bgmNext+=stepDur*2*(inBar%2?1-song.swing:song.swing);}}
 function startBGM(){if(!musicOn)return;try{const c=bgmCtx();if(c.state==='suspended')c.resume();
- bgmMaster.gain.cancelScheduledValues(c.currentTime);bgmMaster.gain.setTargetAtTime(.85,c.currentTime,.3);
+ bgmMaster.gain.cancelScheduledValues(c.currentTime);bgmMaster.gain.setTargetAtTime(.80,c.currentTime,.3);
  startOcean();if(bgmTimer)return;bgmNext=Math.max(bgmNext,c.currentTime+.06);
  bgmTimer=setInterval(bgmSchedule,110);bgmSchedule();}catch(e){}}
 function stopBGM(){if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null;}
@@ -357,11 +354,11 @@ function umbrella(x,y,s,color){
 /* ===== v10 群岛：副岛地形+航线小船 ===== */
 function drawIslands(){
  for(const key in ISLANDS){const I=ISLANDS[key],unlocked=S.islands&&S.islands[key];
-  // 航线虚线
-  const a=P(1230,1620),b=P(I.cx,I.cy+I.ry*.98);
+  // 航线虚线：沿多段航点走海峡，全程水面
   ctx.save();ctx.setLineDash([16,20]);ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=4;
-  ctx.beginPath();ctx.moveTo(a[0],a[1]);
-  ctx.quadraticCurveTo((a[0]+b[0])/2,(a[1]+b[1])/2-160,b[0],b[1]);ctx.stroke();ctx.restore();
+  ctx.lineJoin='round';ctx.lineCap='round';ctx.beginPath();
+  routePoints(key).forEach((pt,i)=>{const q=P(pt[0],pt[1]);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);});
+  ctx.stroke();ctx.restore();
   // 岛体：沙滩+陆地渐变+泡沫边
   const c=P(I.cx,I.cy);
   let gr=ctx.createRadialGradient(c[0],c[1],60,c[0],c[1],I.rx*.62);
@@ -706,18 +703,36 @@ function drawPerson(v){
 /* ===== 跨岛交通：码头排队→乘船航行→副岛码头下船 ===== */
 const FERRY_CAP=8;
 const ferries={};
-function dockPoint(isl){if(!isl)return[1230,1620];const I=ISLANDS[isl];return[I.cx,I.cy+I.ry*.98];}
-function queueBase(isl){if(!isl)return[1080,1460];const I=ISLANDS[isl];return[I.cx-170,I.cy+I.ry*.52];}
+/* 码头在岸外水面：主岛南岸外三个泊位（按航线分开），副岛南岸外；排队区在岸上 */
+const BERTHS={volcano:[1010,2430],ice:[1230,2480],coral:[1450,2430]};
+function dockPoint(isl,key){if(!isl)return BERTHS[key]||[1230,2480];
+ const I=ISLANDS[isl];return[I.cx,I.cy+I.ry+190];}
+function queueBase(isl){if(!isl)return[1080,2050];const I=ISLANDS[isl];return[I.cx-170,I.cy+I.ry*.52];}
+/* 航线航点：绕开所有岛屿椭圆（主岛+三副岛），全程水面走海峡 */
+const ROUTES={
+ coral:[[1450,2430],[3700,2350],[4700,1900],[5200,1570]],
+ volcano:[[1010,2430],[-800,2550],[-2900,1720],[-2900,1350]],
+ ice:[[1230,2480],[3700,2400],[3900,500],[4000,-1000],[3400,-1250],[2700,-1500]]};
+function routePoints(key){return ROUTES[key];}
+function routeLength(key){const pts=ROUTES[key];let L=0;
+ for(let i=1;i<pts.length;i++)L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);return L;}
+function routeAt(key,u){const pts=ROUTES[key],total=routeLength(key);
+ let d=Math.max(0,Math.min(1,u))*total;
+ for(let i=1;i<pts.length;i++){const seg=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+  if(d<=seg||i===pts.length-1){const k=seg?d/seg:0;
+   return[pts[i-1][0]+(pts[i][0]-pts[i-1][0])*k,pts[i-1][1]+(pts[i][1]-pts[i-1][1])*k];}
+  d-=seg;}
+ return pts[pts.length-1];}
 function queueSlot(isl,i){const b=queueBase(isl);return[b[0]+(i%6)*58,b[1]+Math.floor(i/6)*52];}
-function getFerry(key){if(!ferries[key]){const a=dockPoint(null);
+function getFerry(key){if(!ferries[key]){const a=dockPoint(null,key);
  ferries[key]={key,side:null,state:'docked',t:0,dur:8,wait:0,x:a[0],y:a[1],passengers:[],queues:{main:[],island:[]}};}
  return ferries[key];}
-function ferryPos(f){const A=dockPoint(null),B=dockPoint(f.key);
- const mx=(A[0]+B[0])/2-(B[1]-A[1])*.08,my=(A[1]+B[1])/2+(B[0]-A[0])*.08;
- if(f.state==='docked'){const d=f.side?B:A;return[d[0],d[1]+Math.sin(T*2.2)*4];}
+function ferryPos(f){const pts=ROUTES[f.key];
+ if(f.state==='docked'){const d=f.side?pts[pts.length-1]:pts[0];
+  return[d[0],d[1]+Math.sin(T*2.2)*4];}
  let u=f.t/f.dur;u=Math.max(0,Math.min(1,u));u=u*u*(3-2*u);
- if(f.side===null)u=1-u; /* side=出发侧：null主岛→副岛，key副岛→主岛 */
- const w=1-u;return[w*w*A[0]+2*w*u*mx+u*u*B[0],w*w*A[1]+2*w*u*my+u*u*B[1]+Math.sin(T*2.6)*4];}
+ if(f.side!==null)u=1-u; /* side=出发侧：null主岛→副岛，key副岛→主岛 */
+ const p=routeAt(f.key,u);return[p[0],p[1]+Math.sin(T*2.6)*4];}
 function joinQueue(v){const f=getFerry(v.destIsland||v.island);
  const fromMain=!v.island;const q=fromMain?f.queues.main:f.queues.island;
  if(!q.includes(v))q.push(v);v.state='queue';v.path=[];}
@@ -744,21 +759,19 @@ function updateFerries(dt){for(const key in ISLANDS){if(!(S.islands&&S.islands[k
  boardFerry(f);
  if(f.passengers.length){f.wait+=dt;
   if(f.passengers.length>=FERRY_CAP||f.wait>1.0){f.state='sailing';f.t=0;
-   const A=dockPoint(null),B=dockPoint(key);
-   f.dur=Math.max(5,Math.min(10,Math.hypot(B[0]-A[0],B[1]-A[1])/820));f.wait=0;}}
+   f.dur=Math.max(6,Math.min(15,routeLength(key)/620));f.wait=0;}}
  else if(oq.length){f.wait+=dt;if(f.wait>1){f.state='sailing';f.t=0;
-   const A=dockPoint(null),B=dockPoint(key);
-   f.dur=Math.max(5,Math.min(10,Math.hypot(B[0]-A[0],B[1]-A[1])/820));f.wait=0;}}
+   f.dur=Math.max(6,Math.min(15,routeLength(key)/620));f.wait=0;}}
  else f.wait=0;
  const pos=ferryPos(f);f.x=pos[0];f.y=pos[1];
  f.passengers.forEach(v=>{const col=v.seat%4,row=(v.seat/4)|0;
   v.x=f.x+(col-1.5)*48+(row?24:-24);v.y=f.y+(col-1.5)*24+(row?30:-6);});
 }}
 function drawPier(isl){const d=dockPoint(isl),b=queueBase(isl);
- const pts=[P(b[0]-60,b[1]+40),P(b[0]+420,b[1]+40),P(d[0]+130,d[1]+30),P(d[0]-130,d[1]+30)];
+ const hw=isl?130:300;const pts=[P(b[0]-60,b[1]+40),P(b[0]+420,b[1]+40),P(d[0]+hw,d[1]+30),P(d[0]-hw,d[1]+30)];
  poly(pts,'#b08a5e');ctx.strokeStyle='rgba(90,60,35,.55)';ctx.lineWidth=3;
  for(let i=0;i<7;i++){const u=i/6;ctx.beginPath();
-  const p1=P(b[0]-60+u*480,b[1]+40),p2=P(d[0]-130+u*260,d[1]+30);
+  const p1=P(b[0]-60+u*480,b[1]+40),p2=P(d[0]-hw+u*hw*2,d[1]+30);
   ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p2[0],p2[1]);ctx.stroke();}
  const sp=P(b[0]+170,b[1]-30);ctx.fillStyle='rgba(10,60,80,.85)';
  ctx.beginPath();ctx.roundRect(sp[0]-86,sp[1]-26,172,44,12);ctx.fill();
