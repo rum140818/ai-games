@@ -1,32 +1,47 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>海岛度假村 v4</title>
+<title>海岛度假村 v5 横屏版</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#0a4d6e;overflow:hidden;color:#123}
 canvas{display:block;touch-action:none;position:fixed;inset:0}
-#hud{position:fixed;top:0;left:0;right:0;display:flex;gap:6px;padding:10px;pointer-events:none;flex-wrap:wrap;z-index:3}
-.pill{background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(225,243,252,.94));border:1.5px solid rgba(255,255,255,.9);border-radius:999px;padding:7px 13px;font-weight:800;font-size:14px;box-shadow:0 3px 12px rgba(0,20,40,.35),inset 0 1px 0 #fff;color:#0d3a52}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;min-width:86px;background:linear-gradient(180deg,#fff,#eaf6fd);border:2px solid #d7ecf7;border-radius:16px;padding:9px 8px;text-align:center;cursor:pointer;box-shadow:0 3px 8px rgba(20,80,120,.14)}
-.chip .ic{font-size:26px}.chip .nm{font-size:12.5px;font-weight:800;color:#17455e}.chip .pr{font-size:11.5px;color:#e08a00;font-weight:700}.chip.built{border-color:#ffd28a;background:linear-gradient(180deg,#fff8ea,#ffefcf)}
-#guide{position:fixed;left:50%;bottom:210px;transform:translateX(-50%);background:rgba(6,34,54,.92);color:#fff;padding:12px 18px;border-radius:18px;font-size:15px;font-weight:700;z-index:6;box-shadow:0 8px 28px rgba(0,20,40,.5);text-align:center;max-width:88vw}
-#guide button{margin-top:8px;min-width:110px;padding:8px}
-.task{background:#f2f9fd;border:1.5px solid #dceef8;border-radius:14px;padding:8px 12px;font-size:13px;color:#2a5a76;margin:0 0 10px;font-weight:600}
-#panel{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(240,248,255,.97));border-radius:22px 22px 0 0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(0,20,40,.4);z-index:3}
-#panel h2{font-size:18px}#panel p{font-size:13px;color:#567;margin:2px 0 10px}
+#hud{position:fixed;top:6px;left:50%;transform:translateX(-50%);display:flex;gap:5px;pointer-events:none;z-index:4;flex-wrap:nowrap;white-space:nowrap}
+.pill{background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(225,243,252,.92));border:1.5px solid rgba(255,255,255,.9);border-radius:999px;padding:4px 11px;font-weight:800;font-size:13px;box-shadow:0 2px 8px rgba(0,20,40,.3);color:#0d3a52}
+#side{position:fixed;left:8px;top:42px;bottom:8px;width:178px;background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(238,248,255,.92));border-radius:18px;padding:12px;box-shadow:0 6px 24px rgba(0,20,40,.35);z-index:3;overflow-y:auto;scrollbar-width:none}
+#side::-webkit-scrollbar{display:none}
+#side h2{font-size:17px;color:#0d3a52}#side p{font-size:12.5px;color:#456;line-height:1.55;margin:6px 0}
+#panel{position:fixed;right:8px;top:42px;bottom:8px;width:146px;background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(238,248,255,.92));border-radius:18px;padding:10px 8px;box-shadow:0 6px 24px rgba(0,20,40,.35);z-index:3;overflow-y:auto;scrollbar-width:none}
+#panel::-webkit-scrollbar{display:none}
+#panel h3{font-size:14px;color:#0d3a52;text-align:center;margin-bottom:8px}
+.chips{display:flex;flex-direction:column;gap:7px}
+.chip{display:flex;align-items:center;gap:7px;background:linear-gradient(180deg,#fff,#eaf6fd);border:2px solid #d7ecf7;border-radius:14px;padding:8px;cursor:pointer;min-height:52px}
+.chip:active{transform:scale(.97)}
+.chip .ic{font-size:24px}.chip .nm{font-size:12.5px;font-weight:800;color:#17455e;line-height:1.2}.chip .pr{font-size:11.5px;color:#e08a00;font-weight:700}.chip.built{border-color:#ffd28a;background:linear-gradient(180deg,#fff8ea,#ffefcf)}
+.chip.sel{border-color:#ff8a1e;box-shadow:0 0 0 2px rgba(255,138,30,.35)}
+#detail{position:fixed;left:196px;right:164px;bottom:10px;background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(240,248,255,.97));border-radius:18px;padding:10px 14px;box-shadow:0 8px 28px rgba(0,20,40,.45);z-index:4;display:none}
+#detail h2{font-size:17px;color:#0d3a52}#detail p{font-size:12.5px;color:#567;margin:2px 0 8px}
+.task{background:#f2f9fd;border:1.5px solid #dceef8;border-radius:14px;padding:8px 10px;font-size:12.5px;color:#2a5a76;margin:8px 0;font-weight:600;line-height:1.5}
+.bar{height:9px;background:#dceef8;border-radius:99px;overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#ffb03a,#ff8a1e);border-radius:99px;transition:width .4s}
 .row{display:flex;gap:8px;flex-wrap:wrap}
-button{flex:1;min-width:96px;border:0;border-radius:14px;padding:12px 8px;font-size:15px;font-weight:700;background:linear-gradient(180deg,#ffb03a,#ff8a1e);color:#fff;cursor:pointer;box-shadow:0 3px 0 #d96f0a}
+#side .row{flex-direction:column}
+button{flex:1;min-width:96px;min-height:48px;border:0;border-radius:14px;padding:10px 8px;font-size:15px;font-weight:700;background:linear-gradient(180deg,#ffb03a,#ff8a1e);color:#fff;cursor:pointer;box-shadow:0 3px 0 #d96f0a}
 button:active{transform:translateY(2px);box-shadow:none}button:disabled{background:#c4ccd4;box-shadow:none}
 button.alt{background:linear-gradient(180deg,#25c2a8,#149e87);box-shadow:0 3px 0 #0d7a68}
 button.blue{background:linear-gradient(180deg,#3f9be0,#2378c4);box-shadow:0 3px 0 #185d99}
-#toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:rgba(6,30,48,.85);color:#fff;padding:8px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;z-index:5}
-#hint{position:fixed;top:54px;left:10px;background:rgba(6,30,48,.5);color:#fff;font-size:12px;padding:4px 10px;border-radius:999px;pointer-events:none;z-index:3}
+#toast{position:fixed;top:44px;left:50%;transform:translateX(-50%);background:rgba(6,30,48,.88);color:#fff;padding:8px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;z-index:6}
+#hint{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);background:rgba(6,30,48,.45);color:#fff;font-size:11.5px;padding:3px 10px;border-radius:999px;pointer-events:none;z-index:2;white-space:nowrap}
+#guide{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(6,34,54,.94);color:#fff;padding:18px 22px;border-radius:20px;font-size:15px;font-weight:700;z-index:8;box-shadow:0 8px 28px rgba(0,20,40,.5);text-align:center;max-width:80vw;line-height:1.6}
+#guide button{margin-top:10px;min-width:140px}
+#rotate{display:none;position:fixed;inset:0;background:linear-gradient(180deg,#0a4d6e,#083a56);color:#fff;z-index:20;text-align:center;padding-top:34vh;font-size:20px;font-weight:800;line-height:1.8}
+#rotate .ph{font-size:64px;display:inline-block;animation:rot 1.6s ease-in-out infinite}
+@keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
+@media (orientation:portrait){#rotate{display:block}}
+@media (max-height:430px){#side{width:158px}#panel{width:132px}#detail{left:176px;right:150px}.pill{font-size:12px;padding:3px 8px}}
 </style></head><body>
 <canvas id="cv"></canvas>
-<div id="hud"></div><div id="hint">拖动地图 · 双指缩放 · 点建筑建造/升级</div><div id="toast"></div>
-<div id="panel"></div><div id="guide" style="display:none"></div>
+<div id="hud"></div><div id="hint">拖动逛岛 · 双指缩放 · 点建筑建造升级</div><div id="toast"></div>
+<div id="side"></div><div id="panel"></div><div id="detail"></div><div id="guide" style="display:none"></div><div id="rotate"><span class="ph">📱</span><br>横屏玩更爽<br><span style="font-size:15px;font-weight:600;opacity:.85">把手机横过来，海岛全景尽收眼底</span></div>
 <script>
 "use strict";
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
@@ -37,7 +52,7 @@ addEventListener('resize',resize);resize();
 const WW=3600,WH=2400;
 function P(x,y,z){return [(x-y)*0.5,(x+y)*0.25-(z||0)];}
 const cam={x:185,y:360,zoom:0.5};
-function fitZoom(){cam.zoom=Math.max(0.34,Math.min(W/1250,H/820,0.95));}
+function fitZoom(){cam.zoom=Math.max(0.3,Math.min((W-340)/1250,H/780,0.95));}
 fitZoom();
 let seed=7;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
 function poly(pts,fill){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}}
@@ -489,7 +504,7 @@ function spawnTide(){if(tideItems.length>=5)return;const a=Math.random()*6.28,r=
  tideItems.push({x:1200+Math.cos(a)*1700*r,y:820+Math.sin(a)*1140*r,k:Math.random()*TIDE.length|0,ph:Math.random()*6.28});}
 for(let i=0;i<4;i++)spawnTide();
 /* ===== 主绘制 ===== */
-const clouds=[];for(let i=0;i<9;i++)clouds.push({x:Math.random()*1.4-.2,y:Math.random()*.3,s:.7+Math.random(),v:.004+Math.random()*.006});
+const clouds=[];for(let i=0;i<3;i++)clouds.push({x:Math.random()*1.2-.1,y:.015+Math.random()*.05,s:.38+Math.random()*.3,v:.003+Math.random()*.004});
 const birds=[];for(let i=0;i<7;i++)birds.push({x:Math.random(),y:.08+Math.random()*.2,v:.012+Math.random()*.014,ph:Math.random()*6.28});
 function draw(){
  const dayPhase=(T%190)/190; // 190秒一天
@@ -529,11 +544,11 @@ function draw(){
   ctx.font='34px sans-serif';ctx.textAlign='center';ctx.fillText(TIDE[it.k][0],q[0],q[1]-8+bob);}
  // 实体按深度排序
  const ents=[];
- TYPES.forEach(t=>ents.push({d:t.x+t.w+t.y+t.d,f:()=>drawBuilding(t)}));
- palms.forEach(p=>ents.push({d:p.x+p.y,f:()=>drawPalm(p)}));
- lamps.forEach(l=>ents.push({d:l[0]+l[1],f:()=>drawLamp(l)}));
- visitors.forEach(v=>ents.push({d:v.x+v.y+30,f:()=>drawPerson(v)}));
- ents.sort((a,b)=>a.d-b.d).forEach(e=>e.f());
+ TYPES.forEach(t=>ents.push({d:(t.x+t.w/2)+(t.y+t.d),pr:1,f:()=>drawBuilding(t)}));
+ palms.forEach(p=>ents.push({d:p.x+p.y,pr:2,f:()=>drawPalm(p)}));
+ lamps.forEach(l=>ents.push({d:l[0]+l[1],pr:2,f:()=>drawLamp(l)}));
+ visitors.forEach(v=>ents.push({d:v.x+v.y,pr:3,f:()=>drawPerson(v)}));
+ ents.sort((a,b)=>a.d-b.d||a.pr-b.pr).forEach(e=>e.f());
  // 喷泉水花
  const fq=P(1230,900);ctx.strokeStyle='rgba(190,235,255,.9)';ctx.lineWidth=3;
  for(let i=0;i<6;i++){const a=i/6*6.28+T*.8;ctx.beginPath();ctx.moveTo(fq[0],fq[1]-44);
@@ -552,9 +567,9 @@ function draw(){
   ctx.fillStyle='#f4f0dc';ctx.beginPath();ctx.arc(W-64,74,24,0,7);ctx.fill();
   ctx.fillStyle='rgba(10,18,52,.9)';ctx.beginPath();ctx.arc(W-74,66,20,0,7);ctx.fill();}
  for(const c of clouds){c.x+=c.v*0.016;if(c.x>1.25)c.x=-.25;const x=c.x*W,y=c.y*H,s=c.s;
-  ctx.fillStyle=nightF>.5?'rgba(200,215,240,.35)':'rgba(255,255,255,.88)';
+  ctx.fillStyle=nightF>.5?'rgba(200,215,240,.16)':'rgba(255,255,255,.34)';
   [[0,0,44],[38,6,34],[-38,8,32],[12,-14,32]].forEach(([dx,dy,r])=>{ctx.beginPath();ctx.ellipse(x+dx*s,y+dy*s,r*s,r*.52*s,0,0,7);ctx.fill();});}
- if(nightF<.6){ctx.strokeStyle='rgba(30,60,80,.75)';ctx.lineWidth=2.4;
+ if(nightF<.6){ctx.strokeStyle='rgba(30,60,80,.45)';ctx.lineWidth=2;
   for(const b of birds){b.x+=b.v*0.016;if(b.x>1.1)b.x=-.1;const x=b.x*W,y=b.y*H+Math.sin(T*2+b.ph)*7,fl=Math.sin(T*9+b.ph)*6;
    ctx.beginPath();ctx.moveTo(x-11,y+fl);ctx.quadraticCurveTo(x-4,y-4,x,y);ctx.quadraticCurveTo(x+4,y-4,x+11,y+fl);ctx.stroke();}}
  if(weather==='rain'){ctx.fillStyle='rgba(40,70,100,.18)';ctx.fillRect(0,0,W,H);
@@ -563,7 +578,7 @@ function draw(){
  drawMinimap();
 }
 function drawMinimap(){
- const mw=150,mh=100,mx=W-mw-10,my=104;
+ const mw=128,mh=86,mx=196,my=H-mh-16;
  ctx.fillStyle='rgba(8,40,64,.72)';ctx.beginPath();ctx.roundRect(mx-5,my-5,mw+10,mh+10,14);ctx.fill();
  const sx=mw/WW,sy=mh/WH;const mox=900,moy=600;
  ctx.fillStyle='#2e9ed0';ctx.beginPath();ctx.roundRect(mx,my,mw,mh,9);ctx.fill();
@@ -598,10 +613,11 @@ cv.addEventListener('pointermove',e=>{
 function clampCam(){cam.x=Math.max(-1500,Math.min(1500,cam.x));cam.y=Math.max(-260,Math.min(1300,cam.y));}
 cv.addEventListener('pointerup',e=>{
  pointers.delete(e.pointerId);
- if(dragMoved<8)tap(e.clientX,e.clientY);
+ if(dragMoved<11)tap(e.clientX,e.clientY);
 });
 cv.addEventListener('pointercancel',e=>pointers.delete(e.pointerId));
-cv.addEventListener('wheel',e=>{e.preventDefault();cam.zoom=Math.max(.15,Math.min(1.9,cam.zoom*(e.deltaY<0?1.12:0.89)));},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();const nz=Math.max(.15,Math.min(1.9,cam.zoom*(e.deltaY<0?1.12:0.89)));
+ const px=(e.clientX-W/2),py=(e.clientY-H/2);cam.x+=px/cam.zoom-px/nz;cam.y+=py/cam.zoom-py/nz;cam.zoom=nz;clampCam();},{passive:false});
 function tap(sx,sy){
  const[wx,wy]=screenToWorld(sx,sy);
  for(let i=tideItems.length-1;i>=0;i--){const it=tideItems[i];
@@ -610,7 +626,7 @@ function tap(sx,sy){
    toast(TIDE[it.k][0]+' 收集到'+TIDE[it.k][1]+'，+'+gain+' 金币');beep(1046,.18,'sine');tideItems.splice(i,1);setTimeout(spawnTide,4000);save();renderPanel();return;}}
  let best=null,bd=1e18;
  for(const t of TYPES){const cx=t.x+t.w/2,cy=t.y+t.d/2;const d=Math.hypot(cx-wx,cy-wy);
-  if(wx>t.x-60&&wx<t.x+t.w+60&&wy>t.y-160&&wy<t.y+t.d+80&&d<bd){bd=d;best=t;}}
+  if(wx>t.x-110&&wx<t.x+t.w+110&&wy>t.y-220&&wy<t.y+t.d+120&&d<bd){bd=d;best=t;}}
  selected=best;renderPanel();
 }
 /* ===== UI ===== */
@@ -620,38 +636,44 @@ function toast(msg){const el=document.getElementById('toast');el.textContent=msg
 function fmt(n){return Math.floor(n).toLocaleString();}
 function renderHUD(){
  const phase=(T%190)/190,icon=nightF>.5?'🌙':phase>.5?'🌇':'☀️';
- hud.innerHTML=`<span class="pill" id="sndPill" style="pointer-events:auto;cursor:pointer">${soundOn?'🔊':'🔇'}</span><span class="pill">🪙 ${fmt(S.gold)}</span><span class="pill">🧑 游客 ${visitors.length}</span><span class="pill">😊 ${satisfaction()}%</span><span class="pill">✨ 吸引力 ${attract()}</span><span class="pill">${icon} ${weather==='rain'?'🌧️ 雨':'晴'}</span>`+(gameEvent?`<span class="pill">${gameEvent.name} ${Math.ceil(gameEvent.left)}s</span>`:'');
+ const incMin=Math.round(builtTypes().reduce((a,t)=>a+t.income*lvl(t.id),0)*(1+attract()*.01)*.6);
+ hud.innerHTML=`<span class="pill" id="sndPill" style="pointer-events:auto;cursor:pointer">${soundOn?'🔊':'🔇'}</span><span class="pill">🪙 ${fmt(S.gold)}</span><span class="pill">📈 约${fmt(incMin)}/分</span><span class="pill">🧑 ${visitors.length}</span><span class="pill">😊 ${satisfaction()}%</span><span class="pill">✨ 吸引力 ${attract()}</span><span class="pill">${icon} ${weather==='rain'?'🌧️ 雨':'晴'}</span>`+(gameEvent?`<span class="pill">${gameEvent.name} ${Math.ceil(gameEvent.left)}s</span>`:'');
  const sp=document.getElementById('sndPill');if(sp)sp.onclick=()=>{soundOn=!soundOn;S.sound=soundOn;save();renderHUD();if(soundOn)beep(784,.15);};
 }
 function renderPanel(){
+ const side=document.getElementById('side'),detail=document.getElementById('detail');
+ const tideCount=Object.values(S.tide).reduce((a,b)=>a+b,0),staffCost=200*S.staff;
+ const nextBuild=TYPES.filter(t=>lvl(t.id)===0).sort((a,b)=>a.base-b.base)[0];
+ const nextAch=ACHS[S.ach||0];
+ const prog=nextBuild?Math.min(100,Math.round(S.gold/nextBuild.base*100)):100;
+ side.innerHTML=`<h2>🏝️ 海岛度假村</h2>
+  <p>🪙 金币 <b>${fmt(S.gold)}</b><br>累计游客 ${fmt(S.totalVisitors)} · 收入 🪙${fmt(S.totalEarned)}<br>员工 ${S.staff} 人 · 满意度 ${satisfaction()}%<br>潮汐图鉴 ${tideCount} 件<br>${TIDE.map((x,i)=>x[0]+(S.tide[i]||0)).join(' ')}</p>
+  <div class="task">🎯 目标：${nextBuild?'攒 🪙'+fmt(nextBuild.base)+' 建 '+nextBuild.icon+nextBuild.name:'全部建成，冲击升级！'}
+  <div class="bar"><i style="width:${prog}%"></i></div>${nextBuild?prog+'%':''}${nextAch?'<br>下一成就 '+nextAch[1]:''}</div>
+  <div class="row"><button id="btnStaff" ${S.gold<staffCost?'disabled':''}>🧑‍💼 雇员工 🪙${fmt(staffCost)}</button>
+  <button class="blue" id="btnHome">🏠 全岛视图</button>
+  <button class="alt" id="btnReset">🗑️ 删档重开</button></div>`;
+ document.getElementById('btnStaff').onclick=()=>{if(S.gold<staffCost)return;S.gold-=staffCost;S.staff++;save();toast('🧑‍💼 新员工入职，满意度提升');beep(784,.15,'triangle');renderPanel();renderHUD();};
+ document.getElementById('btnHome').onclick=()=>{cam.x=185;cam.y=360;fitZoom();};
+ document.getElementById('btnReset').onclick=()=>{if(confirm('确定删档重开？')){localStorage.removeItem('island_v2');location.reload();}};
+ panel.innerHTML=`<h3>🏗️ 建造</h3><div class="chips">${TYPES.map(t=>`<div class="chip ${lvl(t.id)?'built':''} ${selected&&selected.id===t.id?'sel':''}" data-id="${t.id}"><div class="ic">${t.icon}</div><div><div class="nm">${t.name}</div><div class="pr">${lvl(t.id)?'Lv.'+lvl(t.id)+' · 升级🪙'+fmt(cost(t)):'🪙'+fmt(t.base)}</div></div></div>`).join('')}</div>`;
+ panel.querySelectorAll('.chip').forEach(ch=>ch.onclick=()=>{const t=TYPES.find(x=>x.id===ch.dataset.id);selected=t;const q=P(t.x+t.w/2,t.y+t.d/2);cam.x=q[0];cam.y=q[1];cam.zoom=Math.max(cam.zoom,.55);clampCam();renderPanel();beep(587,.1);});
  if(selected){const t=selected,lv=lvl(t.id),c=cost(t);
-  panel.innerHTML=`<h2>${t.icon} ${t.name} ${lv?'Lv.'+lv:'（未建造）'} <span style="font-size:12px;color:#8aa">${t.zone}</span></h2>
+  detail.style.display='block';
+  detail.innerHTML=`<h2>${t.icon} ${t.name} ${lv?'Lv.'+lv:'（未建造）'} <span style="font-size:12px;color:#8aa">${t.zone}</span></h2>
   <p>${t.desc} · 单客收入 ${t.income} · 吸引力 +${t.attract}${lv?' · 当前每客约 '+Math.round(t.income*lv*(1+attract()*.01))+' 金币':''}</p>
   <div class="row"><button id="btnBuild" ${S.gold<c?'disabled':''}>${lv?'⬆️ 升级':'🏗️ 建造'} 🪙${fmt(c)}</button>
-  <button class="blue" id="btnGo">📍 定位</button><button class="alt" id="btnClose">返回总览</button></div>`;
+  <button class="blue" id="btnGo">📍 定位</button><button class="alt" id="btnClose">关闭</button></div>`;
   document.getElementById('btnBuild').onclick=()=>{if(S.gold<c)return;S.gold-=c;S.levels[t.id]=lv+1;save();
+   floaters.push({x:t.x+t.w/2,y:t.y+t.d,z:120,text:(lv?'升级':'建成')+' Lv.'+(lv+1),life:1.6,color:'#e08a00'});
    toast((lv?'⬆️ ':'🎉 ')+t.name+(lv?' 升到 Lv.'+(lv+1):' 建成啦！'));beep(lv?660:523,.2,'triangle');setTimeout(()=>beep(lv?880:784,.25,'triangle'),120);renderPanel();renderHUD();};
   document.getElementById('btnGo').onclick=()=>{const q=P(t.x+t.w/2,t.y+t.d/2);cam.x=q[0];cam.y=q[1];cam.zoom=Math.max(cam.zoom,.62);clampCam();};
   document.getElementById('btnClose').onclick=()=>{selected=null;renderPanel();};
- }else{
-  const tideCount=Object.values(S.tide).reduce((a,b)=>a+b,0),staffCost=200*S.staff;
-  const nextBuild=TYPES.filter(t=>lvl(t.id)===0).sort((a,b)=>a.base-b.base)[0];
-  const nextAch=ACHS[S.ach||0];
-  panel.innerHTML=`<h2>🏝️ 海岛度假村 <span style="font-size:12px;color:#8aa">经营专属海岛，打造热带度假天堂</span></h2>
-  <p>累计游客 ${fmt(S.totalVisitors)} · 累计收入 🪙${fmt(S.totalEarned)} · 员工 ${S.staff} 人 · 潮汐图鉴 ${tideCount} 件（${TIDE.map((x,i)=>x[0]+(S.tide[i]||0)).join(' ')}）</p>
-  <div class="task">🎯 任务：${nextBuild?'攒 🪙'+fmt(nextBuild.base)+' 建 '+nextBuild.icon+nextBuild.name+'（'+nextBuild.zone+'）':'全部建筑建成，冲击升级！'}${nextAch?' · 下一成就 '+nextAch[1]:''}</div>
-  <div class="chips">${TYPES.map(t=>`<div class="chip ${lvl(t.id)?'built':''}" data-id="${t.id}"><div class="ic">${t.icon}</div><div class="nm">${t.name}</div><div class="pr">${lvl(t.id)?'Lv.'+lvl(t.id):'🪙'+fmt(t.base)}</div></div>`).join('')}</div>
-  <div class="row"><button id="btnStaff" ${S.gold<staffCost?'disabled':''}>🧑‍💼 雇员工 🪙${fmt(staffCost)}</button>
-  <button class="blue" id="btnHome">🏠 全岛视图</button><button class="alt" id="btnReset">🗑️ 删档重开</button></div>`;
-  panel.querySelectorAll('.chip').forEach(ch=>ch.onclick=()=>{const t=TYPES.find(x=>x.id===ch.dataset.id);selected=t;const q=P(t.x+t.w/2,t.y+t.d/2);cam.x=q[0];cam.y=q[1];cam.zoom=Math.max(cam.zoom,.55);clampCam();renderPanel();beep(587,.1);});
-  document.getElementById('btnStaff').onclick=()=>{if(S.gold<staffCost)return;S.gold-=staffCost;S.staff++;save();toast('🧑‍💼 新员工入职，满意度提升');renderPanel();renderHUD();};
-  document.getElementById('btnHome').onclick=()=>{cam.x=185;cam.y=360;fitZoom();};
-  document.getElementById('btnReset').onclick=()=>{if(confirm('确定删档重开？')){localStorage.removeItem('island_v2');location.reload();}};
- }
+ }else detail.style.display='none';
 }
 renderPanel();renderHUD();
 if(!S.guide){const gd=document.getElementById('guide');gd.style.display='block';
- gd.innerHTML='👋 欢迎来到海岛度假村！<br>拖动地图逛逛，点建筑建造升级，游客消费赚钱。<br><button id="guideOk">开始经营 🎉</button>';
+ gd.innerHTML='👋 欢迎来到海岛度假村！<br>📱 横屏玩最佳 · 左边看目标，右边选建筑<br>拖动逛岛，点建筑建造升级，游客消费赚钱。<br><button id="guideOk">开始经营 🎉</button>';
  document.getElementById('guideOk').onclick=()=>{S.guide=1;save();gd.style.display='none';beep(784,.2,'triangle');};}
 /* ===== 主循环 ===== */
 let last=performance.now(),hudT=0,saveT=0;
