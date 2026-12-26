@@ -19,7 +19,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:"PingFang 
 .seed{min-width:52px;border:2px solid transparent;border-radius:11px;background:#fffdf2;padding:3px 2px;text-align:center;cursor:pointer;font-size:20px;line-height:1.05}
 .seed small{display:block;font-size:9px;font-weight:800;color:#567;white-space:nowrap}
 .seed.sel{border-color:#ffb020;background:#fff3cf}.seed.locked{opacity:.42;filter:grayscale(.7)}
-#quickbar{position:absolute;left:6px;bottom:6px;padding:5px 7px;z-index:6;display:flex;gap:5px;align-items:center}
+#quickbar{position:absolute;left:6px;bottom:6px;flex-wrap:wrap;max-width:46vw;padding:5px 7px;z-index:6;display:flex;gap:5px;align-items:center}
 .qbtn{border:none;border-radius:999px;background:#ffe9a8;padding:6px 9px;font-weight:900;cursor:pointer;color:#6b4e00;font-size:11px}
 .qbtn.on{background:#8ee06a;color:#fff}.qbtn:disabled{opacity:.45}
 #toast{position:absolute;left:50%;top:15%;transform:translate(-50%,-50%);background:rgba(35,60,35,.9);color:#fff;padding:8px 16px;border-radius:999px;font-size:14px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .25s;z-index:35;white-space:nowrap;max-width:94vw}
@@ -108,6 +108,29 @@ const RECIPES=[
 {id:"wine",out:"wine",need:{grape:3},time:180,lv:7},{id:"pie",out:"pie",need:{pumpkin:2,egg:1},time:120,lv:6},
 {id:"cake",out:"cake",need:{gooseegg:2},time:60,lv:4},{id:"sausage",out:"sausage",need:{pork:3},time:90,lv:5}];
 const COLS=6,ROWS=6,PLOTS=36;
+const CROP_ART={radish:["#ff7043","#43a047"],cabbage:["#a5d6a7","#2e7d32"],tomato:["#e53935","#43a047"],corn:["#fdd835","#558b2f"],berry:["#ec407a","#43a047"],melon:["#2e7d32","#66bb6a"],pumpkin:["#fb8c00","#558b2f"],grape:["#7b1fa2","#43a047"],peach:["#ffab91","#43a047"],pine:["#f9a825","#2e7d32"],durian:["#c0ca33","#558b2f"],ginseng:["#d7ccc8","#43a047"]};
+function shadow(x,y,w,a){ctx.fillStyle="rgba(40,70,35,"+(a||.22)+")";ctx.beginPath();ctx.ellipse(x,y,w,w*.32,0,0,7);ctx.fill();}
+function drawCropArt(crop,prog,c,ts,t,i){
+ const art=CROP_ART[crop.id]||["#e53935","#43a047"],bob=prog>=1?Math.sin(t/420+i*1.7)*1.6:0;
+ shadow(c.x,c.y+ts*.10,ts*.30,.25);
+ const sway=Math.sin(t/700+i)*1.5;
+ // stems + leaves (vector, grounded at plot center)
+ ctx.strokeStyle=art[1];ctx.lineWidth=Math.max(2,ts*.045);ctx.lineCap="round";
+ const n=prog<.33?2:3;
+ for(let j=0;j<n;j++){const ox=(j-(n-1)/2)*ts*.17,hh=ts*(prog<.33?.20:prog<.75?.34:.30);
+  ctx.beginPath();ctx.moveTo(c.x+ox,c.y+ts*.08);ctx.quadraticCurveTo(c.x+ox+sway,c.y-hh*.6,c.x+ox+sway*1.4,c.y-hh);ctx.stroke();
+  ctx.fillStyle=j%2?"#66bb6a":"#43a047";
+  ctx.beginPath();ctx.ellipse(c.x+ox-ts*.09+sway,c.y-hh*.72,ts*.11,ts*.055,-.6,0,7);ctx.fill();
+  ctx.beginPath();ctx.ellipse(c.x+ox+ts*.09+sway,c.y-hh*.85,ts*.11,ts*.055,.6,0,7);ctx.fill();}
+ if(prog>=.75){ // fruit bodies with highlight
+  const spots=[[-.17,-.30],[.15,-.36],[0,-.16]];
+  spots.forEach((o,j)=>{const fx=c.x+o[0]*ts+sway,fy=c.y+o[1]*ts+bob,r=ts*(prog>=1?.15:.11);
+   const g=ctx.createRadialGradient(fx-r*.35,fy-r*.4,r*.15,fx,fy,r);
+   g.addColorStop(0,"#ffffff");g.addColorStop(.25,art[0]);g.addColorStop(1,art[0]);
+   ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(fx,fy,r*.88,r,0,0,7);ctx.fill();
+   ctx.strokeStyle="rgba(0,0,0,.18)";ctx.lineWidth=1;ctx.stroke();
+   ctx.fillStyle=art[1];ctx.beginPath();ctx.ellipse(fx,fy-r*.95,r*.5,r*.24,-.4,0,7);ctx.fill();});}
+}
 const cropById=id=>CROPS.find(c=>c.id===id);
 const unlockCost=i=>i<12?0:Math.round(180*Math.pow(1.42,i-12));
 const unlockLv=i=>i<12?1:1+Math.floor((i-12)/4);
@@ -171,8 +194,8 @@ const cv=$("game"),ctx=cv.getContext("2d");let W=0,H=0,DPR=1;
 function resize(){DPR=Math.min(2.5,window.devicePixelRatio||1);W=window.innerWidth;H=window.innerHeight;
  cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}
 window.addEventListener("resize",resize);resize();
-const tileSize=()=>clamp(Math.min(W/12.6,H/7.1),38,86);
-const origin=()=>({x:W*0.43,y:H*0.205});
+const tileSize=()=>clamp(Math.min(W/11.2,H/5.9),42,92);
+const origin=()=>({x:W*0.405,y:H*0.295});
 function iso(gx,gy){const t=tileSize(),o=origin();return{x:o.x+(gx-gy)*t*0.5,y:o.y+(gx+gy)*t*0.25};}
 const plotCenter=i=>iso(i%COLS+0.5,Math.floor(i/COLS)+0.5);
 function pickPlot(mx,my){const t=tileSize(),o=origin(),dx=(mx-o.x)/(t*.5),dy=(my-o.y)/(t*.25);
@@ -207,6 +230,7 @@ function drawWindmill(x,y,s,t){
   ctx.strokeStyle="#a9744f";ctx.stroke();}
  ctx.restore();ctx.fillStyle="#7a4a2b";ctx.beginPath();ctx.arc(x,y-42*s,6*s,0,7);ctx.fill();}
 function drawTree(x,y,s,fruit,t){
+ shadow(x,y+22*s,30*s,.22);
  ctx.fillStyle="#7a4a2b";ctx.fillRect(x-4*s,y-8*s,8*s,28*s);
  [[0,-34,30],[-22,-20,23],[22,-20,23],[0,-14,26]].forEach((c,i)=>{
   ctx.fillStyle=i%2?"#43a047":"#58b368";ctx.beginPath();
@@ -239,10 +263,10 @@ function draw(t){
  for(let i=0;i<42;i++){const x=(i*197.3)%W,y=H*.48+((i*89.7)%(H*.47));
   if(x>W*.18&&x<W*.70&&y>H*.42&&y<H*.82)continue;
   ctx.font="15px serif";ctx.fillText(flowers[i%4],x,y+Math.sin(t/600+i)*1.5);}
- drawCottage(W*.105,H*.47,clamp(H/430,.72,1.15),night);
- drawWindmill(W*.805,H*.43,clamp(H/450,.7,1.1),t);
- drawTree(W*.205,H*.46,.9,"🍎",t);drawTree(W*.685,H*.40,.8,"🍑",t);
- drawTree(W*.055,H*.70,1,"🍊",t);drawTree(W*.735,H*.78,.9,null,t);
+ shadow(W*.105,H*.545,58,.22);drawCottage(W*.105,H*.47,clamp(H/430,.72,1.15),night);
+ shadow(W*.805,H*.525,44,.22);drawWindmill(W*.805,H*.43,clamp(H/450,.7,1.1),t);
+ drawTree(W*.185,H*.44,.85,"🍎",t);drawTree(W*.70,H*.36,.75,"🍑",t);
+ drawTree(W*.05,H*.68,.95,"🍊",t);drawTree(W*.745,H*.82,.85,null,t);
  // 池塘
  ctx.fillStyle="rgba(96,190,235,.9)";ctx.beginPath();ctx.ellipse(W*.12,H*.86,72,26,0,0,7);ctx.fill();
  ctx.strokeStyle="rgba(255,255,255,.65)";for(let i=0;i<3;i++){ctx.beginPath();
@@ -251,6 +275,16 @@ function draw(t){
  ctx.font="20px serif";ctx.fillText("🪷",W*.075,H*.84);ctx.fillText("🪷",W*.165,H*.885);
  // 田边栅栏
  const corners=[iso(0,0),iso(6,0),iso(6,6),iso(0,6)];
+ // grounded platform: grass apron + soil thickness so field sits ON ground
+ const ctr=iso(3,3),ts0=tileSize();
+ shadow(ctr.x,ctr.y+ts0*.28,ts0*3.35,.20);
+ ctx.fillStyle="#6d4525";ctx.beginPath();
+ ctx.moveTo(corners[3].x-ts0*.28,corners[3].y);ctx.lineTo(corners[2].x,corners[2].y+ts0*.28);
+ ctx.lineTo(corners[1].x+ts0*.28,corners[1].y);ctx.lineTo(corners[1].x+ts0*.28,corners[1].y+ts0*.30);
+ ctx.lineTo(corners[2].x,corners[2].y+ts0*.58);ctx.lineTo(corners[3].x-ts0*.28,corners[3].y+ts0*.30);
+ ctx.closePath();ctx.fill();
+ diamond(ctr.x,ctr.y,ts0*6.55,ts0*3.28,"#8fd45e","rgba(70,130,50,.7)");
+ diamond(ctr.x,ctr.y,ts0*6.28,ts0*3.14,"#a5e075");
  ctx.strokeStyle="#9a6a3d";ctx.lineWidth=3;ctx.beginPath();
  corners.forEach((c,i)=>i?ctx.lineTo(c.x,c.y):ctx.moveTo(c.x,c.y));ctx.closePath();ctx.stroke();
  for(let e=0;e<4;e++)for(let i=0;i<=6;i++){const a=corners[e],b=corners[(e+1)%4];
@@ -258,7 +292,7 @@ function draw(t){
   ctx.fillStyle="#b57f45";ctx.fillRect(x-2.5,y-13,5,16);
   ctx.beginPath();ctx.moveTo(x-4,y-13);ctx.lineTo(x,y-19);ctx.lineTo(x+4,y-13);ctx.fill();}
  // 稻草人
- const sc=iso(6.35,.4);ctx.font="34px serif";ctx.fillText("🧑‍🌾",sc.x,sc.y);
+ const sc=iso(6.45,-.25);shadow(sc.x,sc.y+4,20,.25);ctx.font="34px serif";ctx.fillText("🧑‍🌾",sc.x,sc.y);
  const f=friend(),plots=curPlots(),ts=tileSize();
  ctx.font="bold 16px sans-serif";
  const title=f?("🚪 "+f.name+" 的农场 Lv."+f.level):("🌻 我的农场 Lv."+S.level);
@@ -276,14 +310,10 @@ function draw(t){
   ctx.strokeStyle="rgba(60,38,16,.35)";ctx.lineWidth=2;
   for(let k=-1;k<=1;k++){ctx.beginPath();ctx.moveTo(c.x-w*.30,c.y+k*h*.2);ctx.lineTo(c.x+w*.30,c.y+k*h*.2);ctx.stroke();}
   if(!p.crop){ctx.font=Math.round(ts*.3)+"px serif";ctx.globalAlpha=.55;ctx.fillText("＋",c.x,c.y+ts*.1);ctx.globalAlpha=1;continue;}
-  const crop=cropById(p.crop),prog=clamp(p.growth/(crop.time*60),0,1),bob=Math.sin(t/420+i*1.7)*2;
-  let icon,size;if(prog<.33){icon="🌱";size=ts*.36;}else if(prog<.75){icon="🌿";size=ts*.47;}
-  else{icon=crop.icon;size=ts*.58;}
-  if(prog>=1){ctx.fillStyle="rgba(255,230,120,"+(.34+.18*Math.sin(t/240+i))+")";
-   ctx.beginPath();ctx.ellipse(c.x,c.y-ts*.18,ts*.34,ts*.2,0,0,7);ctx.fill();}
-  ctx.font=Math.round(size)+"px serif";
-  [[-0.18,0],[0.16,-.05],[0,.1]].forEach((o,j)=>{if(prog<.75&&j===2)return;
-   ctx.fillText(icon,c.x+o[0]*ts,c.y-ts*.05+o[1]*ts+bob*(prog>=1?1.3:.55));});
+  const crop=cropById(p.crop),prog=clamp(p.growth/(crop.time*60),0,1);
+  if(prog>=1){ctx.fillStyle="rgba(255,230,120,"+(.30+.16*Math.sin(t/240+i))+")";
+   ctx.beginPath();ctx.ellipse(c.x,c.y-ts*.14,ts*.36,ts*.21,0,0,7);ctx.fill();}
+  drawCropArt(crop,prog,c,ts,t,i);
   if(p.stolen&&prog>=1){ctx.font=Math.round(ts*.24)+"px serif";ctx.fillText("🧺",c.x+ts*.27,c.y-ts*.3);}
   if(prog<1){ctx.fillStyle="rgba(255,255,255,.78)";rr(c.x-ts*.3,c.y+ts*.17,ts*.6,6,3);ctx.fill();
    ctx.fillStyle=p.need?"#f5a623":"#58c24a";rr(c.x-ts*.3,c.y+ts*.17,ts*.6*prog,6,3);ctx.fill();}
@@ -424,7 +454,11 @@ function updateHUD(){genOrders();
  $("seedbar").innerHTML=CROPS.map(c=>"<div class='seed"+(S.selSeed===c.id?" sel":"")+(S.level<c.lv?" locked":"")+
   "' onclick='selSeed(\""+c.id+"\")'>"+c.icon+"<small>"+c.name+" 🪙"+c.seed+(S.level<c.lv?" Lv."+c.lv:"")+"</small></div>").join("");
  const prodTotal=Object.keys(ANIMALS).reduce((s,k)=>s+S.prod[k],0);
- $("quickbar").innerHTML="<button class='qbtn' "+(prodTotal?"":"disabled")+" onclick='collectProd()'>收蛋奶 ×"+prodTotal+"</button>"+
+ $("quickbar").innerHTML="<button class='qbtn' onclick='onePlant()'>🌱一键播种</button>"+
+  "<button class='qbtn' onclick='oneCare()'>💧一键照顾</button>"+
+  "<button class='qbtn' onclick='oneHarvest()'>🧺一键收获</button>"+
+  "<button class='qbtn' onclick='oneSteal()'>🤫一键偷菜</button>"+
+  "<button class='qbtn' "+(prodTotal?"":"disabled")+" onclick='collectProd()'>收蛋奶 ×"+prodTotal+"</button>"+
   "<button class='qbtn"+(S.fertMode?" on":"")+"' onclick='toggleFert()'>🧪化肥 "+S.fert+"</button>"+
   "<button class='qbtn' onclick='adAccelerate()'>📺加速</button>"+
   "<button class='qbtn"+(S.demo?" on":"")+"' onclick='toggleDemo()'>"+(S.demo?"⚡演示×60":"🐢真实")+"</button>";
@@ -439,6 +473,39 @@ function collectProd(){let parts=[],exp=0;
   parts.push(ITEMS[ANIMALS[k].prod].icon+"×"+S.prod[k]);exp+=S.prod[k]*3;S.prod[k]=0;}});
  if(!parts.length)return;gainExp(exp);sfx(990);toast("收了 "+parts.join(" ")+"，进仓库了");
  updateHUD();save();}
+function onePlant(){if(friend()){toast("回自己农场再播种");return;}
+ const crop=cropById(S.selSeed);if(S.level<crop.lv){toast(crop.name+" 需要 Lv."+crop.lv);return;}
+ let n=0;for(let i=0;i<PLOTS;i++){const p=S.plots[i];
+  if(p.unlocked&&!p.crop&&S.coins>=crop.seed){S.coins-=crop.seed;S.stats.plant++;n++;
+   S.plots[i]={unlocked:true,crop:crop.id,growth:0,need:"water",weedDone:false,pestDone:false,cared:0,stolen:false};}}
+ toast(n?("🌱 一键种下 "+n+" 块"+crop.name+"，再点一键照顾浇水"):"没有空地或金币不够");
+ sfx(620);updateHUD();save();}
+function oneCare(){const f=friend(),plots=curPlots();let n=0;
+ plots.forEach(p=>{if(p.crop&&p.need){p.need=null;n++;
+  if(f){S.stats.help++;}else{p.cared++;gainExp(2);}}});
+ if(f&&n){if(S.helpDay!==todayStr()){S.helpDay=todayStr();S.helpCount=0;}
+  const expN=Math.min(n,Math.max(0,20-S.helpCount));S.helpCount+=expN;gainExp(expN*5);}
+ toast(n?("💧 一键照顾了 "+n+" 块地"):"没有需要照顾的地");sfx(740);updateHUD();save();}
+function oneHarvest(){if(friend()){toast("好友的菜用一键偷菜");return;}
+ let n=0,exp=0;for(let i=0;i<PLOTS;i++){const p=S.plots[i];if(!p.crop)continue;
+  const crop=cropById(p.crop);if(p.growth<crop.time*60)continue;
+  let y=p.stolen?Math.max(1,crop.yield-1):crop.yield;
+  if(S.doubleNext>0){y*=2;S.doubleNext--;}
+  addItem(crop.id,y);S.stats.harvest+=y;exp+=crop.exp;n++;S.plots[i]=emptyPlot(true);}
+ if(exp)gainExp(exp);
+ toast(n?("🧺 一键收获 "+n+" 块地，进仓库卖钱吧"):"没有成熟的作物");sfx(990);updateHUD();save();}
+function oneSteal(){if(S.stealDay!==todayStr()){S.stealDay=todayStr();S.stealCount={};}
+ let got=0,caught=0;
+ S.friends.forEach(f=>{let done=S.stealCount[f.id]||0;
+  f.plots.forEach(p=>{if(done>=3||!p.crop||p.stolen||p.need)return;
+   const crop=cropById(p.crop);if(p.growth<crop.time*60)return;
+   if(Math.random()<f.dog*.16){caught++;done++;S.stealCount[f.id]=done;
+    S.coins=Math.max(0,S.coins-(20+f.dog*15));return;}
+   p.stolen=true;done++;S.stealCount[f.id]=done;S.stats.steal++;
+   addItem(crop.id,1);got++;});});
+ if(got)gainExp(got*3);
+ toast(got?("🤫 一键串门偷到 "+got+" 份"+(caught?"，被狗抓 "+caught+" 次😅":"，全身而退")):"好友家暂时没熟菜可偷");
+ sfx(880);updateHUD();save();}
 function goHome(){viewFriend=null;updateHUD();toast("回到我的农场🌻");}
 /* ---------- 广告占位 ---------- */
 let adCb=null,adTimer=null;
