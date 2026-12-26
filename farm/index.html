@@ -7,24 +7,27 @@
 html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#8fd8f2;color:#234}
 #game{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .panel{background:rgba(255,255,255,.9);border:2px solid rgba(255,255,255,.95);border-radius:13px;box-shadow:0 4px 15px rgba(46,90,40,.25)}
-#topbar{position:absolute;top:6px;left:6px;display:flex;gap:5px;align-items:center;padding:5px 8px;font-size:12px;font-weight:800;z-index:6}
+#topbar{position:absolute;top:6px;left:6px;max-width:calc(100% - 60px);display:flex;gap:4px;align-items:center;padding:5px 7px;font-size:11px;font-weight:800;z-index:6;overflow:hidden;white-space:nowrap}
 .pill{background:#fff7d6;border:1px solid #f0d98a;border-radius:999px;padding:2px 8px}
-#expwrap{width:70px;height:8px;background:#e3e3e3;border-radius:99px;overflow:hidden;display:inline-block;vertical-align:middle}
+#expwrap{width:42px;flex:none;height:8px;background:#e3e3e3;border-radius:99px;overflow:hidden;display:inline-block;vertical-align:middle}
 #expbar{display:block;height:100%;background:linear-gradient(90deg,#7ed957,#38b24a)}
-#toolbar{position:absolute;top:6px;right:6px;display:grid;grid-template-columns:repeat(2,46px);gap:5px;z-index:6}
+#menubtn{position:absolute;top:6px;right:6px;width:42px;height:42px;border:none;border-radius:13px;background:rgba(255,255,255,.94);box-shadow:0 3px 9px rgba(46,90,40,.28);font-size:19px;cursor:pointer;z-index:8;color:#234}
+#toolbar{position:absolute;top:54px;right:6px;display:none;grid-template-columns:repeat(2,46px);gap:5px;z-index:7;padding:6px}
+#toolbar.open{display:grid}
 .tbtn{height:44px;border:none;border-radius:12px;background:rgba(255,255,255,.93);box-shadow:0 3px 9px rgba(46,90,40,.28);font-size:18px;cursor:pointer;color:#234;padding:2px 0}
 .tbtn small{display:block;font-size:9px;font-weight:800}
 .tbtn:active,.seed:active,.btn:active{transform:scale(.94)}
-#seedbar{position:absolute;left:50%;transform:translateX(-50%);bottom:6px;display:flex;gap:5px;padding:5px 7px;z-index:6;max-width:72vw;overflow-x:auto;scrollbar-width:none}
-.seed{min-width:52px;border:2px solid transparent;border-radius:11px;background:#fffdf2;padding:3px 2px;text-align:center;cursor:pointer;font-size:20px;line-height:1.05}
+#dock{position:absolute;left:6px;right:6px;bottom:6px;z-index:6;display:flex;flex-direction:column;gap:5px}
+#seedbar{display:flex;gap:5px;padding:5px 6px;overflow-x:auto;scrollbar-width:none}
+.seed{min-width:50px;flex:none;border:2px solid transparent;border-radius:11px;background:#fffdf2;padding:3px 2px;text-align:center;cursor:pointer;font-size:20px;line-height:1.05}
 .seed small{display:block;font-size:9px;font-weight:800;color:#567;white-space:nowrap}
 .seed.sel{border-color:#ffb020;background:#fff3cf}.seed.locked{opacity:.42;filter:grayscale(.7)}
-#quickbar{position:absolute;left:6px;bottom:6px;flex-wrap:wrap;max-width:46vw;padding:5px 7px;z-index:6;display:flex;gap:5px;align-items:center}
-.qbtn{border:none;border-radius:999px;background:#ffe9a8;padding:6px 9px;font-weight:900;cursor:pointer;color:#6b4e00;font-size:11px}
+#quickbar{padding:5px 6px;display:flex;gap:5px;align-items:center;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.qbtn{flex:none;border:none;border-radius:999px;background:#ffe9a8;padding:7px 9px;font-weight:900;cursor:pointer;color:#6b4e00;font-size:11px}
 .qbtn.on{background:#8ee06a;color:#fff}.qbtn:disabled{opacity:.45}
 #toast{position:absolute;left:50%;top:15%;transform:translate(-50%,-50%);background:rgba(35,60,35,.9);color:#fff;padding:8px 16px;border-radius:999px;font-size:14px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .25s;z-index:35;white-space:nowrap;max-width:94vw}
 #rotate{position:absolute;inset:0;background:rgba(20,50,30,.85);color:#fff;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;font-size:20px;font-weight:900;z-index:60;text-align:center}
-@media(orientation:portrait){#rotate{display:flex}}
+#rotate{display:none!important}
 #modal,#adbox{position:absolute;inset:0;background:rgba(25,55,35,.48);display:none;align-items:center;justify-content:center;z-index:45}
 #adbox{z-index:55;background:rgba(10,25,40,.72)}
 #modalbox{width:min(620px,95vw);max-height:90vh;overflow-y:auto;padding:15px 17px;background:#fffdf4;border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
@@ -39,25 +42,27 @@ input[type=text]{width:100%;padding:10px;border:2px solid #cfe3b8;border-radius:
 .msg{background:#f2f9e8;border-radius:12px;padding:8px 11px;margin:7px 0;font-size:13px}.msg b{color:#3d7a2e}
 .tag{font-size:10px;background:#ffe9a8;border-radius:99px;padding:2px 7px;font-weight:900;color:#7a5a00}
 .hint{font-size:11px;color:#789;line-height:1.55}.bar{height:7px;background:#e8e8e8;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:#58c24a}
-#homebtn{position:absolute;top:48px;left:6px;z-index:6;display:none}
-@media(max-height:430px){.tbtn{height:38px;font-size:16px}#toolbar{grid-template-columns:repeat(2,42px)}.seed{min-width:48px;font-size:18px}}
+#homebtn{position:absolute;bottom:130px;left:6px;z-index:6;display:none}
+@media(orientation:landscape) and (max-height:520px){#dock{flex-direction:row;align-items:stretch}#quickbar{flex:0 1 47%}#seedbar{flex:1;min-width:0}.seed{min-width:46px;font-size:17px}.qbtn{padding:6px 7px;font-size:10.5px}#menubtn{width:38px;height:38px}#toolbar{top:50px}.tbtn{height:38px;font-size:16px}#toolbar{grid-template-columns:repeat(2,42px)}#homebtn{bottom:72px}}
+@media(orientation:portrait) and (max-width:430px){#topbar{font-size:10.5px}.pill{padding:1px 6px}#expwrap{width:32px}.seed{min-width:48px;font-size:19px}}
 </style></head><body>
 <canvas id="game"></canvas>
 <div id="topbar" class="panel"></div>
 <button id="homebtn" class="btn orange" onclick="goHome()">🏠 回我的农场</button>
-<div id="toolbar">
-<button class="tbtn" onclick="openFriends()">👥<small>好友</small></button>
-<button class="tbtn" onclick="openShop()">🛒<small>商店</small></button>
-<button class="tbtn" onclick="openRanch()">🐄<small>牧场</small></button>
-<button class="tbtn" onclick="openWorkshop()">🏭<small>加工坊</small></button>
-<button class="tbtn" onclick="openOrders()">📋<small>订单</small></button>
-<button class="tbtn" onclick="openAch()">🏆<small>成就</small></button>
-<button class="tbtn" onclick="openBoard()">💬<small>留言</small></button>
-<button class="tbtn" onclick="openRank()">🥇<small>排行</small></button>
-<button class="tbtn" onclick="openDog()">🐶<small>看门狗</small></button>
-<button class="tbtn" onclick="toggleMusic()" id="musicbtn">🎵<small>音乐</small></button>
+<button id="menubtn" onclick="document.getElementById('toolbar').classList.toggle('open')" aria-label="菜单">☰</button>
+<div id="toolbar" class="panel">
+<button class="tbtn" onclick="document.getElementById('toolbar').classList.remove('open');openFriends()">👥<small>好友</small></button>
+<button class="tbtn" onclick="document.getElementById('toolbar').classList.remove('open');openShop()">🛒<small>商店</small></button>
+<button class="tbtn" onclick="document.getElementById('toolbar').classList.remove('open');openRanch()">🐄<small>牧场</small></button>
+<button class="tbtn" onclick="document.getElementById('toolbar').classList.remove('open');openWorkshop()">🏭<small>加工坊</small></button>
+<button class="tbtn" onclick="document.getElementById('toolbar').classList.remove('open');openOrders()">📋<small>订单</small></button>
+<button class="tbtn" onclick="document.getElementById('toolbar').classList.remove('open');openAch()">🏆<small>成就</small></button>
+<button class="tbtn" onclick="document.getElementById('toolbar').classList.remove('open');openBoard()">💬<small>留言</small></button>
+<button class="tbtn" onclick="document.getElementById('toolbar').classList.remove('open');openRank()">🥇<small>排行</small></button>
+<button class="tbtn" onclick="document.getElementById('toolbar').classList.remove('open');openDog()">🐶<small>看门狗</small></button>
+<button class="tbtn" onclick="document.getElementById('toolbar').classList.remove('open');toggleMusic()" id="musicbtn">🎵<small>音乐</small></button>
 </div>
-<div id="quickbar" class="panel"></div><div id="seedbar" class="panel"></div>
+<div id="dock"><div id="quickbar" class="panel"></div><div id="seedbar" class="panel"></div></div>
 <div id="toast"></div>
 <div id="modal" onclick="if(event.target===this)closeModal()"><div id="modalbox"></div></div>
 <div id="adbox"><div id="adcard"></div></div>
@@ -311,14 +316,59 @@ function addItem(id,n){S.bag[id]=(S.bag[id]||0)+n;if(S.bag[id]<=0)delete S.bag[i
 /* ---------- 画布与田园场景 ---------- */
 const cv=$("game");let ctx=cv.getContext("2d");let W=0,H=0,DPR=1;
 let bgCache=null,bgKey="",gradCache=new Map(),spriteCache=new Map();
+let LAY=null;
+function computeLayout(){
+ const portrait=H>=W,top=portrait?50:44,dockH=portrait?122:66;
+ let pw,ph,fieldTop,ox;
+ if(portrait){
+  const scene=clamp(H*.175,116,152),ranchRes=clamp(H*.20,132,175);
+  pw=Math.min((W-14)/6,68);ph=pw*.84;
+  const maxFieldH=H-top-scene-ranchRes-dockH;
+  if(6*ph>maxFieldH)ph=Math.max(26,maxFieldH/6);
+  fieldTop=top+scene;ox=W/2;
+ }else{
+  fieldTop=top+6;
+  ph=(H-fieldTop-dockH-4)/6;pw=Math.min(ph/.62,W*.56/6,78);ph=pw*.62;
+  fieldTop=top+Math.max(6,(H-top-dockH-6*ph)/2);
+  ox=W*.455;
+ }
+ const fieldBottom=fieldTop+6*ph;
+ const L={portrait,top,dockH,pw,ph,ox,oy:fieldTop,fieldTop,fieldBottom,
+  fieldLeft:ox-3*pw,fieldRight:ox+3*pw};
+ if(portrait){
+  L.cottage={x:W*.20,y:top+clamp(H*.115,84,108),s:clamp(W/560,.58,.74)};
+  L.windmill={x:W*.83,y:top+clamp(H*.095,70,92),s:clamp(W/620,.54,.68)};
+  L.pond={x:W*.52,y:top+clamp(H*.118,88,106),rx:Math.min(56,W*.145),ry:0};
+  L.pond.ry=L.pond.rx*.36;
+  L.trees=[{x:W*.36,y:top+58,s:.55,f:"🍎"},{x:W*.68,y:top+52,s:.5,f:"🍑"},
+           {x:W*.06,y:fieldBottom+58,s:.6,f:"🍊"},{x:W*.94,y:fieldBottom+44,s:.55,f:null}];
+  const rs=clamp(W/500,.66,.82);
+  L.ranch={x:W*.36,y:Math.min(fieldBottom+clamp(H*.105,78,98),H-dockH-72*rs),s:rs};
+  L.dog={x:W*.80,y:L.ranch.y+34,range:26};
+  L.titleY=fieldTop-13;L.titleX=ox;
+ }else{
+  L.cottage={x:Math.max(78,W*.105),y:H*.44,s:clamp(H/520,.62,.8)};
+  L.windmill={x:W*.775,y:H*.30,s:clamp(H/560,.56,.72)};
+  L.pond={x:Math.max(66,W*.105),y:H-dockH-34,rx:Math.min(66,W*.078),ry:0};
+  L.pond.ry=L.pond.rx*.36;
+  L.trees=[{x:W*.185,y:H*.30,s:.62,f:"🍎"},{x:W*.685,y:H*.22,s:.55,f:"🍑"},
+           {x:W*.035,y:H*.66,s:.66,f:"🍊"},{x:W*.955,y:H*.40,s:.6,f:null}];
+  const rs=clamp(H/500,.64,.82);
+  L.ranch={x:W*.862,y:H*.66,s:rs};
+  L.dog={x:W*.80,y:H-dockH-26,range:34};
+  L.titleY=Math.max(34,fieldTop-14);L.titleX=ox+58;
+ }
+ return L;}
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=window.innerWidth;H=window.innerHeight;
- cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);bgKey="";gradCache.clear();spriteCache.clear();}
+ cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);LAY=computeLayout();
+ bgKey="";gradCache.clear();spriteCache.clear();}
 window.addEventListener("resize",resize);resize();
-const tileSize=()=>clamp(Math.min(W/11.2,H/5.9),42,92);
-const origin=()=>({x:W*0.405,y:H*0.295});
-function iso(gx,gy){const t=tileSize(),o=origin();return{x:o.x+(gx-gy)*t*0.5,y:o.y+(gx+gy)*t*0.25};}
+const tileSize=()=>LAY.pw;
+const tileH=()=>LAY.ph;
+const origin=()=>({x:LAY.ox,y:LAY.oy});
+function iso(gx,gy){return{x:LAY.ox+(gx-gy)*LAY.pw*0.5,y:LAY.oy+(gx+gy)*LAY.ph*0.5};}
 const plotCenter=i=>iso(i%COLS+0.5,Math.floor(i/COLS)+0.5);
-function pickPlot(mx,my){const t=tileSize(),o=origin(),dx=(mx-o.x)/(t*.5),dy=(my-o.y)/(t*.25);
+function pickPlot(mx,my){const dx=(mx-LAY.ox)/(LAY.pw*.5),dy=(my-LAY.oy)/(LAY.ph*.5);
  const col=Math.floor((dx+dy)/2),row=Math.floor((dy-dx)/2);
  return(col<0||col>=COLS||row<0||row>=ROWS)?-1:row*COLS+col;}
 let clouds=Array.from({length:5},(_,i)=>({x:Math.random(),y:.03+Math.random()*.15,s:.65+Math.random()*.9,v:.003+Math.random()*.005}));
@@ -524,25 +574,28 @@ function drawAnimal(k,x,y,s,t,idx){
  ctx.restore();}
 
 function paintBG(sunK,night){
- const sky=ctx.createLinearGradient(0,0,0,H*.58);
+ const horizon=LAY.portrait?H*.30:H*.58;
+ const sky=ctx.createLinearGradient(0,0,0,horizon);
  sky.addColorStop(0,rgb(lerpColor([28,42,92],[96,196,245],sunK)));
  sky.addColorStop(1,rgb(lerpColor([92,82,130],[223,247,255],sunK)));
- ctx.fillStyle=sky;ctx.fillRect(0,0,W,H*.58);
+ ctx.fillStyle=sky;ctx.fillRect(0,0,W,horizon);
  if(night>.15){ctx.fillStyle="rgba(255,255,255,"+night*.9+")";
   for(let i=0;i<55;i++){const x=(i*137.5)%W,y=(i*53.7)%(H*.34);ctx.fillRect(x,y,2,2);}}
  ctx.fillStyle=rgb(lerpColor([52,92,86],[126,196,143],sunK));
- [[.14,.42,170],[.52,.39,220],[.9,.42,160]].forEach(m=>{ctx.beginPath();
+ (LAY.portrait?[[.16,.30,86],[.52,.275,108],[.88,.30,82]]:[[.14,.42,170],[.52,.39,220],[.9,.42,160]]).forEach(m=>{ctx.beginPath();
   ctx.moveTo(W*m[0]-m[2],H*m[1]);ctx.lineTo(W*m[0],H*m[1]-m[2]*.55);ctx.lineTo(W*m[0]+m[2],H*m[1]);ctx.closePath();ctx.fill();});
- const grass=ctx.createLinearGradient(0,H*.36,0,H);
+ const grassTop=LAY.portrait?H*.235:H*.36;
+ const grass=ctx.createLinearGradient(0,grassTop,0,H);
  grass.addColorStop(0,rgb(lerpColor([45,105,62],[155,225,93],sunK)));
  grass.addColorStop(1,rgb(lerpColor([30,82,50],[82,178,92],sunK)));
- ctx.fillStyle=grass;ctx.fillRect(0,H*.36,W,H*.64);
+ ctx.fillStyle=grass;ctx.fillRect(0,grassTop,W,H-grassTop);
  // 小路与花丛
  ctx.fillStyle="rgba(232,205,160,.85)";
- for(let i=0;i<9;i++){ctx.beginPath();ctx.ellipse(W*.43+Math.sin(i*1.3)*18,H*(.72+i*.032),30-i*1.4,9,0,0,7);ctx.fill();}
+ if(!LAY.portrait)for(let i=0;i<9;i++){ctx.beginPath();ctx.ellipse(W*.43+Math.sin(i*1.3)*18,H*(.72+i*.032),30-i*1.4,9,0,0,7);ctx.fill();}
  const flowers=["🌸","🌼","🌷","🌻"];
- for(let i=0;i<42;i++){const x=(i*197.3)%W,y=H*.48+((i*89.7)%(H*.47));
-  if(x>W*.18&&x<W*.70&&y>H*.42&&y<H*.82)continue;
+ for(let i=0;i<42;i++){const x=(i*197.3)%W,y=(LAY.portrait?LAY.top+66:H*.48)+((i*89.7)%Math.max(60,H-LAY.dockH-(LAY.portrait?LAY.top+66:H*.48)));
+  if(x>LAY.fieldLeft-16&&x<LAY.fieldRight+16&&y>LAY.fieldTop-26&&y<LAY.fieldBottom+18)continue;
+  if(y>H-LAY.dockH-8)continue;
   ctx.font="15px serif";ctx.fillText(flowers[i%4],x,y);}
 }
 // 静态背景离屏缓存：天空/远山/草地/小路/花丛只在尺寸或昼夜档位变化时重画
@@ -564,16 +617,18 @@ function draw(t){
  const phase=(Date.now()/1000%240)/240,sunK=Math.sin(phase*Math.PI*2-Math.PI/2)*.5+.5;
  const night=clamp(1-sunK*1.7,0,1);
  drawBG(sunK,night);
- const sx=W*(.08+phase*.84),sy=H*(.30-Math.sin(phase*Math.PI)*.20);
- ctx.font="42px serif";ctx.textAlign="center";ctx.fillText(sunK>.18?"☀️":"🌙",sx,Math.max(48,sy));
+ const sx=W*(.08+phase*.84),sy=LAY.portrait?LAY.top+34-Math.sin(phase*Math.PI)*16:H*(.30-Math.sin(phase*Math.PI)*.20);
+ ctx.font=(LAY.portrait?30:42)+"px serif";ctx.textAlign="center";ctx.fillText(sunK>.18?"☀️":"🌙",sx,Math.max(LAY.top+16,sy));
  clouds.forEach(c=>{c.x+=c.v*.032;if(c.x>1.15)c.x=-.15;ctx.globalAlpha=.55+sunK*.45;
-  ctx.font=Math.round(32*c.s)+"px serif";ctx.fillText("☁️",c.x*W,c.y*H);ctx.globalAlpha=1;});
- shadow(W*.105,H*.545,58,.22);drawCottage(W*.105,H*.47,clamp(H/430,.72,1.15),night);
- shadow(W*.805,H*.525,44,.22);drawWindmill(W*.805,H*.43,clamp(H/450,.7,1.1),t);
- drawTree(W*.185,H*.44,.85,"🍎",t);drawTree(W*.70,H*.36,.75,"🍑",t);
- drawTree(W*.05,H*.68,.95,"🍊",t);drawTree(W*.745,H*.82,.85,null,t);
+  ctx.font=Math.round((LAY.portrait?24:32)*c.s)+"px serif";
+  ctx.fillText("☁️",c.x*W,LAY.portrait?LAY.top+22+c.y*260:c.y*H);ctx.globalAlpha=1;});
+ shadow(LAY.cottage.x,LAY.cottage.y+34*LAY.cottage.s,58*LAY.cottage.s,.22);
+ drawCottage(LAY.cottage.x,LAY.cottage.y,LAY.cottage.s,night);
+ shadow(LAY.windmill.x,LAY.windmill.y+40*LAY.windmill.s,44*LAY.windmill.s,.22);
+ drawWindmill(LAY.windmill.x,LAY.windmill.y,LAY.windmill.s,t);
+ LAY.trees.forEach(tr=>drawTree(tr.x,tr.y,tr.s,tr.f,t));
  // 池塘：石岸 + 波光 + 荷花 + 芦苇 + 鸭子
- const px=W*.12,py=H*.86,prx=Math.min(88,W*.088),pry=prx*.37;
+ const px=LAY.pond.x,py=LAY.pond.y,prx=LAY.pond.rx,pry=LAY.pond.ry;
  shadow(px,py+pry*.8,prx*1.03,.18);
  ctx.fillStyle="#d9c9a3";ctx.beginPath();ctx.ellipse(px,py,prx*1.10,pry*1.22,0,0,7);ctx.fill();
  const wg2=ctx.createRadialGradient(px-prx*.35,py-pry*.45,6,px,py,prx*1.1);
@@ -614,20 +669,20 @@ function draw(t){
    ctx.beginPath();ctx.moveTo(rx2+k*4,ry2+8);
    ctx.quadraticCurveTo(rx2+k*7+Math.sin(t/700+j+k)*2,ry2-16,rx2+k*10+Math.sin(t/700+j+k)*3.4,ry2-32);ctx.stroke();}
   ctx.fillStyle="#7a4a2b";rr(rx2-2.6,ry2-42,5.2,15,2.6);ctx.fill();});
- drawDuck(px+Math.sin(t/1050)*prx*.34,py-pry*.08,clamp(H/430,.72,1.1),t,Math.cos(t/1050)<0);
- drawDuck(px-prx*.42+Math.sin(t/1300+2)*prx*.16,py+pry*.42,clamp(H/430,.55,.85),t+900,true);
+ drawDuck(px+Math.sin(t/1050)*prx*.34,py-pry*.08,clamp(prx/80,.5,.9),t,Math.cos(t/1050)<0);
+ drawDuck(px-prx*.42+Math.sin(t/1300+2)*prx*.16,py+pry*.42,clamp(prx/105,.42,.72),t+900,true);
  // 田边栅栏
  const corners=[iso(0,0),iso(6,0),iso(6,6),iso(0,6)];
  // grounded platform: grass apron + soil thickness so field sits ON ground
- const ctr=iso(3,3),ts0=tileSize();
- shadow(ctr.x,ctr.y+ts0*.28,ts0*3.35,.20);
+ const ctr=iso(3,3),ts0=tileSize(),th0=tileH();
+ shadow(ctr.x,ctr.y+th0*.55,ts0*3.1,.20);
  ctx.fillStyle="#6d4525";ctx.beginPath();
- ctx.moveTo(corners[3].x-ts0*.28,corners[3].y);ctx.lineTo(corners[2].x,corners[2].y+ts0*.28);
- ctx.lineTo(corners[1].x+ts0*.28,corners[1].y);ctx.lineTo(corners[1].x+ts0*.28,corners[1].y+ts0*.30);
- ctx.lineTo(corners[2].x,corners[2].y+ts0*.58);ctx.lineTo(corners[3].x-ts0*.28,corners[3].y+ts0*.30);
+ ctx.moveTo(corners[3].x-ts0*.16,corners[3].y);ctx.lineTo(corners[2].x,corners[2].y+th0*.5);
+ ctx.lineTo(corners[1].x+ts0*.16,corners[1].y);ctx.lineTo(corners[1].x+ts0*.16,corners[1].y+th0*.42);
+ ctx.lineTo(corners[2].x,corners[2].y+th0*.92);ctx.lineTo(corners[3].x-ts0*.16,corners[3].y+th0*.42);
  ctx.closePath();ctx.fill();
- diamond(ctr.x,ctr.y,ts0*6.55,ts0*3.28,"#8fd45e","rgba(70,130,50,.7)");
- diamond(ctr.x,ctr.y,ts0*6.28,ts0*3.14,"#a5e075");
+ diamond(ctr.x,ctr.y,ts0*6.22,th0*6.22,"#8fd45e","rgba(70,130,50,.7)");
+ diamond(ctr.x,ctr.y,ts0*6.08,th0*6.08,"#a5e075");
  ctx.strokeStyle="#9a6a3d";ctx.lineWidth=3;ctx.beginPath();
  corners.forEach((c,i)=>i?ctx.lineTo(c.x,c.y):ctx.moveTo(c.x,c.y));ctx.closePath();ctx.stroke();
  for(let e=0;e<4;e++)for(let i=0;i<=6;i++){const a=corners[e],b=corners[(e+1)%4];
@@ -635,15 +690,17 @@ function draw(t){
   ctx.fillStyle="#b57f45";ctx.fillRect(x-2.5,y-13,5,16);
   ctx.beginPath();ctx.moveTo(x-4,y-13);ctx.lineTo(x,y-19);ctx.lineTo(x+4,y-13);ctx.fill();}
  // 稻草人
- const sc=iso(6.45,-.25);shadow(sc.x,sc.y+4,20,.25);ctx.font="34px serif";ctx.fillText("🧑‍🌾",sc.x,sc.y);
+ const sc=LAY.portrait?{x:W-26,y:LAY.fieldBottom-16}:iso(6.45,-.25);
+ shadow(sc.x,sc.y+4,18,.25);ctx.font=(LAY.portrait?28:34)+"px serif";ctx.fillText("🧑‍🌾",sc.x,sc.y);
  const f=friend(),plots=curPlots(),ts=tileSize();
- ctx.font="bold 16px sans-serif";
+ ctx.font="bold "+(LAY.portrait?16:14)+"px sans-serif";
  const title=f?("🚪 "+f.name+" 的农场 Lv."+f.level):("🌻 我的农场 Lv."+S.level);
  const tw=ctx.measureText(title).width+34;
- ctx.fillStyle="rgba(255,251,230,.95)";rr(W/2-tw/2,8,tw,30,15);ctx.fill();
- ctx.fillStyle="#4a6b2a";ctx.fillText(title,W/2,29);
- for(let i=0;i<PLOTS;i++){const p=plots[i],c=plotCenter(i),w=ts*.96,h=ts*.48;
-  if(!p.unlocked){const sp=sprite("lock"+i+"_"+Math.round(ts),w+10,h+14,()=>{ctx.translate(-c.x+(w+10)/2,-c.y+(h+14)/2);const lg=ctx.createLinearGradient(c.x,c.y-h/2,c.x,c.y+h/2);
+ ctx.fillStyle="rgba(255,251,230,.95)";rr(LAY.titleX-tw/2,LAY.titleY-15,tw,28,14);ctx.fill();
+ ctx.fillStyle="#4a6b2a";ctx.fillText(title,LAY.titleX,LAY.titleY+5);
+ const plotOrder=Array.from({length:PLOTS},(_,i)=>i).sort((a,b)=>((a%COLS)+Math.floor(a/COLS))-((b%COLS)+Math.floor(b/COLS))||a-b);
+ for(const i of plotOrder){const p=plots[i],c=plotCenter(i),w=ts*.96,h=tileH()*.96;
+  if(!p.unlocked){const sp=sprite("lock"+i+"_"+Math.round(ts)+"x"+Math.round(h),w+10,h+14,()=>{ctx.translate(-c.x+(w+10)/2,-c.y+(h+14)/2);const lg=ctx.createLinearGradient(c.x,c.y-h/2,c.x,c.y+h/2);
    lg.addColorStop(0,"#b9dd8f");lg.addColorStop(1,"#7fb85c");
    diamond(c.x,c.y,w,h,lg,"rgba(255,255,255,.6)");
    ctx.strokeStyle="rgba(70,140,60,.65)";ctx.lineWidth=1.7;
@@ -653,7 +710,7 @@ function draw(t){
 });ctx.drawImage(sp,c.x-(w+10)/2,c.y-(h+14)/2,w+10,h+14);   if(!f){ctx.font="bold "+Math.max(9,ts*.19)+"px sans-serif";ctx.fillStyle="#49652e";
     ctx.fillText("🪙"+unlockCost(i)+(S.level<unlockLv(i)?" Lv."+unlockLv(i):""),c.x,c.y+ts*.32);}continue;}
   const dry=p.crop&&p.need==="water";
-  const sp2=sprite("soil"+i+(dry?"d":"w")+"_"+Math.round(ts),w+10,h+16,()=>{ctx.translate(-c.x+(w+10)/2,-c.y+(h+16)/2);  // 田埂 ridge + moist soil gradient
+  const sp2=sprite("soil"+i+(dry?"d":"w")+"_"+Math.round(ts)+"x"+Math.round(h),w+10,h+16,()=>{ctx.translate(-c.x+(w+10)/2,-c.y+(h+16)/2);  // 田埂 ridge + moist soil gradient
   diamond(c.x,c.y+2.5,w*1.015,h*1.05,"#6d4525");
   const gk=i+(dry?"d":"w")+Math.round(w);let sg2=gradCache.get(gk);
   if(!sg2){sg2=ctx.createLinearGradient(c.x-w/2,c.y-h/2,c.x+w/2,c.y+h/2);
@@ -700,7 +757,7 @@ function draw(t){
    ctx.fillStyle="rgba(255,255,255,.96)";ctx.beginPath();ctx.arc(c.x+ts*.3,by,ts*.17,0,7);ctx.fill();
    ctx.font=Math.round(ts*.24)+"px serif";ctx.fillText(ni,c.x+ts*.3,by+ts*.08);}}
  // 牧场
- if(!f){const ax=W*.845,ay=H*.66,rs=clamp(H/430,.72,1.12);
+ if(!f){const ax=LAY.ranch.x,ay=LAY.ranch.y,rs=LAY.ranch.s;
   // pasture ground with mow stripes
   shadow(ax,ay+34*rs,96*rs,.18);
   ctx.save();ctx.beginPath();ctx.ellipse(ax,ay+28*rs,92*rs,45*rs,0,0,7);ctx.clip();
@@ -748,10 +805,10 @@ function draw(t){
    if(S.prod[k]>0){ctx.font="16px serif";ctx.fillText(ITEMS[ANIMALS[k].prod].icon+"×"+S.prod[k],ax+68*rs,ay-12+Object.keys(ANIMALS).indexOf(k)*19);}});
   if(!idx){ctx.font="12px sans-serif";ctx.fillStyle="#5d7a3a";ctx.fillText("去牧场买小动物",ax,ay+20*rs);}
   fence(true);
-  const dx=W*.5+Math.sin(t/1700)*W*.2,dy=H*.9+Math.cos(t/2200)*8;
+  const dx=LAY.dog.x+Math.sin(t/1700)*LAY.dog.range,dy=LAY.dog.y+Math.cos(t/2200)*6;
   ctx.font="36px serif";ctx.fillText("🐶",dx,dy);
   ctx.font="bold 11px sans-serif";ctx.fillStyle="#8a4b00";ctx.fillText("看门狗 Lv."+S.dogLv,dx,dy+17);
- }else if(f.dog>0){const dx=W*.5+Math.sin(t/1500)*W*.24,dy=H*.9+Math.cos(t/2000)*9;
+ }else if(f.dog>0){const dx=LAY.dog.x+Math.sin(t/1500)*LAY.dog.range,dy=LAY.dog.y+Math.cos(t/2000)*6;
   ctx.font="38px serif";ctx.fillText("🐶",dx,dy);
   ctx.font="bold 11px sans-serif";ctx.fillStyle="#8a4b00";ctx.fillText("看门狗 Lv."+f.dog,dx,dy+17);}
  if(night>0){ctx.fillStyle="rgba(18,28,78,"+night*.27+")";ctx.fillRect(0,0,W,H);}
