@@ -281,7 +281,7 @@ function defaultFriends(){return[
 {id:"f6",name:"小美",ava:"👩",level:6,coins:4700,dog:0,plots:makeFriendFarm(31337,21)},
 {id:"f7",name:"大壮",ava:"🧔",level:9,coins:9800,dog:2,plots:makeFriendFarm(4242,25)},
 {id:"f8",name:"雨桐",ava:"👱‍♀️",level:13,coins:18600,dog:2,plots:makeFriendFarm(8888,32)}];}
-function defaultState(){return{coins:600,exp:0,level:1,selSeed:"radish",music:true,demo:true,fert:3,fertMode:false,
+function defaultState(){return{coins:600,exp:0,level:1,selSeed:"radish",music:true,demo:true,fert:3,fertMode:false,auto:false,autoSell:true,
 plots:Array.from({length:PLOTS},(_,i)=>emptyPlot(i<12)),bag:{},
 animals:{chicken:2,duck:0,goose:0,pig:0,sheep:0,cow:0},
 prod:{chicken:0,duck:0,goose:0,pig:0,sheep:0,cow:0},prodTimer:{chicken:0,duck:0,goose:0,pig:0,sheep:0,cow:0},
@@ -300,6 +300,7 @@ function normalize(s){
  s.animals=Object.assign(fresh.animals,s.animals);s.prod=Object.assign(fresh.prod,s.prod);
  s.prodTimer=Object.assign(fresh.prodTimer,s.prodTimer);s.stats=Object.assign(fresh.stats,s.stats);
  s.bag=s.bag||{};s.achClaimed=s.achClaimed||{};s.orders=s.orders||[];
+ s.auto=!!s.auto;s.autoSell=s.autoSell!==false;
  if(!Array.isArray(s.friends)||!s.friends.length)s.friends=defaultFriends();
  const ids=new Set(s.friends.map(f=>f.id));
  defaultFriends().forEach(f=>{if(s.friends.length<8&&!ids.has(f.id))s.friends.push(f);});
@@ -1085,7 +1086,7 @@ const ACH=[
 {id:"lv10",name:"资深农夫",desc:"达到10级",icon:"⭐",goal:10,val:()=>S.level,reward:1500},
 {id:"dog5",name:"狗王",desc:"看门狗5级",icon:"🐶",goal:5,val:()=>S.dogLv,reward:1000}];
 /* ---------- 游戏逻辑 ---------- */
-let lastTick=Date.now()/1000;
+let lastTick=Date.now()/1000,autoTimer=0;
 function growPlot(p,dt){if(!p.crop||p.need)return;const c=cropById(p.crop),total=c.time*60;
  if(p.growth>=total)return;p.growth+=dt;const prog=p.growth/total;
  if(prog>=.4&&!p.weedDone){p.weedDone=true;if(Math.random()<.75)p.need="weed";}
@@ -1107,6 +1108,7 @@ function tick(){const t=Date.now()/1000,dt=Math.min(5,t-lastTick);lastTick=t;
  Object.keys(ANIMALS).forEach(k=>{if(!S.animals[k])return;S.prodTimer[k]+=gdt;
   if(S.prodTimer[k]>=ANIMALS[k].interval){S.prodTimer[k]=0;S.prod[k]+=S.animals[k];}});
  if(S.work&&Date.now()>=S.work.finishAt)finishWork();
+ autoTimer+=dt;if(S.auto&&autoTimer>=0.8){autoTimer=0;autoFarm();}
  saveTimer+=dt;if(saveTimer>4){saveTimer=0;save();updateHUD();}}
 let lastDraw=0;
 function loop(ts){requestAnimationFrame(loop);if(document.hidden)return;
@@ -1176,7 +1178,9 @@ function updateHUD(){genOrders();
  $("seedbar").innerHTML=CROPS.map(c=>"<div class='seed"+(S.selSeed===c.id?" sel":"")+(S.level<c.lv?" locked":"")+
   "' onclick='selSeed(\""+c.id+"\")'>"+c.icon+"<small>"+c.name+" 🪙"+c.seed+(S.level<c.lv?" Lv."+c.lv:"")+"</small></div>").join("");
  const prodTotal=Object.keys(ANIMALS).reduce((s,k)=>s+S.prod[k],0);
- $("quickbar").innerHTML="<button class='qbtn' onclick='onePlant()'>🌱一键播种</button>"+
+ $("quickbar").innerHTML="<button class='qbtn"+(S.auto?" on":"")+"' onclick='toggleAuto()'>🤖自动托管 "+(S.auto?"开":"关")+"</button>"+
+  "<button class='qbtn"+(S.autoSell?" on":"")+"' onclick='toggleAutoSell()'>💰自动卖 "+(S.autoSell?"开":"关")+"</button>"+
+  "<button class='qbtn' onclick='onePlant()'>🌱一键播种</button>"+
   "<button class='qbtn' onclick='oneCare()'>💧一键照顾</button>"+
   "<button class='qbtn' onclick='oneHarvest()'>🧺一键收获</button>"+
   "<button class='qbtn' onclick='oneSteal()'>🤫一键偷菜</button>"+
@@ -1190,6 +1194,38 @@ function selSeed(id){const c=cropById(id);if(S.level<c.lv){toast(c.name+" 需要
 function toggleFert(){if(S.fert<=0){toast("没化肥了，商店买或看广告领");return;}
  S.fertMode=!S.fertMode;toast(S.fertMode?"🧪 点一块生长中的地施肥":"化肥模式关");updateHUD();}
 function toggleDemo(){S.demo=!S.demo;toast(S.demo?"⚡ 演示加速×60：分钟变秒":"🐢 真实节奏：作物按分钟/小时长");updateHUD();save();}
+
+function toggleAuto(){S.auto=!S.auto;autoTimer=0;
+ toast(S.auto?"🤖 自动托管开：播种照顾收获补种收蛋奶全自动":"🤖 自动托管关");
+ if(S.auto)autoFarm();updateHUD();save();}
+function toggleAutoSell(){S.autoSell=!S.autoSell;
+ toast(S.autoSell?"💰 自动卖仓库开（托管时生效）":"💰 自动卖仓库关，留着交订单/加工");
+ if(S.auto&&S.autoSell)autoFarm();updateHUD();save();}
+/* 自动托管：只打理自家农场，不偷菜、不扩地、不花化肥。静默执行避免刷屏。 */
+function autoFarm(){if(!S.auto)return false;let changed=false,exp=0;
+ // 1) 成熟自动收获
+ for(let i=0;i<PLOTS;i++){const p=S.plots[i];if(!p.crop)continue;
+  const crop=cropById(p.crop);if(!crop||p.growth<crop.time*60)continue;
+  let y=p.stolen?Math.max(1,crop.yield-1):crop.yield;
+  if(S.doubleNext>0){y*=2;S.doubleNext--;}
+  addItem(crop.id,y);S.stats.harvest+=y;exp+=crop.exp;
+  S.plots[i]=emptyPlot(true);changed=true;}
+ // 2) 自动收蛋奶等牧场产物
+ Object.keys(ANIMALS).forEach(k=>{if(S.prod[k]>0){
+  addItem(ANIMALS[k].prod,S.prod[k]);exp+=S.prod[k]*3;S.prod[k]=0;changed=true;}});
+ // 3) 自动卖仓库（可单独关；卖完才有钱补种）
+ if(S.autoSell&&bagValue()>0){const v=bagValue();S.coins+=v;S.stats.earn+=v;S.bag={};changed=true;}
+ // 4) 空地自动播种选定种子（等级不够/没钱就停，不乱花）
+ const seed=cropById(S.selSeed);
+ if(seed&&S.level>=seed.lv){for(let i=0;i<PLOTS;i++){const p=S.plots[i];
+  if(p.unlocked&&!p.crop&&S.coins>=seed.seed){S.coins-=seed.seed;S.stats.plant++;
+   S.plots[i]={unlocked:true,crop:seed.id,growth:0,need:"water",weedDone:false,pestDone:false,cared:0,stolen:false};
+   changed=true;}}}
+ // 5) 自动浇水/除草/除虫（含刚种下的）
+ S.plots.forEach(p=>{if(p.crop&&p.need){p.need=null;p.cared++;exp+=2;changed=true;}});
+ if(exp)gainExp(exp);
+ if(changed){updateHUD();save();}
+ return changed;}
 function collectProd(){let parts=[],exp=0;
  Object.keys(ANIMALS).forEach(k=>{if(S.prod[k]>0){addItem(ANIMALS[k].prod,S.prod[k]);
   parts.push(ITEMS[ANIMALS[k].prod].icon+"×"+S.prod[k]);exp+=S.prod[k]*3;S.prod[k]=0;}});
@@ -1397,7 +1433,7 @@ function sfx(f){ensureAudio();if(AC)tone(f,AC.currentTime,.18,"sine",.07);}
 /* ---------- 启动：离线生长 + 存档兼容 ---------- */
 (function(){const away=(Date.now()-(S.lastSeen||Date.now()))/1000;
  if(away>60){applyElapsed(away);setTimeout(()=>toast("🌻 你不在时农场也在长，欢迎回来"),600);}
- genOrders();updateHUD();requestAnimationFrame(loop);
+ genOrders();if(S.auto)autoFarm();updateHUD();requestAnimationFrame(loop);
  if(!localStorage.getItem("happy_farm_seen2")){try{localStorage.setItem("happy_farm_seen2","1");}catch(e){}
   setTimeout(()=>toast("🌻 点空地种菜，浇水收获；好友串门偷菜。⚡演示加速可关"),500);}})();
 
