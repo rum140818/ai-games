@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>海岛度假村 2.6 键位修复·地面质感版</title>
+<title>海岛度假村 2.7 喷泉移位·顺序建造版</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#19b8c9;overflow:hidden;color:#3a2e2a}
@@ -163,6 +163,16 @@ function save(){S.lastSeen=Date.now();try{localStorage.setItem('island_v2',JSON.
 function lvl(id){return S.levels[id]||0;}
 function buildCost(t){const m=t.base>=100000?3:t.base>=20000?2.4:t.base>=4000?1.9:t.base>=800?1.6:1.25;return Math.round(t.base*m/10)*10;}
 function cost(t){return Math.round(buildCost(t)*Math.pow(1.62,lvl(t.id)));}
+/* 2.7顺序建造:按造价排队,全图只有当前一块待建地露铲车施工牌,后面的纯草地无标识 */
+let _nbKey='',_nbVal=null;
+function nextBuildType(){const key=JSON.stringify(S.levels)+'|'+JSON.stringify(S.islands||{});
+ if(key!==_nbKey){_nbKey=key;_nbVal=TYPES.filter(t=>lvl(t.id)===0&&islandUnlocked(t)).sort((a,b)=>cost(a)-cost(b))[0]||null;}
+ return _nbVal;}
+function isCurrentBuild(t){const n=nextBuildType();return !!n&&n.id===t.id;}
+/* 2.7喷泉广场移出道路:竖屏路边空地(离路中心线172>广场半径108+路半宽23),横屏同理避路避楼 */
+const FOUNTAIN={p:[-40,460],l:[980,1080]};
+function fountainPos(){return isPortrait()?FOUNTAIN.p:FOUNTAIN.l;}
+function roadVisible(r){return !r.bid||lvl(r.bid)>0||isCurrentBuild(byId[r.bid]);} /*支路只通到已建/当前地块,后面的地不提前露路*/
 function builtTypes(){return TYPES.filter(t=>lvl(t.id)>0&&t.income>0);}
 function attract(){return TYPES.reduce((a,t)=>a+(lvl(t.id)>0?t.attract*lvl(t.id):0),0);}
 let weather='sun',weatherT=45,gameEvent=null,eventT=50;
@@ -397,12 +407,12 @@ if(isPortrait()){
    if(!j)j=nearestOnRoads(d[0],d[1],[SP]);
    const bend=(t.id==='market'||t.id==='yacht')?64:-64; /* 支路微弯去鱼骨感,弯向自家建筑不穿邻楼 */
    const mid=[(j.pt[0]+d[0])/2,(j.pt[1]+d[1])/2+bend];
-   ROADS.push([j.pt,mid,d]);gEdge(j.pt,mid,null);gEdge(mid,d,null);gEdge(j.pt,j.a,null);gEdge(j.pt,j.b,null);});
+   const br=[j.pt,mid,d];br.bid=t.id;ROADS.push(br);gEdge(j.pt,mid,null);gEdge(mid,d,null);gEdge(j.pt,j.a,null);gEdge(j.pt,j.b,null);});
 }else{
  ROADS.forEach(r=>{for(let i=0;i<r.length-1;i++)gEdge(r[i],r[i+1],null);});
  const baseRoads=ROADS.slice();
  TYPES.filter(t=>!t.island&&t.id!=='dock').forEach(t=>{const d=[t.x+t.w/2,t.y+t.d+45];
-   const j=nearestOnRoads(d[0],d[1],baseRoads);ROADS.push([j.pt,d]);
+   const j=nearestOnRoads(d[0],d[1],baseRoads);const br=[j.pt,d];br.bid=t.id;ROADS.push(br);
    gEdge(j.pt,d,null);gEdge(j.pt,j.a,null);gEdge(j.pt,j.b,null);});
 }
 buildSubRoads(byId);
@@ -448,10 +458,10 @@ function renderStatic(){
    if(qs.length>3){g.moveTo(qs[0][0],qs[0][1]);for(let i=1;i<qs.length-1;i++){const mx=(qs[i][0]+qs[i+1][0])/2,my=(qs[i][1]+qs[i+1][1])/2;g.quadraticCurveTo(qs[i][0],qs[i][1],mx,my);}g.lineTo(qs[qs.length-1][0],qs[qs.length-1][1]);}
    else qs.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));
    g.strokeStyle=fill;g.lineWidth=width;g.lineJoin='round';g.lineCap='round';g.stroke();}
-  ROADS.forEach((r,i)=>road2(r,i?21:56,'rgba(90,58,30,.28)')); /*路肩阴影*/
-  ROADS.forEach((r,i)=>road2(r,i?15:46,'#7a4a2e'));ROADS.forEach((r,i)=>road2(r,i?11:37,'#d9a05b'));ROADS.forEach((r,i)=>road2(r,i?8:29,'#eec27a'));
-  g.setLineDash([12,16]);ROADS.forEach(r=>road2(r,3,'rgba(160,140,110,.85)'));g.setLineDash([]);
-  const qp=P(0,219);g.fillStyle='rgba(90,58,30,.25)';g.beginPath();g.ellipse(qp[0],qp[1]+7,112,112,0,0,7);g.fill();
+  ROADS.filter(roadVisible).forEach((r,i)=>road2(r,i?21:56,'rgba(90,58,30,.28)')); /*路肩阴影*/
+  ROADS.filter(roadVisible).forEach((r,i)=>road2(r,i?15:46,'#7a4a2e'));ROADS.filter(roadVisible).forEach((r,i)=>road2(r,i?11:37,'#d9a05b'));ROADS.filter(roadVisible).forEach((r,i)=>road2(r,i?8:29,'#eec27a'));
+  g.setLineDash([12,16]);ROADS.filter(roadVisible).forEach(r=>road2(r,3,'rgba(160,140,110,.85)'));g.setLineDash([]);
+  const qp=P(FOUNTAIN.p[0],FOUNTAIN.p[1]);g.fillStyle='rgba(90,58,30,.25)';g.beginPath();g.ellipse(qp[0],qp[1]+7,112,112,0,0,7);g.fill();
   g.fillStyle='#f2e4c6';g.beginPath();g.ellipse(qp[0],qp[1],108,108,0,0,7);g.fill();
   g.strokeStyle='rgba(170,145,105,.75)';g.lineWidth=3;[88,64].forEach(r=>{g.beginPath();g.ellipse(qp[0],qp[1],r,r,0,0,7);g.stroke();});
   g.strokeStyle='rgba(190,160,115,.55)';g.lineWidth=2.4; /*放射石板缝*/
@@ -484,11 +494,11 @@ function renderStatic(){
  for(let i=0;i<5200;i++){const x=-800+rnd()*4000,y=-450+rnd()*2600,dx=(x-1200)/1980,dy=(y-840)/1280;if(dx*dx+dy*dy>.92)continue;const q=P(x,y);g.fillStyle=rnd()>.5?'rgba(255,255,220,.06)':'rgba(30,110,40,.08)';g.beginPath();g.ellipse(q[0],q[1],3+rnd()*7,1.6+rnd()*3.4,0,0,7);g.fill();}
  for(let i=0;i<1600;i++){const a=rnd()*6.28,r=.93+rnd()*.09,x=1200+Math.cos(a)*2080*r,y=850+Math.sin(a)*1380*r,q=P(x,y);g.fillStyle='rgba(190,150,80,.10)';g.beginPath();g.ellipse(q[0],q[1],2.4+rnd()*4,1.2+rnd()*2,0,0,7);g.fill();}
  function road(pts,width,fill){g.beginPath();pts.forEach((p,i)=>{const q=P(p[0],p[1]);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);});g.strokeStyle=fill;g.lineWidth=width;g.lineJoin='round';g.lineCap='round';g.stroke();}
- ROADS.forEach(r=>road(r,26,'#7a4a2e'));
- ROADS.forEach(r=>road(r,20,'#d9a05b'));
- ROADS.forEach(r=>road(r,14,'#eec27a'));
- g.setLineDash([10,14]);ROADS.forEach(r=>road(r,2.4,'rgba(160,140,110,.8)'));g.setLineDash([]);
- const qp=P(1230,900);g.fillStyle='#efe2c8';g.beginPath();g.ellipse(qp[0],qp[1],88,44,0,0,7);g.fill();
+ ROADS.filter(roadVisible).forEach(r=>road(r,26,'#7a4a2e'));
+ ROADS.filter(roadVisible).forEach(r=>road(r,20,'#d9a05b'));
+ ROADS.filter(roadVisible).forEach(r=>road(r,14,'#eec27a'));
+ g.setLineDash([10,14]);ROADS.filter(roadVisible).forEach(r=>road(r,2.4,'rgba(160,140,110,.8)'));g.setLineDash([]);
+ const qp=P(FOUNTAIN.l[0],FOUNTAIN.l[1]);g.fillStyle='#efe2c8';g.beginPath();g.ellipse(qp[0],qp[1],88,44,0,0,7);g.fill();
  g.strokeStyle='rgba(170,145,105,.7)';g.lineWidth=3;[66,42].forEach(r=>{g.beginPath();g.ellipse(qp[0],qp[1],r,r/2,0,0,7);g.stroke();});
  g.fillStyle='#57c4e8';g.beginPath();g.ellipse(qp[0],qp[1],30,15,0,0,7);g.fill();
  g.fillStyle='#cdeffb';g.beginPath();g.ellipse(qp[0],qp[1]-3,20,10,0,0,7);g.fill();
@@ -506,17 +516,17 @@ const GDETAIL={tufts:[],flowers:[],sand:[],stones:[]};
 if(isPortrait()){seed=20261227;
  const inBld=(x,y)=>TYPES.some(t=>!t.island&&x>t.x-14&&x<t.x+t.w+14&&y>t.y-14&&y<t.y+t.d+14);
  for(let i=0;i<9000&&GDETAIL.tufts.length<3400;i++){const x=-1230+rnd()*2460,y=-1817+rnd()*3634;
-  if(!pointInPoly(x,y,coastScaled(.935))||distToRoads(x,y)<60||Math.hypot(x,y-219)<128||inBld(x,y))continue;
+  if(!pointInPoly(x,y,coastScaled(.935))||distToRoads(x,y)<60||Math.hypot(x-FOUNTAIN.p[0],y-FOUNTAIN.p[1])<128||inBld(x,y))continue;
   GDETAIL.tufts.push([x,y,7+rnd()*9,rnd()*6.28]);}
  for(let i=0;i<2600&&GDETAIL.flowers.length<650;i++){const x=-1200+rnd()*2400,y=-1780+rnd()*3560;
-  if(!pointInPoly(x,y,coastScaled(.93))||distToRoads(x,y)<68||Math.hypot(x,y-219)<128||inBld(x,y))continue;
+  if(!pointInPoly(x,y,coastScaled(.93))||distToRoads(x,y)<68||Math.hypot(x-FOUNTAIN.p[0],y-FOUNTAIN.p[1])<128||inBld(x,y))continue;
   GDETAIL.flowers.push([x,y,rnd()]);}
  for(let i=0;i<1700;i++){const cp=COAST[rnd()*COAST.length|0],sc=.95+rnd()*.045;
   GDETAIL.sand.push([cp[0]*sc+(rnd()-.5)*100,(cp[1]+40)*sc-40+(rnd()-.5)*100,rnd()]);}
  ROADS.forEach((r,ri)=>{for(let i=0;i<r.length-1;i++){const[x1,y1]=r[i],[x2,y2]=r[i+1];
    const d=Math.hypot(x2-x1,y2-y1),n=Math.floor(d/52),off=ri?13:27;
    for(let k=0;k<=n;k++){const u=n?k/n:0,px=-(y2-y1)/(d||1),py=(x2-x1)/(d||1),sd=k%2?1:-1;
-    GDETAIL.stones.push([x1+(x2-x1)*u+px*off*sd+(rnd()-.5)*7,y1+(y2-y1)*u+py*off*sd+(rnd()-.5)*7,3+rnd()*4]);}}});
+    GDETAIL.stones.push([x1+(x2-x1)*u+px*off*sd+(rnd()-.5)*7,y1+(y2-y1)*u+py*off*sd+(rnd()-.5)*7,3+rnd()*4,r.bid||'']);}}});
 }
 function paintGroundDetail(c,x0,x1,y0,y1){ /*把近景地面画进图块canvas*/
  const inV=(x,y)=>x>x0&&x<x1&&y>y0&&y<y1;
@@ -555,15 +565,15 @@ function paintGroundDetail(c,x0,x1,y0,y1){ /*把近景地面画进图块canvas*/
   if(qs.length>3){c.moveTo(qs[0][0],qs[0][1]);for(let i=1;i<qs.length-1;i++){const mx=(qs[i][0]+qs[i+1][0])/2,my=(qs[i][1]+qs[i+1][1])/2;c.quadraticCurveTo(qs[i][0],qs[i][1],mx,my);}c.lineTo(qs[qs.length-1][0],qs[qs.length-1][1]);}
   else qs.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));
   c.strokeStyle=fill;c.lineWidth=width;c.lineJoin='round';c.lineCap='round';c.stroke();}
- ROADS.forEach((r,i)=>roadV(r,i?21:56,'rgba(90,58,30,.28)'));
- ROADS.forEach((r,i)=>roadV(r,i?15:46,'#7a4a2e'));
- ROADS.forEach((r,i)=>roadV(r,i?8:29,'#eec27a'));
- c.setLineDash([12,16]);ROADS.forEach(r=>roadV(r,3,'rgba(160,140,110,.85)'));c.setLineDash([]);
+ ROADS.filter(roadVisible).forEach((r,i)=>roadV(r,i?21:56,'rgba(90,58,30,.28)'));
+ ROADS.filter(roadVisible).forEach((r,i)=>roadV(r,i?15:46,'#7a4a2e'));
+ ROADS.filter(roadVisible).forEach((r,i)=>roadV(r,i?8:29,'#eec27a'));
+ c.setLineDash([12,16]);ROADS.filter(roadVisible).forEach(r=>roadV(r,3,'rgba(160,140,110,.85)'));c.setLineDash([]);
  c.fillStyle='rgba(150,138,120,.85)';c.beginPath();
- for(const st of GDETAIL.stones){if(!inV(st[0],st[1]))continue;c.moveTo(st[0]+st[2],st[1]);c.ellipse(st[0],st[1],st[2],st[2]*.7,0,0,7);}c.fill();
+ for(const st of GDETAIL.stones){if(!inV(st[0],st[1])||(st[3]&&!(lvl(st[3])>0||isCurrentBuild(byId[st[3]]))))continue;c.moveTo(st[0]+st[2],st[1]);c.ellipse(st[0],st[1],st[2],st[2]*.7,0,0,7);}c.fill();
  c.fillStyle='rgba(230,222,205,.8)';c.beginPath();
- for(const st of GDETAIL.stones){if(!inV(st[0],st[1]))continue;c.moveTo(st[0]-st[2]*.3+st[2]*.45,st[1]-st[2]*.3);c.ellipse(st[0]-st[2]*.3,st[1]-st[2]*.3,st[2]*.45,st[2]*.3,0,0,7);}c.fill();
- {const qp=P(0,219); /*广场在道路之上重绘,防被图块道路盖住*/
+ for(const st of GDETAIL.stones){if(!inV(st[0],st[1])||(st[3]&&!(lvl(st[3])>0||isCurrentBuild(byId[st[3]]))))continue;c.moveTo(st[0]-st[2]*.3+st[2]*.45,st[1]-st[2]*.3);c.ellipse(st[0]-st[2]*.3,st[1]-st[2]*.3,st[2]*.45,st[2]*.3,0,0,7);}c.fill();
+ {const qp=P(FOUNTAIN.p[0],FOUNTAIN.p[1]); /*广场在道路之上重绘,防被图块道路盖住*/
   c.fillStyle='rgba(90,58,30,.25)';c.beginPath();c.ellipse(qp[0],qp[1]+7,112,112,0,0,7);c.fill();
   c.fillStyle='#f2e4c6';c.beginPath();c.ellipse(qp[0],qp[1],108,108,0,0,7);c.fill();
   c.strokeStyle='rgba(170,145,105,.75)';c.lineWidth=3;[88,64].forEach(r=>{c.beginPath();c.ellipse(qp[0],qp[1],r,r,0,0,7);c.stroke();});
@@ -616,8 +626,8 @@ function drawGroundDetail(){ /*2.6图块缓存:每帧只贴图,移出图块/缩�
  ctx.restore();
 }
 const palms=[];seed=99;
-for(let i=0;i<260&&palms.length<64;i++){const a=rnd()*6.28,r=.52+rnd()*.42,x=isPortrait()?-1200+rnd()*2400:1200+Math.cos(a)*1980*r,y=isPortrait()?-1780+rnd()*3450:845+Math.sin(a)*1290*r;if(isPortrait()&&(!pointInPoly(x,y,coastScaled(.925))||distToRoads(x,y)<78))continue;if(TYPES.some(t=>x>t.x-90&&x<t.x+t.w+90&&y>t.y-90&&y<t.y+t.d+110))continue;palms.push({x,y,s:.55+rnd()*.32,ph:rnd()*6.28});}
-const lamps=[];ROADS.forEach(r=>{for(let i=0;i<r.length-1;i++){const[x1,y1]=r[i],[x2,y2]=r[i+1],d=Math.hypot(x2-x1,y2-y1),n=Math.floor(d/200);for(let k=1;k<=n;k++)lamps.push([x1+(x2-x1)*k/(n+1)+(isPortrait()?52:36),y1+(y2-y1)*k/(n+1)+(isPortrait()?0:22)]);}});
+for(let i=0;i<260&&palms.length<64;i++){const a=rnd()*6.28,r=.52+rnd()*.42,x=isPortrait()?-1200+rnd()*2400:1200+Math.cos(a)*1980*r,y=isPortrait()?-1780+rnd()*3450:845+Math.sin(a)*1290*r;if(isPortrait()&&(!pointInPoly(x,y,coastScaled(.925))||distToRoads(x,y)<78||Math.hypot(x-FOUNTAIN.p[0],y-FOUNTAIN.p[1])<155))continue;if(TYPES.some(t=>x>t.x-90&&x<t.x+t.w+90&&y>t.y-90&&y<t.y+t.d+110))continue;palms.push({x,y,s:.55+rnd()*.32,ph:rnd()*6.28});}
+const lamps=[];ROADS.forEach(r=>{for(let i=0;i<r.length-1;i++){const[x1,y1]=r[i],[x2,y2]=r[i+1],d=Math.hypot(x2-x1,y2-y1),n=Math.floor(d/200);for(let k=1;k<=n;k++)lamps.push([x1+(x2-x1)*k/(n+1)+(isPortrait()?52:36),y1+(y2-y1)*k/(n+1)+(isPortrait()?0:22),r.bid||'']);}});
 /* ===== 等距建筑渲染 ===== */
 let T=0,nightF=0;
 function facePt(t,face,u,v,h){return face==='S'?P(t.x+u*t.w,t.y+t.d,v*h):P(t.x+t.w,t.y+u*t.d,v*h);}
@@ -767,7 +777,7 @@ function drawSelectedHighlight(){
  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(c[0],c[1],t.w*.42,t.w*.2,0,0,7);ctx.fill();
  ctx.fillRect(top[0]-t.w*.3,top[1],t.w*.6,c[1]-top[1]);
  // 名称牌置顶（最后画，永不被挡）
- const label=t.icon+' '+t.name+(lvl(t.id)?' Lv.'+lvl(t.id):'');
+ const label=lvl(t.id)?t.icon+' '+t.name+' Lv.'+lvl(t.id):'🚧 待建造地块';
  ctx.font='900 30px sans-serif';const w=ctx.measureText(label).width+40;
  const ny=top[1]-34+Math.sin(T*3)*5;
  ctx.fillStyle='rgba(255,138,30,.96)';ctx.beginPath();ctx.roundRect(c[0]-w/2,ny-30,w,46,14);ctx.fill();
@@ -776,21 +786,26 @@ function drawSelectedHighlight(){
  ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(label,c[0],ny+2);}
 function drawBuilding(t){
  const lv=lvl(t.id);
- if(!islandUnlocked(t)){const p=P(t.x+t.w/2,t.y+t.d/2);
-  ctx.font='44px sans-serif';ctx.textAlign='center';ctx.fillText('🔒',p[0],p[1]);
-  ctx.font='700 22px sans-serif';ctx.fillStyle='rgba(255,255,255,.92)';
-  ctx.fillText(t.icon+' '+t.name,p[0],p[1]+38);return;}
+ if(!islandUnlocked(t))return; /*2.7未解锁副岛建筑不露名字图标,岛名牌已说明解锁价*/
  if(lv===0){
-  ctx.save();ctx.setLineDash([12,9]);ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=3;
-  ctx.beginPath();[P(t.x,t.y),P(t.x+t.w,t.y),P(t.x+t.w,t.y+t.d),P(t.x,t.y+t.d)].forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.stroke();ctx.restore();
-  poly([P(t.x,t.y),P(t.x+t.w,t.y),P(t.x+t.w,t.y+t.d),P(t.x,t.y+t.d)],'rgba(255,255,255,0.14)');
-  const p=P(t.x+t.w/2,t.y+t.d/2);
-  if(cam.zoom<(isPortrait()?0.26:0.24)){ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.arc(p[0],p[1],isPortrait()?62:52,0,7);ctx.fill();ctx.strokeStyle='rgba(58,46,42,.5)';ctx.lineWidth=4;ctx.stroke();ctx.font=(isPortrait()?'86px':'72px')+' sans-serif';ctx.textAlign='center';ctx.fillText(t.icon,p[0],p[1]+(isPortrait()?30:24));
-   if(isPortrait()&&cam.zoom>=0.20){ctx.font='900 34px sans-serif';const nw=ctx.measureText(t.name).width+26;ctx.fillStyle='rgba(10,40,60,.82)';ctx.beginPath();ctx.roundRect(p[0]-nw/2,p[1]+68,nw,48,14);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(t.name,p[0],p[1]+102);}return;}
-  ctx.fillStyle='rgba(10,40,60,.78)';ctx.beginPath();ctx.roundRect(p[0]-86,p[1]-58,172,52,14);ctx.fill();
-  ctx.fillStyle='#fff';ctx.font='700 24px sans-serif';ctx.textAlign='center';
-  ctx.fillText(t.icon+' '+t.name,p[0],p[1]-30);
-  ctx.fillStyle='#ffd873';ctx.font='700 21px sans-serif';ctx.fillText('🪙 '+cost(t).toLocaleString(),p[0],p[1]-6);
+  if(!isCurrentBuild(t))return; /*2.7后面的地块纯草地,无任何标识*/
+  const p=P(t.x+t.w/2,t.y+t.d/2),bob=Math.sin(T*2.6)*6,pulse=.5+.5*Math.sin(T*3.2);
+  poly([P(t.x,t.y),P(t.x+t.w,t.y),P(t.x+t.w,t.y+t.d),P(t.x,t.y+t.d)],'rgba(255,196,92,.20)'); /*平整过的待建地*/
+  poly([P(t.x+18,t.y+18),P(t.x+t.w-18,t.y+18),P(t.x+t.w-18,t.y+t.d-18),P(t.x+18,t.y+t.d-18)],'rgba(238,222,188,.55)'); /*地基垫层*/
+  ctx.save();ctx.setLineDash([14,10]);ctx.strokeStyle='rgba(255,150,30,'+(0.65+0.35*pulse)+')';ctx.lineWidth=5;
+  ctx.beginPath();[P(t.x,t.y),P(t.x+t.w,t.y),P(t.x+t.w,t.y+t.d),P(t.x,t.y+t.d)].forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.stroke();ctx.restore();
+  [[t.x+26,t.y+26],[t.x+t.w-26,t.y+26],[t.x+26,t.y+t.d-26],[t.x+t.w-26,t.y+t.d-26]].forEach(pt=>{const q=P(pt[0],pt[1]);
+   ctx.fillStyle='#c98a4a';ctx.beginPath();ctx.ellipse(q[0],q[1],17,9,0,0,7);ctx.fill();}); /*四角土堆*/
+  ctx.strokeStyle='rgba(255,170,40,'+(0.35+0.4*pulse)+')';ctx.lineWidth=6; /*呼吸光圈*/
+  ctx.beginPath();ctx.ellipse(p[0],p[1]+14,86+14*pulse,(86+14*pulse)*.42,0,0,7);ctx.stroke();
+  const tfs=Math.min(118,Math.max(72,21/cam.zoom));
+  ctx.font=tfs+'px sans-serif';ctx.textAlign='center';ctx.fillText('🚜',p[0]-34,p[1]+18+bob);
+  const sfs=Math.min(46,Math.max(32,12.5/cam.zoom));ctx.font='900 '+sfs+'px sans-serif';
+  const lab='🚧 待建造',lw=ctx.measureText(lab).width+sfs*1.1,lx=p[0]+16,ly=p[1]-72+bob;
+  ctx.fillStyle='rgba(255,244,214,.97)';ctx.beginPath();ctx.roundRect(lx-lw/2,ly-sfs*.78,lw,sfs*1.5,sfs*.42);ctx.fill();
+  ctx.strokeStyle='#e07a1e';ctx.lineWidth=4;ctx.stroke();
+  ctx.fillStyle='#8a4a12';ctx.fillText(lab,lx,ly+sfs*.34);
+  ctx.strokeStyle='#8a5a34';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(lx,ly+sfs*.72);ctx.lineTo(lx,p[1]+16);ctx.stroke(); /*施工牌木桩*/
   return;
  }
  const h=t.h*(1+(lv-1)*0.2);
@@ -1258,7 +1273,7 @@ function draw(){
  const ents=[];
  TYPES.forEach(t=>ents.push({d:isPortrait()?t.y+t.d:(t.x+t.w/2)+(t.y+t.d),pr:1,f:()=>{ctx.globalAlpha=buildingAlpha(t);drawBuilding(t);ctx.globalAlpha=1;}}));
  palms.forEach(p=>ents.push({d:isPortrait()?p.y:p.x+p.y,pr:2,f:()=>drawPalm(p)}));
- lamps.forEach(l=>ents.push({d:isPortrait()?l[1]:l[0]+l[1],pr:2,f:()=>drawLamp(l)}));
+ lamps.forEach(l=>{if(l[2]&&!(lvl(l[2])>0||isCurrentBuild(byId[l[2]])))return;ents.push({d:isPortrait()?l[1]:l[0]+l[1],pr:2,f:()=>drawLamp(l)});});
  drawPier(null);for(const k in ISLANDS)if(S.islands&&S.islands[k])drawPier(k);
  for(const k in ISLANDS)if(S.islands&&S.islands[k]){const f=getFerry(k);
   ents.push({d:isPortrait()?f.y:f.x+f.y,pr:2,f:()=>drawFerry(f)});}
@@ -1274,22 +1289,23 @@ function draw(){
   ctx.font='900 60px sans-serif';ctx.fillStyle='#fff';ctx.strokeStyle='#7a3b1e';ctx.lineWidth=16;
   ctx.strokeText('点酒店升级赚钱',hp[0],hp[1]-175+Math.sin(T*4)*22);ctx.fillText('点酒店升级赚钱',hp[0],hp[1]-175+Math.sin(T*4)*22);}
  /* 2.0 小串旗(不挡建筑) */
- try{const aq=P(isPortrait()?0:1230,isPortrait()?219:760);for(let i=0;i<12;i++){const u=i/11,bx=aq[0]-150+u*300,by=aq[1]-70+Math.sin(u*Math.PI)*22;ctx.fillStyle=['#ff6b9d','#ffd23a','#37b6d9','#7ed957'][i%4];ctx.beginPath();ctx.moveTo(bx-8,by);ctx.lineTo(bx+8,by);ctx.lineTo(bx,by+17);ctx.closePath();ctx.fill();}}catch(e){}
+ try{const fp=fountainPos(),aq=P(fp[0],fp[1]);for(let i=0;i<12;i++){const u=i/11,bx=aq[0]-150+u*300,by=aq[1]-158+Math.sin(u*Math.PI)*22;ctx.fillStyle=['#ff6b9d','#ffd23a','#37b6d9','#7ed957'][i%4];ctx.beginPath();ctx.moveTo(bx-8,by);ctx.lineTo(bx+8,by);ctx.lineTo(bx,by+17);ctx.closePath();ctx.fill();}}catch(e){}
  /* 2.0 海上漂流宝箱(只在海里) */
  if(window.__chest){const c=window.__chest,q=P(c.x,c.y),bob=Math.sin(T*2.6)*7;
   ctx.fillStyle='rgba(105,122,134,.9)';ctx.beginPath();ctx.ellipse(q[0],q[1]+16,72,20,0,0,7);ctx.fill();ctx.fillStyle='rgba(255,210,60,.45)';ctx.beginPath();ctx.ellipse(q[0],q[1]+12,58+Math.sin(T*4)*8,20,0,0,7);ctx.fill();
   ctx.font=Math.min(120,16/cam.zoom)+'px sans-serif';ctx.textAlign='center';ctx.fillText('🎁',q[0],q[1]+bob);
   ctx.font='900 25px sans-serif';ctx.fillStyle='#fff';ctx.strokeStyle='#7a3b1e';ctx.lineWidth=5;ctx.strokeText('点我开宝箱!',q[0],q[1]-66+bob);ctx.fillText('点我开宝箱!',q[0],q[1]-66+bob);}
  // 喷泉水花
- const fq=P(isPortrait()?0:1230,isPortrait()?219:900);ctx.strokeStyle='rgba(190,235,255,.9)';ctx.lineWidth=3;
+ const fp2=fountainPos(),fq=P(fp2[0],fp2[1]);
+ if(isPortrait()){ctx.fillStyle='rgba(232,220,196,.95)';[[-92,306],[-86,330],[-80,354]].forEach(pt=>{const q=P(pt[0],pt[1]);ctx.beginPath();ctx.ellipse(q[0],q[1],20,11,0,0,7);ctx.fill();});} /*汀步:路边到广场,不占车道*/ctx.strokeStyle='rgba(190,235,255,.9)';ctx.lineWidth=3;
  for(let i=0;i<6;i++){const a=i/6*6.28+T*.8;ctx.beginPath();ctx.moveTo(fq[0],fq[1]-44);
   ctx.quadraticCurveTo(fq[0]+Math.cos(a)*26,fq[1]-58,fq[0]+Math.cos(a)*40,fq[1]-6);ctx.stroke();}
  ctx.fillStyle='#dff4fc';ctx.beginPath();ctx.ellipse(fq[0],fq[1]-46,9,13,0,0,7);ctx.fill();
  {const fs=Math.max(30,Math.min(58,13/cam.zoom));ctx.font='900 '+fs+'px sans-serif';ctx.textAlign='center';
-  const label='⛲ 中央喷泉广场',lw=ctx.measureText(label).width+fs*.9,ly=fq[1]+(isPortrait()?152:92);
-  ctx.fillStyle='rgba(90,58,32,.92)';ctx.beginPath();ctx.roundRect(fq[0]-lw/2,ly-fs*.72,lw,fs*1.44,fs*.4);ctx.fill();
+  const label='⛲ 喷泉广场',lw=ctx.measureText(label).width+fs*.9,ly=fq[1]+(isPortrait()?140:92),lx2=fq[0]-(isPortrait()?34:0);
+  ctx.fillStyle='rgba(90,58,32,.92)';ctx.beginPath();ctx.roundRect(lx2-lw/2,ly-fs*.72,lw,fs*1.44,fs*.4);ctx.fill();
   ctx.strokeStyle='#e8c98a';ctx.lineWidth=Math.max(2,fs*.07);ctx.stroke();
-  ctx.fillStyle='#fff7e6';ctx.fillText(label,fq[0],ly+fs*.36);}
+  ctx.fillStyle='#fff7e6';ctx.fillText(label,lx2,ly+fs*.36);}
  // 海豚跃水+庆典粒子
  for(let i=0;i<3;i++){const dx=isPortrait()?700+Math.sin(T*.35+i*2.1)*200:3750+Math.sin(T*.35+i*2.1)*240,dy=isPortrait()?-2180+Math.cos(T*.28+i)*90:750+Math.cos(T*.28+i)*110,q=P(dx,dy),jump=Math.abs(Math.sin(T*1.7+i*2))*46;
   ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(q[0],q[1]+8,34,9,0,0,7);ctx.stroke();ctx.font=Math.min(100,15/cam.zoom)+'px sans-serif';ctx.textAlign='center';ctx.fillText('🐬',q[0],q[1]-jump);}
@@ -1317,6 +1333,15 @@ function draw(){
   ctx.strokeStyle='rgba(200,230,255,.75)';ctx.lineWidth=1.8;ctx.beginPath();
   seed=(T*60|0);for(let i=0;i<130;i++){const x=rnd()*W,y=rnd()*H;ctx.moveTo(x,y);ctx.lineTo(x-6,y+17);}ctx.stroke();}
  if(window.__chest){const cq=P(window.__chest.x,window.__chest.y);let sx=W/2+(cq[0]-cam.x)*cam.zoom,sy=H/2+(cq[1]-cam.y)*cam.zoom;if(sx<30||sx>W-30||sy<50||sy>H-150){sx=Math.max(30,Math.min(W-30,sx));sy=Math.max(56,Math.min(H-150,sy));ctx.fillStyle='rgba(6,30,48,.8)';ctx.beginPath();ctx.arc(sx,sy,19,0,7);ctx.fill();ctx.font='20px sans-serif';ctx.textAlign='center';ctx.fillText('🎁',sx,sy+7);}}
+ {const nb=nextBuildType();if(nb&&isPortrait()){const q=P(nb.x+nb.w/2,nb.y+nb.d/2);
+   const sx=W/2+(q[0]-cam.x)*cam.zoom,sy=H/2+(q[1]-cam.y)*cam.zoom;
+   if(sx<56||sx>W-56||sy<86||sy>H-196){const gx=Math.max(56,Math.min(W-56,sx)),gy=Math.max(96,Math.min(H-206,sy));
+    const ang=Math.atan2(sy-gy,sx-gx);
+    ctx.save();ctx.translate(gx,gy);
+    ctx.fillStyle='rgba(255,138,30,.95)';ctx.beginPath();ctx.arc(0,0,25+3*Math.sin(T*3.2),0,7);ctx.fill();
+    ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();
+    ctx.rotate(ang);ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(15,0);ctx.lineTo(-7,-9);ctx.lineTo(-7,9);ctx.closePath();ctx.fill();ctx.restore();
+    ctx.font='19px sans-serif';ctx.textAlign='center';ctx.fillText('🚜',gx,gy-32);}}} /*审核:待建地在屏外时边缘箭头引导*/
  drawMinimap();
 }
 function drawMinimap(){
@@ -1373,12 +1398,14 @@ function tap(sx,sy){
   if(Math.hypot(it.x-wx,it.y-wy)<95){const gain=30+it.k*25;S.gold+=gain;S.tide[it.k]=(S.tide[it.k]||0)+1;
    floaters.push({x:it.x,y:it.y,z:60,text:'+'+gain,life:1.4,color:'#e08a00'});
    toast(TIDE[it.k][0]+' 收集到'+TIDE[it.k][1]+'，+'+gain+' 金币');beep(1046,.18,'sine');tideItems.splice(i,1);setTimeout(spawnTide,4000);save();renderPanel();return;}}
- const fq2=isPortrait()?[0,219]:[1230,900];
- if(Math.hypot(fq2[0]-wx,fq2[1]-wy)<135){selected=null;renderPanel();
-  toast('⛲ 中央喷泉广场：游客散步、拍照、歇脚的地方');celebrate(fq2[0],fq2[1]);beep(988,.18,'sine');return;}
+ const fq2=fountainPos();
+ if(Math.hypot(fq2[0]-wx,fq2[1]-wy)<122){selected=null;renderPanel();
+  toast('⛲ 喷泉广场：在路边空地，游客散步拍照歇脚，不挡路');celebrate(fq2[0],fq2[1]);beep(988,.18,'sine');return;}
  let best=null,bd=1e18;
  for(const t of TYPES){const cx=t.x+t.w/2,cy=t.y+t.d/2;const d=Math.hypot(cx-wx,cy-wy);
   if(wx>t.x-110&&wx<t.x+t.w+110&&wy>t.y-220&&wy<t.y+t.d+120&&d<bd){bd=d;best=t;}}
+ if(best&&lvl(best.id)===0&&islandUnlocked(best)&&!isCurrentBuild(best)){selected=null;renderPanel();
+  toast('🌱 这块地以后再开发，先建🚜铲车那块');beep(440,.12,'sine');return;}
  selected=best;if(best)highlightUntil=performance.now()+2600;renderPanel();
 }
 
@@ -1410,11 +1437,12 @@ function dailyOrders(){const v=v8(),today=dayKey();
   {name:'跨岛之旅(建成副岛设施)',cur:TYPES.filter(t=>t.island&&lvl(t.id)>0).length,target:3,reward:5000}];}
 let autoT=0;
 function autoTick(dt){if(!v8().auto)return;autoT-=dt;if(autoT>0)return;autoT=4;
- const cand=TYPES.filter(t=>islandUnlocked(t)&&S.gold>=cost(t)).sort((a,b)=>cost(a)-cost(b))[0];
- if(cand){S.gold-=cost(cand);S.levels[cand.id]=lvl(cand.id)+1;celebrate(cand.x+cand.w/2,cand.y+cand.d);
+ const cand=TYPES.filter(t=>islandUnlocked(t)&&S.gold>=cost(t)&&(lvl(t.id)>0||isCurrentBuild(t))).sort((a,b)=>cost(a)-cost(b))[0];
+ if(cand){const wasNew=lvl(cand.id)===0;S.gold-=cost(cand);S.levels[cand.id]=lvl(cand.id)+1;if(wasNew){renderStatic();gtState=null;}celebrate(cand.x+cand.w/2,cand.y+cand.d);
   toast('🤖 托管自动'+(lvl(cand.id)>1?'升级':'建成')+' '+cand.icon+cand.name);save();renderPanel();renderHUD();}}
-function oneClickUpgrade(){let n=0;while(true){const cand=TYPES.filter(t=>islandUnlocked(t)&&S.gold>=cost(t)).sort((a,b)=>cost(a)-cost(b))[0];
- if(!cand||n>=5)break;S.gold-=cost(cand);S.levels[cand.id]=lvl(cand.id)+1;n++;celebrate(cand.x+cand.w/2,cand.y+cand.d);}
+function oneClickUpgrade(){let n=0,newBuilt=false;while(true){const cand=TYPES.filter(t=>islandUnlocked(t)&&S.gold>=cost(t)&&(lvl(t.id)>0||isCurrentBuild(t))).sort((a,b)=>cost(a)-cost(b))[0];
+ if(!cand||n>=5)break;if(lvl(cand.id)===0)newBuilt=true;S.gold-=cost(cand);S.levels[cand.id]=lvl(cand.id)+1;n++;celebrate(cand.x+cand.w/2,cand.y+cand.d);}
+ if(newBuilt){renderStatic();gtState=null;}
  toast(n?'⚡ 一键升级完成 '+n+' 次':'金币不够升级啦');beep(880,.25,'triangle');save();renderPanel();renderHUD();}
 function dispatchFerries(){let n=0;for(const k in ISLANDS){if(!(S.islands&&S.islands[k]))continue;const f=getFerry(k);
  if(f.state==='docked'){boardFerry(f);if(f.passengers.length){f.state='sailing';f.t=0;f.dur=Math.max(5,Math.min(13,routeLength(k)/(620+v8().ferry*160)));n++;}}}
@@ -1436,12 +1464,12 @@ function renderPanel(){
  document.body.classList.toggle('detail-open',!!selected); /*2.6:面板开=拇指按钮隐藏,关=恢复*/
  const side=document.getElementById('side'),detail=document.getElementById('detail');
  const tideCount=Object.values(S.tide).reduce((a,b)=>a+b,0),staffCost=200*S.staff;
- const nextBuild=TYPES.filter(t=>lvl(t.id)===0&&islandUnlocked(t)).sort((a,b)=>cost(a)-cost(b))[0];
+ const nextBuild=nextBuildType();
  const nextAch=ACHS[S.ach||0];
  const prog=nextBuild?Math.min(100,Math.round(S.gold/cost(nextBuild)*100)):100;
- side.innerHTML=`<h2>🏝️ 海岛度假村 2.6 键位修复版</h2>
+ side.innerHTML=`<h2>🏝️ 海岛度假村 2.7 顺序建造版</h2>
   <p>🪙 金币 <b>${fmt(S.gold)}</b><br>累计游客 ${fmt(S.totalVisitors)} · 收入 🪙${fmt(S.totalEarned)}<br>员工 ${S.staff} 人 · 满意度 ${satisfaction()}%<br>潮汐图鉴 ${tideCount} 件<br>${TIDE.map((x,i)=>x[0]+(S.tide[i]||0)).join(' ')}</p>
-  <div class="task">🎯 目标：${nextBuild?'攒 🪙'+fmt(cost(nextBuild))+' 建 '+nextBuild.icon+nextBuild.name:'全部建成，冲击升级！'}
+  <div class="task">🎯 目标：${nextBuild?'攒 🪙'+fmt(cost(nextBuild))+' 建下一块地（🚜铲车那块，建成揭晓）':'全部建成，冲击升级！'}
   <div class="bar"><i style="width:${prog}%"></i></div>${nextBuild?prog+'%':''}${nextAch?'<br>下一成就 '+nextAch[1]:''}</div>
   ${hookHTML()}
   <div class="task"><span class="stars">${'⭐'.repeat(rating().stars)}${'☆'.repeat(5-rating().stars)}</span> ${rating().title}<div class="bar"><i style="width:${rating().prog}%"></i></div><span style="font-size:10px">评级进度 ${rating().prog}% · 建成 ${builtTypes().length}/${TYPES.length-1} 设施</span></div>
@@ -1458,12 +1486,12 @@ function renderPanel(){
   <button class="blue" id="btnHome">🏠 全岛视图</button>
   <button class="alt" id="btnReset">🗑️ 删档重开</button></div>`;
  document.getElementById('btnStaff').onclick=()=>{if(S.gold<staffCost)return;S.gold-=staffCost;S.staff++;save();toast('🧑‍💼 新员工入职，满意度提升');beep(784,.15,'triangle');renderPanel();renderHUD();};
- document.getElementById('btnHome').onclick=()=>{fitZoom();toast('🏝️ 2.6：拖动探索，捏合缩放，点建筑放大，中央是喷泉广场');};
+ document.getElementById('btnHome').onclick=()=>{fitZoom();toast('🏝️ 2.7：拖动探索，捏合缩放，找🚜铲车那块地建造');};
  document.getElementById('btnReset').onclick=()=>{if(confirm('确定删档重开？')){localStorage.removeItem('island_v2');location.reload();}};
  document.getElementById('btnDig').onclick=openDig;document.getElementById('btnDecision').onclick=openDecision;
  document.getElementById('btnOne').onclick=oneClickUpgrade;
  document.getElementById('btnSail').onclick=dispatchFerries;
- document.getElementById('btnAuto').onclick=()=>{v8().auto=!v8().auto;save();toast(v8().auto?'🤖 自动托管开启：有钱自动建最便宜':'🤖 自动托管关闭');renderPanel();};
+ document.getElementById('btnAuto').onclick=()=>{v8().auto=!v8().auto;save();toast(v8().auto?'🤖 自动托管开启：按顺序一块一块建':'🤖 自动托管关闭');renderPanel();};
  document.getElementById('btnFerry').onclick=()=>{const c=ferryCost();if(S.gold<c){toast('金币不够升级渡轮');return;}S.gold-=c;v8().ferry++;save();toast('⛴️ 渡轮升级！载客'+ferryCap()+'人，航速提升');beep(880,.3,'triangle');renderPanel();renderHUD();};
  side.querySelectorAll('[data-order]').forEach(b=>b.onclick=()=>{const i=+b.dataset.order,o=dailyOrders()[i];if(v8().orders.claimed[i]||o.cur<o.target)return;v8().orders.claimed[i]=true;S.gold+=o.reward;save();toast('🎁 订单完成 +'+fmt(o.reward));beep(1046,.3,'triangle');renderPanel();renderHUD();});
  const bo=document.getElementById('btnOrder');if(bo)bo.onclick=()=>{const o=v7().order;if(o&&!o.claimed){o.claimed=true;S.gold+=o.reward;save();toast('🎁 订单奖励 +'+fmt(o.reward));beep(880,.25,'triangle');renderPanel();renderHUD();}};
@@ -1472,8 +1500,8 @@ function renderPanel(){
  document.getElementById('btnPoster').onclick=openPoster;
  document.getElementById('btnAdGold').onclick=()=>showAd('免费金币',()=>{const g=200+builtTypes().length*60;S.gold+=g;save();toast('📺 +'+g+' 金币到账');renderPanel();renderHUD();});
  document.getElementById('btnAdBoost').onclick=()=>showAd('收益翻倍10分钟',()=>{v7().boostUntil=Date.now()+600000;save();toast('🚀 10分钟内游客消费翻倍！');});
- panel.innerHTML=`<h3>🏗️ 建造</h3><div class="chips">${TYPES.map(t=>`<div class="chip ${lvl(t.id)?'built':''} ${selected&&selected.id===t.id?'sel':''}" data-id="${t.id}"><div class="ic">${t.icon}</div><div><div class="nm">${t.name}</div><div class="pr">${!islandUnlocked(t)?'🔒 '+ISLANDS[t.island].name+' 🪙'+fmt(ISLANDS[t.island].cost):lvl(t.id)?'Lv.'+lvl(t.id)+' 🪙'+fmt(cost(t)):'🪙'+fmt(cost(t))}</div></div></div>`).join('')}</div>`;
- panel.querySelectorAll('.chip').forEach(ch=>ch.onclick=()=>{const t=TYPES.find(x=>x.id===ch.dataset.id);selected=t;focusBuilding(t,.62);renderPanel();beep(587,.1);});
+ panel.innerHTML=`<h3>🏗️ 建造</h3><div class="chips">${TYPES.filter(t=>lvl(t.id)>0||isCurrentBuild(t)).map(t=>lvl(t.id)?`<div class="chip built ${selected&&selected.id===t.id?'sel':''}" data-id="${t.id}"><div class="ic">${t.icon}</div><div><div class="nm">${t.name}</div><div class="pr">Lv.${lvl(t.id)} 🪙${fmt(cost(t))}</div></div></div>`:`<div class="chip ${selected&&selected.id===t.id?'sel':''}" data-id="${t.id}"><div class="ic">🚜</div><div><div class="nm">待建造地块</div><div class="pr">🪙${fmt(cost(t))}</div></div></div>`).join('')}${Object.keys(ISLANDS).filter(k=>!(S.islands&&S.islands[k])).map(k=>`<div class="chip" data-island="${k}"><div class="ic">🔒</div><div><div class="nm">${ISLANDS[k].name}</div><div class="pr">🪙${fmt(ISLANDS[k].cost)}</div></div></div>`).join('')}</div>`;
+ panel.querySelectorAll('.chip').forEach(ch=>ch.onclick=()=>{const t=ch.dataset.island?TYPES.find(x=>x.island===ch.dataset.island):TYPES.find(x=>x.id===ch.dataset.id);selected=t;focusBuilding(t,.62);renderPanel();beep(587,.1);});
  if(selected&&!islandUnlocked(selected)){const t=selected,I=ISLANDS[t.island];
   detail.style.display='block';
   detail.innerHTML=`<h2>${I.icon} ${I.name}（未解锁）</h2><p>${I.desc} · 解锁后可建造 ${TYPES.filter(x=>x.island===t.island).length} 种专属建筑，游客乘船前往消费</p>
@@ -1486,17 +1514,22 @@ function renderPanel(){
   document.getElementById('btnClose').onclick=()=>{selected=null;renderPanel();};
  }else if(selected){const t=selected,lv=lvl(t.id),c=cost(t);
   detail.style.display='block';
-  detail.innerHTML=`<h2>${t.icon} ${t.name} ${lv?'Lv.'+lv:'（未建造）'} <span style="font-size:12px;color:#8aa">${t.zone}</span></h2>
-  <p>${t.desc} · 单客收入 ${t.income} · 吸引力 +${t.attract}${lv?' · 当前每客约 '+Math.round(t.income*lv*(1+attract()*.01))+' 金币':''}</p>
-  <div class="row"><button id="btnBuild" ${S.gold<c?'disabled':''}>${lv?'⬆️ 升级':'🏗️ 建造'} 🪙${fmt(c)}</button>
+  detail.innerHTML=lv?`<h2>${t.icon} ${t.name} Lv.${lv} <span style="font-size:12px;color:#8aa">${t.zone}</span></h2>
+  <p>${t.desc} · 单客收入 ${t.income} · 吸引力 +${t.attract} · 当前每客约 ${Math.round(t.income*lv*(1+attract()*.01))} 金币</p>
+  <div class="row"><button id="btnBuild" ${S.gold<c?'disabled':''}>⬆️ 升级 🪙${fmt(c)}</button>
+  <button class="blue" id="btnGo">📍 定位</button><button class="alt" id="btnClose">关闭</button></div>`
+  :`<h2>🚧 待建造地块</h2>
+  <p>铲车已经就位，建成后揭晓是什么 · 单客收入约 ${t.income} · 吸引力 +${t.attract}${S.gold<c?'<br>还差 🪙'+fmt(c-S.gold)+'，先升级已建建筑赚钱':''}</p>
+  <div class="row"><button id="btnBuild" ${S.gold<c?'disabled':''}>🏗️ 开工建造 🪙${fmt(c)}</button>
   <button class="blue" id="btnGo">📍 定位</button><button class="alt" id="btnClose">关闭</button></div>`;
   document.getElementById('btnBuild').onclick=()=>{if(S.gold<c)return;S.gold-=c;S.levels[t.id]=lv+1;save();
+   if(lv===0){renderStatic();gtState=null;const nb=nextBuildType();if(nb)setTimeout(()=>{focusBuilding(nb,.5);toast('🚜 铲车开到下一块地啦，点它继续建');},2300); /*审核:留2秒欣赏新建筑再移镜*/}
    celebrate(t.x+t.w/2,t.y+t.d);floaters.push({x:t.x+t.w/2,y:t.y+t.d,z:120,text:(lv?'升级':'建成')+' Lv.'+(lv+1),life:1.6,color:'#e08a00'});
    toast((lv?'⬆️ ':'🎉 ')+t.name+(lv?' 升到 Lv.'+(lv+1):' 建成啦！'));beep(lv?660:523,.2,'triangle');setTimeout(()=>beep(lv?880:784,.25,'triangle'),120);renderPanel();renderHUD();};
   document.getElementById('btnGo').onclick=()=>{focusBuilding(t,.68);};
   document.getElementById('btnClose').onclick=()=>{selected=null;renderPanel();};
  }else detail.style.display='none';
- const fb=document.getElementById('fabBox');if(fb)fb.innerHTML='🎯 '+(nextBuild?'攒🪙'+fmt(cost(nextBuild))+'建'+nextBuild.icon+nextBuild.name+'（'+prog+'%）':'全部建成！')+'<br>📋 '+dailyOrders().map(o=>o.name+' '+Math.min(o.cur,o.target)+'/'+o.target).join('<br>📋 ')+'<br>😊满意度'+satisfaction()+'% · 员工'+S.staff+'人';
+ const fb=document.getElementById('fabBox');if(fb)fb.innerHTML='🎯 '+(nextBuild?'攒🪙'+fmt(cost(nextBuild))+'建🚜待建造地块（'+prog+'%）':'全部建成！')+'<br>📋 '+dailyOrders().map(o=>o.name+' '+Math.min(o.cur,o.target)+'/'+o.target).join('<br>📋 ')+'<br>😊满意度'+satisfaction()+'% · 员工'+S.staff+'人';
 }
 
 /* ===== v7 抖音小游戏创意玩法 ===== */
