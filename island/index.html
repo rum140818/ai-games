@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>海岛度假村 2.3 地图排版版</title>
+<title>海岛度假村 2.4 不规则岛形版</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#19b8c9;overflow:hidden;color:#3a2e2a}
@@ -317,22 +317,63 @@ const NODES=[[-360,560],[60,430],[2640,470],[2400,420],[2700,1430],[2520,1180],[
 /* ===== 2.3 地图排版(GitHub学经营游戏+全员会议):分区/动线/地标/错落/留白/层级/弯路 =====
  五大分区成簇:S形弯曲主路串联,转弯小广场;酒店地标放大550宽在中下拇指区;
  建筑三档大小错落组团(相邻纵向错位35-50,禁双列表格),绿化水景留白隔断 */
-const ZONESIGN=isPortrait()?[['🌲 山林住宿',0,-1310],['🎢 娱乐区',140,-600],['🍜 美食街',-150,-260],['🏖️ 海滩住宿',160,760],['⚓ 南岸码头',-170,1100]]:[];
+
+/* ===== 2.4 不规则岛形+建筑错落+小人只走道路(全员会议) =====
+ 手工海岸线:3岬2湾+礁石浅滩,沙滩沿岸草地内缩;建筑组团疏密大小错落;
+ 道路烘焙成图(主路曲线采样+支路到门口+码头栈道),游客Dijkstra只走图边,禁草地直线 */
+const COAST=[[-80,-1680],[180,-1580],[420,-1450],[300,-1320],[620,-1240],[520,-1080],[760,-980],[640,-800],[840,-620],[700,-430],[860,-260],[720,-60],[880,140],[700,430],[860,650],[710,860],[850,1080],[620,1280],[360,1420],[120,1520],[-180,1460],[-430,1520],[-620,1330],[-840,1160],[-690,940],[-880,720],[-700,500],[-860,300],[-680,90],[-870,-120],[-690,-340],[-860,-560],[-680,-760],[-840,-980],[-600,-1180],[-760,-1360],[-420,-1520]];
+function coastScaled(sc){return COAST.map(pt=>[pt[0]*sc,(pt[1]+40)*sc-40]);}
+function pointInPoly(x,y,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c;}return c;}
+const REEFS=[[835,-1130,46],[-825,-705,52],[905,285,58],[-905,95,48],[775,1345,54],[-775,1395,50],[330,-1765,44],[-520,-1620,38]];
+function smoothPts(pts,seg){const out=[],P0=[pts[0][0]*2-pts[1][0],pts[0][1]*2-pts[1][1]],Pn=[pts[pts.length-1][0]*2-pts[pts.length-2][0],pts[pts.length-1][1]*2-pts[pts.length-2][1]],all=[P0,...pts,Pn];
+ for(let i=1;i<all.length-2;i++){for(let k=0;k<seg;k++){const t=k/seg,t2=t*t,t3=t2*t;
+  out.push([.5*((2*all[i][0])+(-all[i-1][0]+all[i+1][0])*t+(2*all[i-1][0]-5*all[i][0]+4*all[i+1][0]-all[i+2][0])*t2+(-all[i-1][0]+3*all[i][0]-3*all[i+1][0]+all[i+2][0])*t3),
+            .5*((2*all[i][1])+(-all[i-1][1]+all[i+1][1])*t+(2*all[i-1][1]-5*all[i][1]+4*all[i+1][1]-all[i+2][1])*t2+(-all[i-1][1]+3*all[i][1]-3*all[i+1][1]+all[i+2][1])*t3)]);}}
+ out.push(pts[pts.length-1]);return out;}
+function projSeg(px,py,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy||1;let t=((px-a[0])*dx+(py-a[1])*dy)/L;t=Math.max(0,Math.min(1,t));return[a[0]+dx*t,a[1]+dy*t];}
+function nearestOnRoads(x,y,roads){let best=null,bd=1e18,ba=null,bb=null;
+ for(const r of roads)for(let i=0;i<r.length-1;i++){const q=projSeg(x,y,r[i],r[i+1]),d=(q[0]-x)**2+(q[1]-y)**2;if(d<bd){bd=d;best=q;ba=r[i];bb=r[i+1];}}
+ return{pt:best,a:ba,b:bb};}
+function distToRoads(x,y){let bd=1e18;for(const r of ROADS)for(let i=0;i<r.length-1;i++){const q=projSeg(x,y,r[i],r[i+1]);bd=Math.min(bd,Math.hypot(q[0]-x,q[1]-y));}return bd;}
+/* 道路图:节点带岛屿标记,Dijkstra寻路只走图边 */
+const GN=[],GADJ=new Map(),SUBROADS={};
+function gNode(p,isl){const k=Math.round(p[0])+','+Math.round(p[1])+','+(isl||'');let n=GADJ.get(k);
+ if(!n){n={x:p[0],y:p[1],isl:isl||null,edges:[]};GADJ.set(k,n);GN.push(n);}return n;}
+function gEdge(a,b,isl){const na=gNode(a,isl),nb=gNode(b,isl);if(na===nb)return;
+ const d=Math.hypot(na.x-nb.x,na.y-nb.y);na.edges.push([nb,d]);nb.edges.push([na,d]);}
+function pathBetween(a,b,isl){isl=isl||null;
+ const near=p=>{let bn=null,bd=1e18;for(const n of GN){if(n.isl!==isl)continue;const d=(n.x-p[0])**2+(n.y-p[1])**2;if(d<bd){bd=d;bn=n;}}return bn;};
+ const src=near(a),dst=near(b);if(!src||!dst)return[[b[0],b[1]]];
+ const dist=new Map([[src,0]]),prev=new Map(),done=new Set();
+ while(true){let u=null,ud=1e18;for(const[n,d]of dist){if(!done.has(n)&&d<ud){ud=d;u=n;}}
+  if(!u||u===dst)break;done.add(u);
+  for(const[n,w]of u.edges){const nd=ud+w;if(nd<(dist.get(n)??1e18)){dist.set(n,nd);prev.set(n,u);}}}
+ if(!dist.has(dst))return[[dst.x,dst.y]];
+ const path=[];let cur=dst;while(cur){path.unshift([cur.x,cur.y]);cur=prev.get(cur);}
+ if(Math.hypot(path[path.length-1][0]-b[0],path[path.length-1][1]-b[1])>2)path.push([b[0],b[1]]);
+ return path;}
+function buildSubRoads(byId){for(const k in ISLANDS){const I=ISLANDS[k],ext=isPortrait()?620:500;
+  const spine=[-ext,-ext/2,0,ext/2,ext].map(dy=>[I.cx,I.cy+dy]);SUBROADS[k]=[spine];
+  for(let i=0;i<spine.length-1;i++)gEdge(spine[i],spine[i+1],k);
+  TYPES.filter(t=>t.island===k).forEach(t=>{const d=[t.x+t.w/2,t.y+t.d+45],j=[I.cx,d[1]];
+   SUBROADS[k].push([j,d]);gEdge(j,d,k);
+   for(let i=0;i<spine.length-1;i++)if((d[1]-spine[i][1])*(d[1]-spine[i+1][1])<=0){gEdge(j,spine[i],k);gEdge(j,spine[i+1],k);break;}});}}
+const ZONESIGN=isPortrait()?[['🌲 山林住宿',-125,-1345],['🎢 娱乐区',265,-630],['🍜 美食街',-275,-290],['🏖️ 海滩住宿',285,730],['⚓ 南岸码头',-295,1075]]:[];
+const byId={};TYPES.forEach(t=>byId[t.id]=t);
 if(isPortrait()){
  const LAYOUT={
-  observatory:[-430,-1180,330,165],spa:[120,-1140,340,175],
-  golf:[-640,-960,420,195],villa:[260,-905,330,185],
-  park:[-555,-745,390,195],theme:[150,-700,430,205],
-  aqua2:[-650,-520,370,195],aqua:[290,-470,330,195],
-  train:[-540,-310,330,165],casino:[200,-265,350,195],
-  shop:[-640,-120,350,185],night:[240,-60,420,180],
-  cafe:[-555,110,295,165],market:[300,120,330,180],
-  rest:[-610,315,350,185],hotel:[-70,320,550,235],
-  hotel2:[-620,550,370,195],pool:[320,585,330,185],
-  bar:[-540,755,295,165],sealbay:[220,790,350,180],
-  dive:[-570,945,310,170],yacht:[230,980,350,185],
-  airport:[-500,1145,330,180],light:[300,1175,190,165],dock:[-150,1180,300,160]};
- const byId={};TYPES.forEach(t=>byId[t.id]=t);
+  observatory:[-460,-1205,315,150],spa:[80,-1165,380,165],
+  golf:[-635,-985,430,185],villa:[300,-940,290,160],
+  park:[-505,-740,375,165],theme:[110,-720,480,190],
+  aqua2:[-640,-515,330,175],aqua:[330,-470,285,175],
+  train:[-510,-280,345,145],casino:[210,-235,360,175],
+  shop:[-635,-75,320,170],night:[270,0,395,160],
+  cafe:[-580,155,280,150],market:[275,205,375,125],
+  rest:[-630,365,325,170],hotel:[-60,340,550,235],
+  hotel2:[-645,580,350,175],pool:[345,590,300,165],
+  bar:[-505,805,325,140],sealbay:[190,800,390,155],
+  dive:[-590,1005,290,145],yacht:[270,1015,320,150],
+  airport:[-475,1210,330,140],light:[275,1195,140,125],dock:[-145,1190,290,155]};
  for(const id in LAYOUT){const t=byId[id],a=LAYOUT[id];t.x=a[0];t.y=a[1];t.w=a[2];t.d=a[3];}
  Object.assign(ISLANDS.coral,{cx:0,cy:3100,rx:700,ry:900});
  Object.assign(ISLANDS.volcano,{cx:0,cy:-3100,rx:680,ry:880});
@@ -340,20 +381,32 @@ if(isPortrait()){
  const sub={coral:['snorkel','searest','coralhotel','pearl','photo'],
    volcano:['volspa','lavabbq','lavabar','workshop'],ice:['ski','aurora','icehotel','icesculpt']};
  for(const k in sub){const I=ISLANDS[k];sub[k].forEach((id,i)=>{const t=byId[id];
-   t.w=i===2?380:300;t.d=165;t.x=I.cx+(i%2?150:-480)+(i%3)*35;t.y=I.cy-460+i*215;});}
+   t.w=[295,350,385,310,345][i];t.d=[160,180,170,155,175][i];
+   t.x=I.cx+(i%2?[165,120,185,140,175][i]:[-495,-450,-520,-465,-500][i]);
+   t.y=I.cy+[-475,-260,-35,185,415][i];});}
  ROADS.length=0;NODES.length=0;
- const SP=[[0,1420],[-170,1100],[160,760],[-160,420],[150,80],[-150,-260],[140,-600],[-130,-940],[0,-1280]];
- ROADS.push(SP); /* S形弯曲主路:码头->海滩->美食->娱乐->山林 */
- SP.forEach(p=>NODES.push(p));
- TYPES.filter(t=>!t.island&&t.id!=='dock').forEach(t=>{const dx=t.x+t.w/2,dy=t.y+t.d+45;
-   let bx=0,bd=1e18;for(let i=0;i<SP.length-1;i++){const y1=SP[i][1],y2=SP[i+1][1];
-     if((dy-y1)*(dy-y2)<=0){bx=SP[i][0]+(SP[i+1][0]-SP[i][0])*(dy-y1)/(y2-y1);bd=0;break;}}
-   ROADS.push([[bx,dy],[dx,dy]]);NODES.push([bx,dy],[dx,dy]);});
- NODES.push([0,3100],[0,-3100],[1700,-2700]);
+ const SP=smoothPts([[0,1420],[-185,1090],[175,745],[-175,405],[165,65],[-165,-275],[155,-615],[-145,-955],[-15,-1290]],7);
+ ROADS.push(SP); /* S形弯曲主路(曲线采样):码头->海滩->美食->娱乐->山林,游客沿采样点走 */
+ for(let i=0;i<SP.length-1;i++)gEdge(SP[i],SP[i+1],null);
+ gEdge([0,1420],[0,1560],null); /* 码头栈道 */
+ TYPES.filter(t=>!t.island&&t.id!=='dock').forEach(t=>{const d=door(t);
+   let j=null;for(let i=0;i<SP.length-1;i++){const y1=SP[i][1],y2=SP[i+1][1];
+    if((d[1]-y1)*(d[1]-y2)<=0&&y1!==y2){j={pt:[SP[i][0]+(SP[i+1][0]-SP[i][0])*(d[1]-y1)/(y2-y1),d[1]],a:SP[i],b:SP[i+1]};break;}}
+   if(!j)j=nearestOnRoads(d[0],d[1],[SP]);
+   const bend=(t.id==='market'||t.id==='yacht')?16:-16; /* 支路微弯去鱼骨感,弯向自家建筑不穿邻楼 */
+   const mid=[(j.pt[0]+d[0])/2,(j.pt[1]+d[1])/2+bend];
+   ROADS.push([j.pt,mid,d]);gEdge(j.pt,mid,null);gEdge(mid,d,null);gEdge(j.pt,j.a,null);gEdge(j.pt,j.b,null);});
+}else{
+ ROADS.forEach(r=>{for(let i=0;i<r.length-1;i++)gEdge(r[i],r[i+1],null);});
+ const baseRoads=ROADS.slice();
+ TYPES.filter(t=>!t.island&&t.id!=='dock').forEach(t=>{const d=[t.x+t.w/2,t.y+t.d+45];
+   const j=nearestOnRoads(d[0],d[1],baseRoads);ROADS.push([j.pt,d]);
+   gEdge(j.pt,d,null);gEdge(j.pt,j.a,null);gEdge(j.pt,j.b,null);});
 }
+buildSubRoads(byId);
 function nodeIsland(n){for(const k in ISLANDS){const I=ISLANDS[k];if(((n[0]-I.cx)/I.rx)**2+((n[1]-I.cy)/I.ry)**2<1.3)return k;}return null;}
 function nearestNode(x,y,isl){let b=null,bd=1e18;for(const n of NODES){if(nodeIsland(n)!==(isl||null))continue;const d=(n[0]-x)**2+(n[1]-y)**2;if(d<bd){bd=d;b=n;}}return b||[x,y];}
-function door(t){return [t.x+t.w/2,t.y+t.d+50];}
+function door(t){if(isPortrait()&&t.id==='market')return[t.x+t.w/2,t.y-30];if(isPortrait()&&t.id==='yacht')return[t.x+t.w/2,t.y-45];return[t.x+t.w/2,t.y+t.d+45];}
 /* 静态层预渲染 */
 const staticCv=document.createElement('canvas');let OFFX=1680,OFFY=430;
 function setupStatic(){if(isPortrait()){staticCv.width=3600;staticCv.height=6000;OFFX=900;OFFY=1500;}else{staticCv.width=7400;staticCv.height=4300;OFFX=1680;OFFY=430;}renderStatic();}
@@ -363,14 +416,24 @@ function renderStatic(){
  function gp(pts,fill){g.beginPath();pts.forEach((p,i)=>{const q=P(p[0],p[1]);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);});g.closePath();if(fill){g.fillStyle=fill;g.fill();}}
  function gq(x,y,w,d,fill){gp([[x,y],[x+w,y],[x+w,y+d],[x,y+d]],fill);}
  if(isPortrait()){
-  let gr=g.createLinearGradient(0,-1650,0,1650);gr.addColorStop(0,'#fff3cf');gr.addColorStop(1,'#f2d9a0');
-  gp(blobPts(0,0,880,1650,.03),gr);
-  gr=g.createLinearGradient(0,-1580,0,1580);gr.addColorStop(0,'#a8e063');gr.addColorStop(.55,'#56c86e');gr.addColorStop(1,'#2ea36b');
-  gp(blobPts(0,-10,820,1580,.03),gr);
-  for(let i=0;i<4200;i++){const x=-820+rnd()*1640,y=-1580+rnd()*3160;if((x/810)**2+(y/1570)**2>.94)continue;
-   if(Math.abs(x)<95)continue;const q=P(x,y);g.fillStyle=rnd()>.5?'rgba(255,255,220,.07)':'rgba(30,110,40,.09)';
+  function gSmooth(pts,fill){g.beginPath();const qs=pts.map(p=>P(p[0],p[1]));
+   for(let i=0;i<qs.length;i++){const q=qs[i],n=qs[(i+1)%qs.length],mx=(q[0]+n[0])/2,my=(q[1]+n[1])/2;
+    if(i===0)g.moveTo(mx,my);else{const pv=qs[i-1];g.quadraticCurveTo(q[0],q[1],(q[0]+n[0])/2,(q[1]+n[1])/2);}}
+   g.closePath();if(fill){g.fillStyle=fill;g.fill();}}
+  let gr=g.createLinearGradient(0,-1680,0,1520);gr.addColorStop(0,'#fff3cf');gr.addColorStop(1,'#f2d9a0');
+  gSmooth(COAST,gr); /* 不规则海岸沙滩 */
+  gr=g.createLinearGradient(0,-1580,0,1430);gr.addColorStop(0,'#a8e063');gr.addColorStop(.55,'#56c86e');gr.addColorStop(1,'#2ea36b');
+  gSmooth(coastScaled(.94),gr); /* 草地沿岸内缩 */
+  g.save();gSmooth(coastScaled(.94),null);g.clip();
+  for(let i=0;i<4200;i++){const x=-820+rnd()*1640,y=-1580+rnd()*3160;
+   if(distToRoads(x,y)<58)continue;const q=P(x,y);g.fillStyle=rnd()>.5?'rgba(255,255,220,.07)':'rgba(30,110,40,.09)';
    g.beginPath();g.ellipse(q[0],q[1],4+rnd()*8,2.4+rnd()*4,0,0,7);g.fill();}
   [['rgba(90,190,120,.5)',0,-1050,760,330],['rgba(255,170,215,.45)',0,-450,790,340],['rgba(255,205,130,.5)',0,80,790,320],['rgba(140,215,245,.48)',0,680,780,340],['rgba(255,230,160,.5)',0,1150,720,300]].forEach(z=>{g.fillStyle=z[0];g.beginPath();g.ellipse(z[1],z[2],z[3],z[4],0,0,7);g.fill();});
+  g.restore();
+  REEFS.forEach(r=>{const q=P(r[0],r[1]);g.fillStyle='rgba(127,232,220,.45)';
+   g.beginPath();g.ellipse(q[0],q[1],r[2]*1.9,r[2]*.95,0,0,7);g.fill();
+   g.fillStyle='rgba(105,122,134,.95)';g.beginPath();
+   g.moveTo(q[0]-r[2],q[1]+8);g.lineTo(q[0]-r[2]*.35,q[1]-r[2]*.8);g.lineTo(q[0]+r[2]*.45,q[1]-r[2]*.5);g.lineTo(q[0]+r[2],q[1]+8);g.closePath();g.fill();});
   function road2(pts,width,fill){g.beginPath();const qs=pts.map(p=>P(p[0],p[1]));
    if(qs.length>3){g.moveTo(qs[0][0],qs[0][1]);for(let i=1;i<qs.length-1;i++){const mx=(qs[i][0]+qs[i+1][0])/2,my=(qs[i][1]+qs[i+1][1])/2;g.quadraticCurveTo(qs[i][0],qs[i][1],mx,my);}g.lineTo(qs[qs.length-1][0],qs[qs.length-1][1]);}
    else qs.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));
@@ -382,7 +445,7 @@ function renderStatic(){
   g.fillStyle='#57c4e8';g.beginPath();g.ellipse(qp[0],qp[1],36,36,0,0,7);g.fill();
   const wf=P(-60,-1480);g.fillStyle='#5da86b';g.beginPath();g.moveTo(wf[0]-170,wf[1]+90);g.lineTo(wf[0],wf[1]-130);g.lineTo(wf[0]+170,wf[1]+90);g.closePath();g.fill();
   g.fillStyle='#7cc47f';g.beginPath();g.moveTo(wf[0]-170,wf[1]+90);g.lineTo(wf[0],wf[1]-130);g.lineTo(wf[0]+30,wf[1]+90);g.closePath();g.fill();
-  for(let i=0;i<44;i++){const a=rnd()*6.28,x=Math.cos(a)*(910+rnd()*90),y=Math.sin(a)*(1680+rnd()*90),q=P(x,y),sz=9+rnd()*20;
+  for(let i=0;i<44;i++){const cp=COAST[i%COAST.length],sc=1.06+rnd()*.07,x=cp[0]*sc+(rnd()-.5)*70,y=(cp[1]+40)*sc-40+(rnd()-.5)*70,q=P(x,y),sz=9+rnd()*20;
    g.fillStyle='rgba(105,122,134,.92)';g.beginPath();g.moveTo(q[0]-sz,q[1]);g.lineTo(q[0]-sz*.3,q[1]-sz*.85);g.lineTo(q[0]+sz*.5,q[1]-sz*.55);g.lineTo(q[0]+sz,q[1]);g.closePath();g.fill();}
   g.setTransform(1,0,0,1,0,0);return;
  }
@@ -414,7 +477,7 @@ function renderStatic(){
 }
 setupStatic();
 const palms=[];seed=99;
-for(let i=0;i<72;i++){const a=rnd()*6.28,r=.52+rnd()*.42,x=isPortrait()?Math.cos(a)*790*r:1200+Math.cos(a)*1980*r,y=isPortrait()?Math.sin(a)*1560*r:845+Math.sin(a)*1290*r;if(isPortrait()&&Math.abs(x)<110)continue;if(TYPES.some(t=>x>t.x-90&&x<t.x+t.w+90&&y>t.y-90&&y<t.y+t.d+110))continue;palms.push({x,y,s:.55+rnd()*.32,ph:rnd()*6.28});}
+for(let i=0;i<260&&palms.length<64;i++){const a=rnd()*6.28,r=.52+rnd()*.42,x=isPortrait()?-800+rnd()*1600:1200+Math.cos(a)*1980*r,y=isPortrait()?-1550+rnd()*3000:845+Math.sin(a)*1290*r;if(isPortrait()&&(!pointInPoly(x,y,coastScaled(.925))||distToRoads(x,y)<78))continue;if(TYPES.some(t=>x>t.x-90&&x<t.x+t.w+90&&y>t.y-90&&y<t.y+t.d+110))continue;palms.push({x,y,s:.55+rnd()*.32,ph:rnd()*6.28});}
 const lamps=[];ROADS.forEach(r=>{for(let i=0;i<r.length-1;i++){const[x1,y1]=r[i],[x2,y2]=r[i+1],d=Math.hypot(x2-x1,y2-y1),n=Math.floor(d/200);for(let k=1;k<=n;k++)lamps.push([x1+(x2-x1)*k/(n+1)+(isPortrait()?52:36),y1+(y2-y1)*k/(n+1)+(isPortrait()?0:22)]);}});
 /* ===== 等距建筑渲染 ===== */
 let T=0,nightF=0;
@@ -482,12 +545,16 @@ function drawIslands(){
   const c=P(I.cx,I.cy);
   let gr=ctx.createRadialGradient(c[0],c[1],60,c[0],c[1],I.rx*.62);
   gr.addColorStop(0,shade(I.sand,1.05));gr.addColorStop(1,shade(I.sand,.92));
-  poly(blobPts(I.cx,I.cy,I.rx,I.ry,.05).map(p=>P(p[0],p[1])),gr);
+  poly(blobPts(I.cx,I.cy,I.rx,I.ry,.11).map(p=>P(p[0],p[1])),gr);
   gr=ctx.createRadialGradient(c[0]-80,c[1]-50,60,c[0],c[1],I.rx*.55);
   gr.addColorStop(0,I.land1);gr.addColorStop(1,I.land2);
-  poly(blobPts(I.cx,I.cy-16,I.rx*.88,I.ry*.86,.045).map(p=>P(p[0],p[1])),gr);
+  poly(blobPts(I.cx,I.cy-16,I.rx*.88,I.ry*.86,.09).map(p=>P(p[0],p[1])),gr);
   ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=5;
-  ctx.beginPath();blobPts(I.cx,I.cy,I.rx+8+Math.sin(T*1.8)*8,I.ry+6+Math.sin(T*1.8)*5,.05).forEach((p,i)=>{const q=P(p[0],p[1]);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);});ctx.closePath();ctx.stroke();
+  ctx.beginPath();blobPts(I.cx,I.cy,I.rx+8+Math.sin(T*1.8)*8,I.ry+6+Math.sin(T*1.8)*5,.11).forEach((p,i)=>{const q=P(p[0],p[1]);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);});ctx.closePath();ctx.stroke();
+  // 副岛道路(脊线+支路,游客只走这里)
+  if(SUBROADS[key]){ctx.lineJoin='round';ctx.lineCap='round';
+   [[36,'#7a4a2e'],[27,'#d9a05b'],[19,'#eec27a']].forEach(([w,c])=>{ctx.strokeStyle=c;ctx.lineWidth=w;
+    SUBROADS[key].forEach(r=>{ctx.beginPath();r.forEach((pt,i)=>{const q=P(pt[0],pt[1]);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);});ctx.stroke();});});}
   // 主题装饰
   seed=key.length*131+7;
   if(key==='coral'){for(let i=0;i<46;i++){const x=I.cx+(rnd()-.5)*I.rx*1.6,y=I.cy+(rnd()-.5)*I.ry*1.5,q=P(x,y);
@@ -516,7 +583,7 @@ function drawIslands(){
   ctx.beginPath();ctx.roundRect(lp[0]-w/2,lp[1]-30,w,52,16);ctx.fill();
   ctx.fillStyle='#fff';ctx.fillText(label,lp[0],lp[1]+8);
   if(!unlocked){ctx.fillStyle='rgba(20,30,60,.28)';
-   poly(blobPts(I.cx,I.cy,I.rx,I.ry,.05).map(p=>P(p[0],p[1])),'rgba(20,30,60,.28)');}
+   poly(blobPts(I.cx,I.cy,I.rx,I.ry,.11).map(p=>P(p[0],p[1])),'rgba(20,30,60,.28)');}
  }
 }
 /* ===== v11 遮挡修复：前方建筑半透明+选中高亮+平滑定位 ===== */
@@ -828,7 +895,9 @@ const ferries={};
 const BERTHS=isPortrait()?{volcano:[-200,1740],ice:[200,1740],coral:[0,1780]}:{volcano:[1010,2430],ice:[1230,2480],coral:[1450,2430]};
 function dockPoint(isl,key){if(!isl)return BERTHS[key]||(isPortrait()?[0,1780]:[1230,2480]);
  const I=ISLANDS[isl];if(isPortrait())return isl==='coral'?[0,I.cy-I.ry-190]:[I.cx,I.cy+I.ry+190];return[I.cx,I.cy+I.ry+190];}
-function queueBase(isl){if(!isl)return isPortrait()?[-120,1370]:[1080,2050];const I=ISLANDS[isl];return isPortrait()?[I.cx-170,(isl==='coral'?I.cy-I.ry*.72:I.cy+I.ry*.72)]:[I.cx-170,I.cy+I.ry*.52];}
+function queueBase(isl){if(!isl)return isPortrait()?[0,1420]:[1230,1400];const I=ISLANDS[isl];
+ return isPortrait()?[I.cx,I.cy+(isl==='coral'?-620:620)]:[I.cx,I.cy+500];}
+function pierDir(isl){return isl==='coral'&&isPortrait()?-1:1;}
 /* 航线航点：绕开所有岛屿椭圆（主岛+三副岛），全程水面走海峡 */
 const ROUTES=isPortrait()?{
  coral:[[0,1780],[460,1960],[220,2050],[0,2010]],
@@ -847,7 +916,7 @@ function routeAt(key,u){const pts=ROUTES[key],total=routeLength(key);
    return[pts[i-1][0]+(pts[i][0]-pts[i-1][0])*k,pts[i-1][1]+(pts[i][1]-pts[i-1][1])*k];}
   d-=seg;}
  return pts[pts.length-1];}
-function queueSlot(isl,i){const b=queueBase(isl);return[b[0]+(i%6)*58,b[1]+Math.floor(i/6)*52];}
+function queueSlot(isl,i){const b=queueBase(isl);return[b[0]+(i%2?56:-56),b[1]+pierDir(isl)*(24+Math.floor(i/2)*50)];}
 function getFerry(key){if(!ferries[key]){const a=dockPoint(null,key);
  ferries[key]={key,side:null,state:'docked',t:0,dur:8,wait:0,x:a[0],y:a[1],passengers:[],queues:{main:[],island:[]}};}
  return ferries[key];}
@@ -861,19 +930,30 @@ function joinQueue(v){const f=getFerry(v.destIsland||v.island);
  const fromMain=!v.island;const q=fromMain?f.queues.main:f.queues.island;
  if(!q.includes(v))q.push(v);v.state='queue';v.path=[];}
 function boardFerry(f){const q=f.side?f.queues.island:f.queues.main;
+ const berth=f.side?ROUTES[f.key][ROUTES[f.key].length-1]:ROUTES[f.key][0];
  while(f.passengers.length<ferryCap()&&q.length){const v=q.shift();
-  v.state='onboard';v.seat=f.passengers.length;f.passengers.push(v);}}
+  v.state='boarding';v.seat=f.passengers.length;f.passengers.push(v);
+  const b=queueBase(v.island||null);
+  v.path=!v.island&&isPortrait()?[[0,1500],[berth[0]*.55,1640],[berth[0],berth[1]-36]]
+   :[[b[0],b[1]+pierDir(v.island||null)*170],[berth[0],berth[1]-pierDir(v.island||null)*36]];}}
 function disembark(f){const isl=f.side;const base=queueBase(isl);
- f.passengers.forEach((v,i)=>{v.island=isl;v.x=base[0]+i*46;v.y=base[1]+70;v.phase=Math.random()*6;
-  if(v.pending&&(v.pending.island||null)===isl){v.target=v.pending;v.pending=null;localRoute(v,v.target);}
-  else if(v.pending){routeTo(v,v.pending);}
-  else if(!isl){v.state='leave';v.path=isPortrait()?[[0,900],[0,1400]]:[[1230,1400],[1230,900],[1230,1420]];}
-  else{v.state='stay';v.timer=1;}});
+ const berth=isl?ROUTES[f.key][ROUTES[f.key].length-1]:ROUTES[f.key][0];
+ f.passengers.forEach((v,i)=>{v.island=isl;v.x=berth[0]+(i%3-1)*44;v.y=berth[1]-pierDir(isl)*36;v.phase=Math.random()*6;
+  v.state='alighting';
+  v.path=!isl&&isPortrait()?[[berth[0]*.55,1640],[0,1500],[0,1420]]
+   :[[base[0],base[1]+pierDir(isl)*170],[base[0],base[1]]];
+  v.after=v.pending?'pending':(!isl?'despawn':'stay');});
  f.passengers=[];}
+function afterAlight(v){
+ if(v.after==='pending'&&v.pending){const t=v.pending;v.pending=null;v.target=t;routeTo(v,t);}
+ else if(v.after==='despawn'){v.state='leave';v.path=pathBetween([v.x,v.y],isPortrait()?[0,1560]:[1230,1720],null);}
+ else{const built=builtTypes().filter(t=>(t.island||null)===(v.island||null));
+  if(built.length){v.target=built[Math.random()*built.length|0];localRoute(v,v.target);}
+  else{v.state='stay';v.timer=1;}}}
 function updateFerries(dt){for(const key in ISLANDS){if(!(S.islands&&S.islands[key]))continue;
  const f=getFerry(key);
  if(f.state==='sailing'){f.t+=dt;const pos=ferryPos(f);f.x=pos[0];f.y=pos[1];
-  f.passengers.forEach(v=>{const col=v.seat%4,row=(v.seat/4)|0;
+  f.passengers.forEach(v=>{if(v.state!=='onboard')return;const col=v.seat%4,row=(v.seat/4)|0;
    v.x=f.x+(col-1.5)*48+(row?24:-24);v.y=f.y+(col-1.5)*24+(row?30:-6);v.phase+=dt*2;});
   if(f.t>=f.dur){f.side=f.side?null:key;f.state='docked';f.wait=0;disembark(f);}
   continue;}
@@ -881,23 +961,26 @@ function updateFerries(dt){for(const key in ISLANDS){if(!(S.islands&&S.islands[k
  const q=f.side?f.queues.island:f.queues.main;
  const oq=f.side?f.queues.main:f.queues.island;
  boardFerry(f);
- if(f.passengers.length){f.wait+=dt;
-  if(f.passengers.length>=ferryCap()||f.wait>1.0){f.state='sailing';f.t=0;
+ if(f.passengers.length){if(f.passengers.some(v=>v.state==='boarding'))f.wait=0;else f.wait+=dt;
+  if(!f.passengers.some(v=>v.state==='boarding')&&(f.passengers.length>=ferryCap()||f.wait>1.0)){f.state='sailing';f.t=0;
    f.dur=Math.max(6,Math.min(15,routeLength(key)/620));f.wait=0;}}
  else if(oq.length){f.wait+=dt;if(f.wait>1){f.state='sailing';f.t=0;
    f.dur=Math.max(6,Math.min(15,routeLength(key)/620));f.wait=0;}}
  else f.wait=0;
  const pos=ferryPos(f);f.x=pos[0];f.y=pos[1];
- f.passengers.forEach(v=>{const col=v.seat%4,row=(v.seat/4)|0;
+ f.passengers.forEach(v=>{if(v.state!=='onboard')return;const col=v.seat%4,row=(v.seat/4)|0;
   v.x=f.x+(col-1.5)*48+(row?24:-24);v.y=f.y+(col-1.5)*24+(row?30:-6);});
 }}
 function drawPier(isl){const d=dockPoint(isl),b=queueBase(isl);
- const hw=isPortrait()?150:(isl?130:300);const pts=isPortrait()?[P(-110,1340),P(110,1340),P(d[0]+hw,d[1]+30),P(d[0]-hw,d[1]+30)]:[P(b[0]-60,b[1]+40),P(b[0]+420,b[1]+40),P(d[0]+hw,d[1]+30),P(d[0]-hw,d[1]+30)];
+ const hw=isPortrait()?150:(isl?130:300);
+ const top=isPortrait()?(isl?[b[0]-110,b[1]-pierDir(isl)*40]:[-110,1340]):[b[0]-60,b[1]+40];
+ const topW=isPortrait()?220:480;
+ const pts=[P(top[0],top[1]),P(top[0]+topW,top[1]),P(d[0]+hw,d[1]+pierDir(isl)*30),P(d[0]-hw,d[1]+pierDir(isl)*30)];
  poly(pts,'#b08a5e');ctx.strokeStyle='rgba(90,60,35,.55)';ctx.lineWidth=3;
  for(let i=0;i<7;i++){const u=i/6;ctx.beginPath();
-  const p1=isPortrait()?P(-110+u*220,1340):P(b[0]-60+u*480,b[1]+40),p2=P(d[0]-hw+u*hw*2,d[1]+30);
+  const p1=P(top[0]+u*topW,top[1]),p2=P(d[0]-hw+u*hw*2,d[1]+pierDir(isl)*30);
   ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p2[0],p2[1]);ctx.stroke();}
- const sp=isPortrait()?P(0,1405):P(b[0]+170,b[1]-30);ctx.fillStyle='rgba(10,60,80,.85)';
+ const sp=isPortrait()?P(b[0],b[1]-pierDir(isl)*15):P(b[0]+170,b[1]-30);ctx.fillStyle='rgba(10,60,80,.85)';
  ctx.beginPath();ctx.roundRect(sp[0]-86,sp[1]-26,172,44,12);ctx.fill();
  ctx.fillStyle='#fff';ctx.font='900 24px sans-serif';ctx.textAlign='center';
  ctx.fillText(isl?ISLANDS[isl].icon+' 码头':'⚓ 渡轮码头',sp[0],sp[1]+5);}
@@ -923,24 +1006,20 @@ function spawnVisitor(){
  const built=builtTypes();if(!built.length)return;
  const t=built[Math.random()*built.length|0];
  const vip=Math.random()<0.06;const mystery=Math.random()<0.022;const kinds=[['👨‍👩‍👧家庭',1.15],['💑情侣',1.3],['🎒背包客',0.85],['💎富豪',2.2]];const kind=kinds[Math.random()*kinds.length|0];
- visitors.push({x:isPortrait()?(Math.random()*70-35):1230+(Math.random()*70-35),y:isPortrait()?1400:1420,path:[],target:t,state:'walk',timer:0,speed:120+Math.random()*70,phase:Math.random()*6.28,dir:1,faceDown:true,
+ visitors.push({x:isPortrait()?0:1230,y:isPortrait()?1560:1420,path:[],target:t,state:'walk',timer:0,speed:120+Math.random()*70,phase:Math.random()*6.28,dir:1,faceDown:true,
   skin:SKIN[Math.random()*SKIN.length|0],shirt:SHIRT[Math.random()*SHIRT.length|0],pants:SHIRT[Math.random()*SHIRT.length|0],hair:HAIR[Math.random()*HAIR.length|0],
   style:Math.random()*4|0,kind:kind[0],kindMul:kind[1],vip:vip||mystery,mystery,glasses:Math.random()<.3,camera:Math.random()<.25,bag:Math.random()<.4?SHIRT[Math.random()*SHIRT.length|0]:null,bubble:null,bubbleT:0,queue:0,island:null,pending:null,destIsland:null,seat:0});
  routeTo(visitors[visitors.length-1],t);if(mystery)setTimeout(()=>toast('🎩 神秘客人登岛！招待好有大额消费'),600);
 }
 function localRoute(v,t){const d=door(t),isl=t.island||null;
- const n1=nearestNode(v.x,v.y,isl),n2=nearestNode(d[0],d[1],isl);
- v.path=[n1];if(!isl&&Math.hypot(n1[0]-n2[0],n1[1]-n2[1])>420)v.path.push(isPortrait()?[0,(n1[1]+n2[1])/2]:[1230,900]);
- v.path.push(n2,[d[0]+(Math.random()*90-45),d[1]]);v.state='walk';}
+ v.path=pathBetween([v.x,v.y],d,isl);v.state='walk';}
 function routeTo(v,t){const dest=t.island||null;
  if((v.island||null)===dest){v.pending=null;localRoute(v,t);return;}
  v.pending=t;v.destIsland=dest;
- const b=queueBase(v.island||null);
- v.path=[nearestNode(v.x,v.y,v.island||null),[b[0]+170,b[1]+30]];v.state='toDock';}
+ v.path=pathBetween([v.x,v.y],queueBase(v.island||null),v.island||null);v.state='toDock';}
 function leaveIsland(v){if(v.island){v.pending=null;v.destIsland=null;
-  const b=queueBase(v.island);
-  v.path=[nearestNode(v.x,v.y,v.island),[b[0]+170,b[1]+30]];v.state='toDock';}
- else{v.state='leave';v.path=[nearestNode(v.x,v.y,null),isPortrait()?[0,900]:[1230,900],isPortrait()?[0,1290]:[1230,1420]];}}
+  v.path=pathBetween([v.x,v.y],queueBase(v.island),v.island);v.state='toDock';}
+ else{v.state='leave';v.path=pathBetween([v.x,v.y],isPortrait()?[0,1560]:[1230,1720],null);}}
 function updateVisitors(dt){updateFerries(dt);
  const mul=gameEvent?gameEvent.mul:1;
  const target=Math.min(42,Math.round((6+attract()*0.22+S.staff*1.2)*mul*(weather==='rain'?0.75:1)));
@@ -970,6 +1049,8 @@ function updateVisitors(dt){updateFerries(dt);
    v.dir=1;v.faceDown=true;continue;}
   const dest=v.path[0];if(!dest){if(v.state==='leave'){visitors.splice(i,1);continue;}
    if(v.state==='toDock'){joinQueue(v);continue;}
+   if(v.state==='boarding'){v.state='onboard';continue;}
+   if(v.state==='alighting'){afterAlight(v);continue;}
    v.state='stay';v.timer=3.6+Math.random()*4.2;continue;}
   const dx=dest[0]-v.x,dy=dest[1]-v.y,d=Math.hypot(dx,dy);
   if(d<14){v.path.shift();continue;}
@@ -981,7 +1062,10 @@ function updateVisitors(dt){updateFerries(dt);
 const TIDE=[['🐚','贝壳'],['⭐','海星'],['🦀','小螃蟹'],['🪸','珊瑚'],['🐢','小海龟'],['🦑','小鱿鱼'],['🐙','小章鱼'],['💎','海蓝宝石']];
 let tideItems=[];
 function spawnTide(){if(tideItems.length>=5)return;const a=Math.random()*6.28,r=.9+Math.random()*.07;
- tideItems.push({x:isPortrait()?Math.cos(a)*790*r:1200+Math.cos(a)*1700*r,y:isPortrait()?Math.sin(a)*1330*r:820+Math.sin(a)*1140*r,k:Math.random()*TIDE.length|0,ph:Math.random()*6.28});}
+ let x,y;if(isPortrait()){const i=Math.random()*COAST.length|0,p1=COAST[i],p2=COAST[(i+1)%COAST.length],u=Math.random(),sc=.962;
+  x=(p1[0]+(p2[0]-p1[0])*u)*sc;y=((p1[1]+(p2[1]-p1[1])*u)+40)*sc-40;}
+ else{x=1200+Math.cos(a)*1700*r;y=820+Math.sin(a)*1140*r;}
+ tideItems.push({x,y,k:Math.random()*TIDE.length|0,ph:Math.random()*6.28});}
 for(let i=0;i<4;i++)spawnTide();
 /* ===== 主绘制 ===== */
 const clouds=[];for(let i=0;i<3;i++)clouds.push({x:Math.random()*1.2-.1,y:.015+Math.random()*.05,s:.38+Math.random()*.3,v:.003+Math.random()*.004});
@@ -1001,12 +1085,13 @@ function draw(){
  ctx.lineWidth=3;
  for(let i=0;i<72;i++){const a=i/72*6.28+Math.sin(T*.4+i)*.02;
   for(let ring=0;ring<3;ring++){const r=1.04+ring*.055+Math.sin(T*1.6+i*1.7+ring)*.012;
-   const x=isPortrait()?Math.cos(a)*910*r:1200+Math.cos(a)*2150*r,y=isPortrait()?Math.sin(a)*1680*r:850+Math.sin(a)*1430*r,q=P(x,y);
+   const cp=COAST[i%COAST.length];
+   const x=isPortrait()?cp[0]*r:1200+Math.cos(a)*2150*r,y=isPortrait()?(cp[1]+40)*r-40:850+Math.sin(a)*1430*r,q=P(x,y);
    ctx.strokeStyle=`rgba(255,255,255,${.5-ring*.14})`;
    ctx.beginPath();ctx.ellipse(q[0],q[1],30+ring*12,11+ring*5,a*.4,0,Math.PI);ctx.stroke();}}
  // 海面闪光
  seed=31;ctx.fillStyle='rgba(255,255,255,.5)';
- for(let i=0;i<130;i++){const x=isPortrait()?-1100+rnd()*2200:-4200+rnd()*10800,y=isPortrait()?-1700+rnd()*3400:-3400+rnd()*5800,dx=isPortrait()?x/880:(x-1200)/1780,dy=isPortrait()?y/1650:(y-820)/1200;if(dx*dx+dy*dy<1.12)continue;
+ for(let i=0;i<130;i++){const x=isPortrait()?-1100+rnd()*2200:-4200+rnd()*10800,y=isPortrait()?-1900+rnd()*3800:-3400+rnd()*5800,dx=(x-1200)/1780,dy=(y-820)/1200;if(isPortrait()?pointInPoly(x,y,coastScaled(1.07)):dx*dx+dy*dy<1.12)continue;
   const q=P(x,y),tw=.4+.6*Math.abs(Math.sin(T*2+i*2.3));ctx.globalAlpha=tw*.55;
   ctx.beginPath();ctx.ellipse(q[0],q[1],9,2.6,0,0,7);ctx.fill();}
  ctx.globalAlpha=1;
@@ -1014,14 +1099,16 @@ function draw(){
   ctx.globalAlpha=(.25+.55*Math.abs(Math.sin(T*2.6+i*1.9)))*(1-nightF);
   ctx.fillStyle='#fff6d8';ctx.beginPath();ctx.ellipse(q[0],q[1],16+rnd()*22,3,0,0,7);ctx.fill();}ctx.globalAlpha=1;}
  // 2.0 浅滩礁环(海里,环绕岛屿)
- poly(blobPts(isPortrait()?0:1200,isPortrait()?0:850,isPortrait()?990:2380,isPortrait()?1760:1620,.04).map(p=>P(p[0],p[1])),'rgba(127,232,220,.35)');
- poly(blobPts(isPortrait()?0:1200,isPortrait()?0:850,isPortrait()?940:2260,isPortrait()?1710:1520,.04).map(p=>P(p[0],p[1])),'rgba(127,232,220,.30)');
+ if(isPortrait()){poly(coastScaled(1.075).map(p=>P(p[0],p[1])),'rgba(127,232,220,.35)');
+  poly(coastScaled(1.04).map(p=>P(p[0],p[1])),'rgba(127,232,220,.30)');}
+ else{poly(blobPts(1200,850,2380,1620,.04).map(p=>P(p[0],p[1])),'rgba(127,232,220,.35)');
+  poly(blobPts(1200,850,2260,1520,.04).map(p=>P(p[0],p[1])),'rgba(127,232,220,.30)');}
  // 静态岛屿层
  drawIslands();
  ctx.drawImage(staticCv,-OFFX,-OFFY,staticCv.width/2,staticCv.height/2);
  // 泡沫边
  ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=5;
- ctx.beginPath();blobPts(isPortrait()?0:1200,isPortrait()?0:820,(isPortrait()?860:1746)+Math.sin(T*1.8)*9,(isPortrait()?1610:1174)+Math.sin(T*1.8)*6,.05).forEach((p,i)=>{const q=P(p[0],p[1]);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);});ctx.closePath();ctx.stroke();
+ ctx.beginPath();(isPortrait()?coastScaled(1.012+Math.sin(T*1.8)*.004):blobPts(1200,820,1746+Math.sin(T*1.8)*9,1174+Math.sin(T*1.8)*6,.05)).forEach((p,i)=>{const q=P(p[0],p[1]);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);});ctx.closePath();ctx.stroke();
  // 潮汐物品
  for(const it of tideItems){const q=P(it.x,it.y),bob=Math.sin(T*2.4+it.ph)*4;
   ctx.fillStyle='rgba(255,215,90,.4)';ctx.beginPath();ctx.ellipse(q[0],q[1]+4,26+Math.sin(T*3+it.ph)*5,10,0,0,7);ctx.fill();
@@ -1037,10 +1124,10 @@ function draw(){
  visitors.forEach(v=>ents.push({d:isPortrait()?v.y:v.x+v.y,pr:3,f:()=>drawPerson(v)}));
  ents.sort((a,b)=>a.d-b.d||a.pr-b.pr).forEach(e=>e.f());
  drawSelectedHighlight();
- if(isPortrait()){ZONESIGN.forEach(z=>{const q=P(z[1],z[2]);ctx.font='900 56px sans-serif';const w=ctx.measureText(z[0]).width+44;
+ if(isPortrait()){ZONESIGN.forEach(z=>{const q=P(z[1],z[2]);ctx.font='900 46px sans-serif';const w=ctx.measureText(z[0]).width+36;
   ctx.fillStyle='rgba(90,58,32,.92)';ctx.beginPath();ctx.roundRect(q[0]-w/2,q[1]-38,w,76,18);ctx.fill();
   ctx.strokeStyle='#e8c98a';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#fff7e6';ctx.textAlign='center';ctx.fillText(z[0],q[0],q[1]+20);});}
- if(isPortrait()){[[-90,1250],[80,930],[-80,590],[75,250],[-75,-90],[70,-430],[-65,-770]].forEach(pt=>{const q=P(pt[0],pt[1]);ctx.save();ctx.translate(q[0],q[1]);ctx.rotate(-Math.PI/2);ctx.font='900 52px sans-serif';ctx.fillStyle='rgba(255,255,255,.85)';ctx.textAlign='center';ctx.fillText('➤',0,18);ctx.restore();});}
+ if(isPortrait()){[[-95,1250],[85,925],[-85,575],[80,235],[-80,-105],[75,-445],[-70,-785]].forEach(pt=>{const q=P(pt[0],pt[1]);ctx.save();ctx.translate(q[0],q[1]);ctx.rotate(-Math.PI/2);ctx.font='900 52px sans-serif';ctx.fillStyle='rgba(255,255,255,.85)';ctx.textAlign='center';ctx.fillText('➤',0,18);ctx.restore();});}
  if(isPortrait()&&T<30){const hp=P(205,555);ctx.font='150px sans-serif';ctx.textAlign='center';
   ctx.fillText('👆',hp[0],hp[1]-150+Math.sin(T*4)*28);
   ctx.font='900 82px sans-serif';ctx.fillStyle='#fff';ctx.strokeStyle='#7a3b1e';ctx.lineWidth=16;
@@ -1202,7 +1289,7 @@ function renderPanel(){
  const nextBuild=TYPES.filter(t=>lvl(t.id)===0&&islandUnlocked(t)).sort((a,b)=>cost(a)-cost(b))[0];
  const nextAch=ACHS[S.ach||0];
  const prog=nextBuild?Math.min(100,Math.round(S.gold/cost(nextBuild)*100)):100;
- side.innerHTML=`<h2>🏝️ 海岛度假村 2.3 地图排版版</h2>
+ side.innerHTML=`<h2>🏝️ 海岛度假村 2.4 不规则岛形版</h2>
   <p>🪙 金币 <b>${fmt(S.gold)}</b><br>累计游客 ${fmt(S.totalVisitors)} · 收入 🪙${fmt(S.totalEarned)}<br>员工 ${S.staff} 人 · 满意度 ${satisfaction()}%<br>潮汐图鉴 ${tideCount} 件<br>${TIDE.map((x,i)=>x[0]+(S.tide[i]||0)).join(' ')}</p>
   <div class="task">🎯 目标：${nextBuild?'攒 🪙'+fmt(cost(nextBuild))+' 建 '+nextBuild.icon+nextBuild.name:'全部建成，冲击升级！'}
   <div class="bar"><i style="width:${prog}%"></i></div>${nextBuild?prog+'%':''}${nextAch?'<br>下一成就 '+nextAch[1]:''}</div>
