@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>海岛度假村 2.7 喷泉移位·顺序建造版</title>
+<title>海岛度假村 2.8 微缩沙盘·光影材质版</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#19b8c9;overflow:hidden;color:#3a2e2a}
@@ -633,11 +633,23 @@ let T=0,nightF=0;
 function facePt(t,face,u,v,h){return face==='S'?P(t.x+u*t.w,t.y+t.d,v*h):P(t.x+t.w,t.y+u*t.d,v*h);}
 function faceQuad(t,face,u,v,wu,hv,h,fill){poly([facePt(t,face,u,v,h),facePt(t,face,u+wu,v,h),facePt(t,face,u+wu,v+hv,h),facePt(t,face,u,v+hv,h)],fill);}
 function drawBox(t,h,cTop,cS,cE){
- // 投影
- poly([P(t.x+26,t.y+t.d+20),P(t.x+t.w+26,t.y+t.d+20),P(t.x+t.w+70,t.y+20),P(t.x+70,t.y+20)],'rgba(20,60,40,0.15)');
+ /*2.8微缩沙盘:台基+接触阴影AO+统一左上光源,建筑长在地上不贴图*/
+ poly([P(t.x-16,t.y+t.d+18),P(t.x+t.w+34,t.y+t.d+18),P(t.x+t.w+78,t.y+6),P(t.x+58,t.y+6)],'rgba(24,58,38,0.28)');
+ poly([P(t.x-8,t.y+t.d+8),P(t.x+t.w+18,t.y+t.d+8),P(t.x+t.w+44,t.y-2),P(t.x+34,t.y-2)],'rgba(24,58,38,0.18)');
+ poly([P(t.x-14,t.y+t.d+12),P(t.x+t.w+14,t.y+t.d+12),P(t.x+t.w+14,t.y-14),P(t.x-14,t.y-14)],'rgba(232,220,196,0.9)'); /*石台基*/
+ poly([P(t.x-14,t.y+t.d+12),P(t.x+t.w+14,t.y+t.d+12),P(t.x+t.w+14,t.y+t.d,12),P(t.x-14,t.y+t.d,12)],'#cbb894');
  gradPoly([P(t.x,t.y+t.d,0),P(t.x+t.w,t.y+t.d,0),P(t.x+t.w,t.y+t.d,h),P(t.x,t.y+t.d,h)],shade(cS,.98),shade(cS,1.04));strokePoly([P(t.x,t.y+t.d,0),P(t.x+t.w,t.y+t.d,0),P(t.x+t.w,t.y+t.d,h),P(t.x,t.y+t.d,h)]);
  gradPoly([P(t.x+t.w,t.y+t.d,0),P(t.x+t.w,t.y,0),P(t.x+t.w,t.y,h),P(t.x+t.w,t.y+t.d,h)],shade(cE,.78),shade(cE,.90));strokePoly([P(t.x+t.w,t.y+t.d,0),P(t.x+t.w,t.y,0),P(t.x+t.w,t.y,h),P(t.x+t.w,t.y+t.d,h)]);
  gradPoly([P(t.x,t.y,h),P(t.x+t.w,t.y,h),P(t.x+t.w,t.y+t.d,h),P(t.x,t.y+t.d,h)],shade(cTop,1.04),shade(cTop,.98));strokePoly([P(t.x,t.y,h),P(t.x+t.w,t.y,h),P(t.x+t.w,t.y+t.d,h),P(t.x,t.y+t.d,h)]);
+ /*2.8墙面材质:横向木板/石缝线+墙根沾沙渐变+迎光暖色*/
+ ctx.save();ctx.strokeStyle='rgba(90,60,30,0.13)';ctx.lineWidth=1.6;
+ for(let j=1;j<Math.max(2,h/26);j++){const v=j/Math.max(2,h/26);
+  ctx.beginPath();let a=facePt(t,'S',0,v,h),b=facePt(t,'S',1,v,h);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+  ctx.beginPath();a=facePt(t,'E',0,v,h);b=facePt(t,'E',1,v,h);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}
+ ctx.restore();
+ faceQuad(t,'S',0,0,1,Math.min(.16,20/h),h,'rgba(210,180,120,0.35)');
+ faceQuad(t,'E',0,0,1,Math.min(.16,20/h),h,'rgba(160,130,90,0.30)');
+ faceQuad(t,'S',0,.82,.55,.18,h,'rgba(255,214,140,0.20)');
  // 高光边
  ctx.strokeStyle='rgba(255,255,255,0.55)';ctx.lineWidth=2/cam.zoom+0.6;
  ctx.beginPath();const a=P(t.x,t.y+t.d,h),b=P(t.x+t.w,t.y+t.d,h),c=P(t.x+t.w,t.y,h);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.stroke();
@@ -650,6 +662,9 @@ function windows(t,h,cols,rows){
    const lit=nightF>.35&&((i*7+j*13+t.x)%5<3);
    faceQuad(t,face,u,v,.86/n*.55,.76/rows*.52,h,lit?'#ffd873':(nightF>.35?'#2a4a6e':'#8fd3f2'));
    faceQuad(t,face,u,v+.76/rows*.52,.86/n*.55,.02,h,'rgba(255,255,255,0.5)');
+   faceQuad(t,face,u+.02,v+.06,.86/n*.22,.76/rows*.3,h,'rgba(255,255,255,0.55)'); /*玻璃斜反光*/
+   ctx.strokeStyle='rgba(70,50,30,0.35)';ctx.lineWidth=1.4;ctx.beginPath();
+   [facePt(t,face,u,v,h),facePt(t,face,u+.86/n*.55,v,h),facePt(t,face,u+.86/n*.55,v+.76/rows*.52,h),facePt(t,face,u,v+.76/rows*.52,h)].forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.stroke();
   }
  }
 }
@@ -659,6 +674,8 @@ function roofPrism(t,h,color,rise){
  gradPoly([r1,r2,P(t.x+t.w+14,t.y-14,h),P(t.x-14,t.y-14,h)],shade(color,.8),shade(color,.66));
  poly([P(t.x+t.w+14,t.y+t.d+14,h),P(t.x+t.w+14,t.y-14,h),r2],shade(color,.55));
  ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1.4;
+ for(let r2=1;r2<4;r2++){const v=r2/4;ctx.strokeStyle='rgba(60,30,20,.22)';ctx.lineWidth=2;ctx.beginPath();
+  const q1=P(t.x-14,t.y+t.d+14-(t.d/2+14)*v,h+rise*v),q2=P(t.x+t.w+14,t.y+t.d+14-(t.d/2+14)*v,h+rise*v);ctx.moveTo(q1[0],q1[1]);ctx.lineTo(q2[0],q2[1]);ctx.stroke();}
  for(let i=1;i<6;i++){const u=i/6;ctx.beginPath();const p1=P(t.x-14+u*(t.w+28),t.y+t.d+14,h),p2=P(t.x-14+u*(t.w+28),t.y+t.d/2,h+rise);ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p2[0],p2[1]);ctx.stroke();}
 }
 function sign(t,h,text,color,neon){
@@ -972,6 +989,18 @@ function drawBuilding(t){
   ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=2.4;
   for(let i=-2;i<=2;i++){ctx.beginPath();ctx.ellipse(c[0],c[1],Math.abs(i)*t.w*.16+8,t.w*.3,0,Math.PI,0);ctx.stroke();}
  }
+ /*2.8接地融合:墙根灌木花簇压住底边+烟囱炊烟+屋顶小旗*/
+ seed=(t.x*7+t.y*13)|0;
+ for(let i=0;i<7;i++){const bx=t.x+18+rnd()*(t.w-36),q=P(bx,t.y+t.d+16+rnd()*10);
+  ctx.fillStyle=i%2?'#2f9e4f':'#3cb85c';ctx.beginPath();ctx.ellipse(q[0],q[1],20+rnd()*12,12+rnd()*6,0,0,7);ctx.fill();
+  ctx.fillStyle=['#ff8fb3','#ffd23a','#ffffff'][i%3];ctx.beginPath();ctx.arc(q[0]-8,q[1]-6,4,0,7);ctx.arc(q[0]+9,q[1]-3,3.4,0,7);ctx.fill();}
+ if(['rest','cafe','villa'].includes(t.id)){const cq=P(t.x+t.w*.78,t.y+40,h+(prism?40:22));
+  ctx.fillStyle='#8a6a5a';ctx.fillRect(cq[0]-9,cq[1]-26,18,28);
+  for(let i=0;i<3;i++){const yy=cq[1]-36-((T*18+i*22)%52);ctx.fillStyle='rgba(245,245,248,'+(.55-i*.13)+')';
+   ctx.beginPath();ctx.ellipse(cq[0]+Math.sin(T*1.6+i*2)*7+i*5,yy,10+i*5,7+i*3,0,0,7);ctx.fill();}}
+ {const fq=P(t.x+30,t.y+30,h+(prism?Math.min(58,h*.55):12));
+  ctx.strokeStyle='#6e543a';ctx.lineWidth=3.4;ctx.beginPath();ctx.moveTo(fq[0],fq[1]);ctx.lineTo(fq[0],fq[1]-46);ctx.stroke();
+  const wav=Math.sin(T*5+t.x)*4;poly([[fq[0],fq[1]-46],[fq[0]+34,fq[1]-39+wav],[fq[0],fq[1]-30]],t.roof);}
  const neon=['casino','shop','bar','aqua2'].includes(t.id);
  sign(t,h+ (prism?Math.min(58,h*.55)*.4:16),t.icon+' '+t.name,neon?(t.id==='casino'?'#ff5fd2':t.id==='shop'?'#4fd8ff':'#ffb03a'):'#ffffff',neon);
  if(lv>1){const p=P(t.x+t.w,t.y+t.d,h);ctx.fillStyle='#ff9f2e';ctx.beginPath();ctx.arc(p[0]+4,p[1]-6,17,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font='900 19px sans-serif';ctx.textAlign='center';ctx.fillText(lv,p[0]+4,p[1]+1);}
@@ -1467,7 +1496,7 @@ function renderPanel(){
  const nextBuild=nextBuildType();
  const nextAch=ACHS[S.ach||0];
  const prog=nextBuild?Math.min(100,Math.round(S.gold/cost(nextBuild)*100)):100;
- side.innerHTML=`<h2>🏝️ 海岛度假村 2.7 顺序建造版</h2>
+ side.innerHTML=`<h2>🏝️ 海岛度假村 2.8 微缩沙盘版</h2>
   <p>🪙 金币 <b>${fmt(S.gold)}</b><br>累计游客 ${fmt(S.totalVisitors)} · 收入 🪙${fmt(S.totalEarned)}<br>员工 ${S.staff} 人 · 满意度 ${satisfaction()}%<br>潮汐图鉴 ${tideCount} 件<br>${TIDE.map((x,i)=>x[0]+(S.tide[i]||0)).join(' ')}</p>
   <div class="task">🎯 目标：${nextBuild?'攒 🪙'+fmt(cost(nextBuild))+' 建下一块地（🚜铲车那块，建成揭晓）':'全部建成，冲击升级！'}
   <div class="bar"><i style="width:${prog}%"></i></div>${nextBuild?prog+'%':''}${nextAch?'<br>下一成就 '+nextAch[1]:''}</div>
@@ -1486,7 +1515,7 @@ function renderPanel(){
   <button class="blue" id="btnHome">🏠 全岛视图</button>
   <button class="alt" id="btnReset">🗑️ 删档重开</button></div>`;
  document.getElementById('btnStaff').onclick=()=>{if(S.gold<staffCost)return;S.gold-=staffCost;S.staff++;save();toast('🧑‍💼 新员工入职，满意度提升');beep(784,.15,'triangle');renderPanel();renderHUD();};
- document.getElementById('btnHome').onclick=()=>{fitZoom();toast('🏝️ 2.7：拖动探索，捏合缩放，找🚜铲车那块地建造');};
+ document.getElementById('btnHome').onclick=()=>{fitZoom();toast('🏝️ 2.8：拖动探索，捏合缩放，找🚜铲车那块地建造');};
  document.getElementById('btnReset').onclick=()=>{if(confirm('确定删档重开？')){localStorage.removeItem('island_v2');location.reload();}};
  document.getElementById('btnDig').onclick=openDig;document.getElementById('btnDecision').onclick=openDecision;
  document.getElementById('btnOne').onclick=oneClickUpgrade;
