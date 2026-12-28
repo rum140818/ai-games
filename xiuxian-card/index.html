@@ -21,8 +21,8 @@ body{background:linear-gradient(180deg,#bfe3d0 0%,#e8f3d8 38%,#f7ecd2 100%)}
 #qiText{margin-left:auto;font-size:13px;font-weight:700;color:#4a7a5c}
 #barWrap{height:16px;background:#e6dcc4;border-radius:999px;margin-top:6px;overflow:hidden;border:1px solid #cdbb92}
 #bar{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#57b47e,#9fd66a,#f2d06b);transition:width .18s}
-#stats{display:flex;gap:6px;margin-top:8px;font-size:12px;font-weight:700;color:#6b5a3e}
-#stats span{background:#f6efdb;border-radius:999px;padding:3px 9px}
+#stats{display:flex;gap:5px;margin-top:8px;font-size:11px;font-weight:700;color:#6b5a3e;white-space:nowrap}
+#stats span{background:#f6efdb;border-radius:999px;padding:3px 7px}
 /* 中间小修士 */
 #stage{flex:1;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;background:linear-gradient(180deg,#cdeeda 0%,#eef6da 55%,#f9efd4 100%)}
 .mtn{position:absolute;bottom:64px;width:0;height:0;border-left:90px solid transparent;border-right:90px solid transparent;border-bottom:150px solid rgba(90,140,105,.35)}
@@ -79,9 +79,9 @@ body{background:linear-gradient(180deg,#bfe3d0 0%,#e8f3d8 38%,#f7ecd2 100%)}
 <div id="app">
   <div class="card" id="top">
     <div id="topRow"><div id="title">修仙休闲模拟器</div><div id="round">本轮 30s</div></div>
-    <div id="realmRow"><div id="realm">炼气初期</div><div id="nextRealm">下一境：炼气中期</div><div id="qiText">灵气 0/60</div></div>
+    <div id="realmRow"><div id="realm">炼气初期</div><div id="nextRealm">下一境：炼气中期</div><div id="qiText">灵气 0/36</div></div>
     <div id="barWrap"><div id="bar"></div></div>
-    <div id="stats"><span id="tapStat">打坐 +6/点</span><span id="autoStat">自动 +1/秒</span><span id="herbStat">灵草 0</span><span id="roundStat">第 1 轮</span></div>
+    <div id="stats"><span id="tapStat">打坐 +6/点</span><span id="autoStat">自动 +1/秒</span><span id="herbStat">灵草 0</span><span id="roundStat">第 1 轮</span><span id="moralStat">善恶 0</span></div>
   </div>
 
   <div class="card" id="stage">
@@ -95,9 +95,9 @@ body{background:linear-gradient(180deg,#bfe3d0 0%,#e8f3d8 38%,#f7ecd2 100%)}
       <ellipse cx="100" cy="168" rx="62" ry="16" fill="#c9a86a"/>
       <ellipse cx="100" cy="162" rx="62" ry="16" fill="#e3c88f"/>
       <!-- 盘腿 -->
-      <path d="M48 158 Q100 128 152 158 Q150 172 100 172 Q50 172 48 158Z" fill="#4a7a8c"/>
+      <path id="robeLegs" d="M48 158 Q100 128 152 158 Q150 172 100 172 Q50 172 48 158Z" fill="#4a7a8c"/>
       <!-- 道袍 -->
-      <path d="M68 158 L78 96 Q100 84 122 96 L132 158 Q100 168 68 158Z" fill="#5d97a8"/>
+      <path id="robeMain" d="M68 158 L78 96 Q100 84 122 96 L132 158 Q100 168 68 158Z" fill="#5d97a8"/>
       <path d="M86 92 L100 122 L114 92 L106 88 L100 104 L94 88Z" fill="#eef6f2"/>
       <rect x="76" y="128" width="48" height="9" rx="4" fill="#8a6742"/>
       <!-- 手结印 -->
@@ -120,7 +120,7 @@ body{background:linear-gradient(180deg,#bfe3d0 0%,#e8f3d8 38%,#f7ecd2 100%)}
       <circle cx="148" cy="122" r="3.5" fill="#f2d06b"/>
       <circle cx="54" cy="128" r="3.5" fill="#f2d06b"/>
     </svg>
-    <div id="hint">点屏幕任意处打坐 · 不点也自动修炼</div>
+    <div id="hint">点小修士或下方按钮打坐 · 不点也自动修炼</div>
     <div id="lightning">⚡</div>
   </div>
 
@@ -155,23 +155,24 @@ body{background:linear-gradient(180deg,#bfe3d0 0%,#e8f3d8 38%,#f7ecd2 100%)}
 <script>
 "use strict";
 var REALMS=["炼气初期","炼气中期","炼气后期","炼气圆满","筑基初期","筑基中期","筑基后期","筑基圆满","金丹初期","金丹中期","金丹后期","金丹圆满","元婴初期","元婴中期","元婴后期","化神期"];
-var NEEDS=[60,110,180,300,480,750,1150,1700,2500,3600,5200,7500,11000,16000,24000,999999];
+var NEEDS=[36,110,180,300,480,750,1150,1700,2500,3600,5200,7500,11000,16000,24000,999999];
 var EVENTS=[
- {t:"山间奇遇",x:"打坐时一只灵鹤落在肩头，嘴里衔着一株灵草，歪头看着你。",a:"收下灵草（灵草+3）",b:"分它一半灵气（灵气+25%）",fa:function(){S.herb+=3;return"灵草+3，灵鹤满意地飞走了"},fb:function(){var g=Math.floor(need()*0.25);gain(g);return"灵气+"+g+"，灵鹤回赠一口清气"}},
+ {t:"山间奇遇",x:"打坐时一只灵鹤落在肩头，嘴里衔着一株灵草，歪头看着你。",a:"收下灵草（善+1，灵草+3）",b:"分它一半灵气（灵气+25%）",fa:function(){S.moral++;S.herb+=3;return"灵草+3，灵鹤满意地飞走了"},fb:function(){var g=Math.floor(need()*0.25);gain(g);return"灵气+"+g+"，灵鹤回赠一口清气"}},
  {t:"坊市叫卖",x:"路过的散修摆摊：一颗聚气丹只要 2 株灵草，童叟无欺。",a:"买！（灵草-2，灵气+40%）",b:"不买，继续打坐（灵气+10%）",fa:function(){if(S.herb<2)return"灵草不够，散修摇摇头走了";S.herb-=2;var g=Math.floor(need()*0.4);gain(g);return"聚气丹下肚，灵气+"+g},fb:function(){var g=Math.floor(need()*0.1);gain(g);return"心静自然凉，灵气+"+g}},
  {t:"灵泉涌现",x:"蒲团下忽然冒出一眼灵泉，咕嘟咕嘟，灵气扑面。",a:"痛饮灵泉（灵气+35%）",b:"引泉浇田（灵田立刻成熟）",fa:function(){var g=Math.floor(need()*0.35);gain(g);return"灵泉入体，灵气+"+g},fb:function(){S.plots.forEach(function(p){p.g=100});return"灵田全熟了，快一键收！"}},
- {t:"师兄指点",x:"师兄路过，瞥了你一眼：「打坐姿势不对，屁股再往后挪挪。」",a:"虚心调整（打坐收益+1）",b:"请师兄喝茶（灵草-1，自动修炼+1/秒）",fa:function(){S.tapBonus+=1;return"姿势对了，每点打坐多+1灵气"},fb:function(){if(S.herb<1)return"没灵草泡茶，师兄走了";S.herb-=1;S.autoBonus+=1;return"师兄传你吐纳法，自动修炼+1/秒"}},
- {t:"野猪闯山",x:"一头野猪哼哼着冲进灵田，眼看要拱翻灵草！",a:"一掌拍退（灵气+20%）",b:"撒把灵草引开（灵草-1，灵田全熟）",fa:function(){var g=Math.floor(need()*0.2);gain(g);return"野猪夹尾巴跑了，灵气+"+g},fb:function(){if(S.herb<1)return"没灵草，野猪拱了一圈才走";S.herb-=1;S.plots.forEach(function(p){p.g=100});return"野猪吃饱走了，灵田顺便被拱熟了"}}
+ {t:"师兄指点",x:"师兄路过，瞥了你一眼：「打坐姿势不对，屁股再往后挪挪。」",a:"虚心调整（善+1，打坐收益+1）",b:"请师兄喝茶（灵草-1，自动修炼+1/秒）",fa:function(){S.moral++;S.tapBonus+=1;return"姿势对了，每点打坐多+1灵气"},fb:function(){if(S.herb<1)return"没灵草泡茶，师兄走了";S.herb-=1;S.autoBonus+=1;return"师兄传你吐纳法，自动修炼+1/秒"}},
+ {t:"野猪闯山",x:"一头野猪哼哼着冲进灵田，眼看要拱翻灵草！",a:"一掌拍退（魔+1，灵气+20%）",b:"撒把灵草引开（灵草-1，灵田全熟）",fa:function(){S.moral--;var g=Math.floor(need()*0.2);gain(g);return"野猪夹尾巴跑了，灵气+"+g},fb:function(){if(S.herb<1)return"没灵草，野猪拱了一圈才走";S.herb-=1;S.plots.forEach(function(p){p.g=100});return"野猪吃饱走了，灵田顺便被拱熟了"}},
+ {t:"灵兔啃苗",x:"一只灵兔蹲在灵田里啃苗，耳朵一抖一抖，完全不怕人。",a:"放归山林（善+1，修炼加速30秒）",b:"抓去换灵气（魔+1，灵气+20）",fa:function(){S.moral++;S.boostUntil=Date.now()+30000;return"灵兔蹦走了，留下一缕加速清气"},fb:function(){S.moral--;gain(20);return"换了20点灵气，兔子骂骂咧咧"}}
 ];
 var SAY=["心无杂念，灵气自来…","屁股坐麻了，但修为涨了","离筑基又近一步","灵田的草又长高了","天道酬勤，点就完了","这蒲团，坐出感情了"];
 var S=null, roundLeft=30, soundOn=true, audioCtx=null, eventTimer=18;
-function fresh(){return{realm:0,qi:0,herb:0,tapBonus:0,autoBonus:0,round:1,plots:[{g:30},{g:65},{g:10},{g:85},{g:45},{g:0}],last:Date.now()};}
+function fresh(){return{realm:0,qi:0,herb:0,tapBonus:0,autoBonus:0,round:1,moral:0,pity:0,taps:0,boostUntil:0,plots:[{g:30},{g:65},{g:10},{g:85},{g:45},{g:0}],last:Date.now()};}
 function need(){return NEEDS[Math.min(S.realm,NEEDS.length-1)];}
 function tapGain(){return 6+S.realm*2+S.tapBonus;}
-function autoGain(){return 1+Math.floor(S.realm/2)+S.autoBonus;}
+function autoGain(){var b=1+Math.floor(S.realm/2)+S.autoBonus;return Date.now()<S.boostUntil?b*2:b;}
 function save(){S.last=Date.now();try{localStorage.setItem("xiuxian_card_v1",JSON.stringify(S));}catch(e){}}
 function load(){
-  try{var raw=localStorage.getItem("xiuxian_card_v1");if(raw){S=JSON.parse(raw);if(!S.plots)S=fresh();return true;}}catch(e){}
+  try{var raw=localStorage.getItem("xiuxian_card_v1");if(raw){S=JSON.parse(raw);if(!S.plots)S=fresh();S.moral=S.moral||0;S.pity=S.pity||0;S.taps=S.taps||0;S.boostUntil=S.boostUntil||0;return true;}}catch(e){}
   S=fresh();return false;
 }
 function $(id){return document.getElementById(id);}
@@ -183,11 +184,16 @@ function render(){
   $("nextRealm").textContent=S.realm<REALMS.length-1?("下一境："+REALMS[S.realm+1]):"已登顶";
   $("qiText").textContent="灵气 "+Math.floor(S.qi)+"/"+need();
   $("bar").style.width=Math.min(100,S.qi/need()*100)+"%";
-  $("tapStat").textContent="打坐 +"+tapGain()+"/点";
+  $("tapStat").textContent="打坐 +"+tapGain()+"/点";$("tapBtn").textContent="打坐修炼 +"+tapGain();
   $("autoStat").textContent="自动 +"+autoGain()+"/秒";
   $("herbStat").textContent="灵草 "+S.herb;
   $("roundStat").textContent="第 "+S.round+" 轮";
+  $("moralStat").textContent=S.moral>0?("善 +"+S.moral):(S.moral<0?("魔 +"+(-S.moral)):"善恶 0");
   $("round").textContent="本轮 "+Math.ceil(roundLeft)+"s";
+  var ROBES=["#5d97a8","#4a7a8c","#7a5fa8","#b8862e","#c0392b"],GLOWS=["#bfe3c8","#a8d8ea","#e8b4f0","#f7d774","#ffd1a9"];
+  var tier=Math.min(4,Math.floor(S.realm/4));
+  $("robeMain").setAttribute("fill",ROBES[tier]);
+  $("stage").style.boxShadow="inset 0 0 "+(26+tier*16)+"px "+GLOWS[tier];
   var full=S.qi>=need()&&S.realm<REALMS.length-1;
   $("tribBtn").style.display=full?"block":"none";
   $("tapBtn").style.display=full?"none":"block";
@@ -203,9 +209,9 @@ function render(){
   $("harvestBtn").disabled=ready===0;
   $("harvestBtn").textContent=ready>0?("一键收灵草 ×"+ready):"一键收灵草";
 }
-function floatText(x,y,txt){
+function floatText(x,y,txt,color){
   var s=document.createElement("div");s.className="float";s.textContent=txt;
-  s.style.left=x+"px";s.style.top=y+"px";$("stage").appendChild(s);
+  if(color){s.style.color=color;s.style.fontSize="27px";}s.style.left=x+"px";s.style.top=y+"px";$("stage").appendChild(s);
   setTimeout(function(){s.remove();},1000);
 }
 function doTap(x,y){
@@ -215,17 +221,29 @@ function doTap(x,y){
   var c=$("cultivator");c.classList.remove("tapped");void c.offsetWidth;c.classList.add("tapped");
   var r=$("stage").getBoundingClientRect();
   floatText((x||r.left+r.width/2)-r.left-16,(y||r.top+r.height/2)-r.top-10,"+"+g+" 灵气");
+  S.taps++;if(S.taps%5===0){var MEMES=["稳","透","灵","定","通","悟"];floatText((x||r.left+r.width/2)-r.left-8,(y||r.top+r.height/2)-r.top-46,MEMES[(S.taps/5)%6|0],"#c0392b");}
   if(Math.random()<0.16)$("bubble").textContent=SAY[Math.floor(Math.random()*SAY.length)];
   render();save();
 }
 function tribulate(){
   var L=$("lightning");L.className="on";beep(180,.5);
-  $("bubble").textContent="天雷滚滚，撑住——！";
+  $("bubble").textContent="第一道雷：稳住道心…";
+  setTimeout(function(){$("bubble").textContent="第二道雷：灵气护体…";beep(320,.3);},450);
+  setTimeout(function(){$("bubble").textContent="第三道雷：给我破——！";beep(520,.3);},900);
   setTimeout(function(){
-    L.className="";S.realm++;S.qi=0;
-    beep(880,.35);setTimeout(function(){beep(1174,.4);},160);
-    $("bubble").textContent="突破成功！如今是"+REALMS[S.realm]+"！";
-    toast("渡劫成功，晋升"+REALMS[S.realm]);
+    L.className="";
+    var major=[4,8,12,15].indexOf(S.realm+1)>=0;
+    var failP=major?Math.max(0,0.15-S.pity*0.1):0;
+    if(Math.random()<failP){
+      S.pity++;S.qi=Math.floor(need()*0.9);beep(160,.5);
+      $("bubble").textContent="渡劫失败…只扣10%进度，下次成功率提升！";
+      toast("渡劫失败，保底累积中");
+    }else{
+      S.pity=0;S.realm++;S.qi=0;
+      beep(880,.35);setTimeout(function(){beep(1174,.4);},160);
+      $("bubble").textContent="突破成功！如今是"+REALMS[S.realm]+"！";
+      toast("渡劫成功，晋升"+REALMS[S.realm]);
+    }
     render();save();
   },1400);
 }
@@ -244,7 +262,7 @@ var hadSave=load();
 if(hadSave&&S.last){
   var secs=Math.min(8*3600,Math.floor((Date.now()-S.last)/1000));
   if(secs>120){
-    var off=Math.floor(secs*autoGain()*0.6);
+    var off=Math.min(Math.floor(secs*autoGain()*0.6),need()*2);
     if(off>0){
       $("offlineText").textContent="你离开了约"+Math.round(secs/60)+"分钟，小修士自己打坐，攒了 "+off+" 点灵气。";
       $("offlineModal").className="modal on";
@@ -269,7 +287,7 @@ setInterval(function(){
   roundLeft-=0.25;
   if(roundLeft<=0){
     roundLeft=30;S.round++;
-    var bonus=10+S.realm*5;gain(bonus);
+    var bonus=Math.max(5,Math.round(need()*0.2));gain(bonus);
     toast("第"+(S.round-1)+"轮结束，轮回奖励灵气+"+bonus);
     $("bubble").textContent="又一轮打坐完了，神清气爽！";
   }
