@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>多多打工养人类</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#2b2118;display:flex;justify-content:center}
+#app{position:relative;width:min(100vw,430px);height:100dvh;max-height:932px;overflow:hidden;background:linear-gradient(180deg,#ffe9c9 0%,#fff6e6 42%,#ffe3bd 100%);color:#5a3a22;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+/* top bar */
+#top{position:absolute;top:0;left:0;right:0;padding:10px 14px 6px;z-index:5}
+#titleRow{display:flex;align-items:center;justify-content:space-between}
+h1{font-size:21px;letter-spacing:1px;color:#8a4b16}
+h1 b{color:#e06a1b}
+#timer{font-size:20px;font-weight:800;background:#fff;border:2px solid #f0b26b;border-radius:999px;padding:2px 12px;min-width:86px;text-align:center;font-variant-numeric:tabular-nums}
+#timer.low{color:#d93a2b;border-color:#d93a2b;animation:pulse .5s infinite alternate}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.07)}}
+#barWrap{margin-top:7px;height:12px;background:#f3d9b8;border-radius:999px;overflow:hidden;border:1px solid #e8bd85}
+#bar{height:100%;width:100%;background:linear-gradient(90deg,#ffb03a,#ff7a2f);border-radius:999px;transition:width .1s linear}
+#fedRow{display:flex;align-items:center;gap:6px;margin-top:7px;font-size:13px;font-weight:700;color:#9a5a24}
+#dots{display:flex;gap:4px;flex:1}
+.dot{flex:1;height:14px;border-radius:7px;background:#f6dfc0;border:1px solid #e8c491;display:flex;align-items:center;justify-content:center;font-size:10px;color:transparent}
+.dot.on{background:#ffcf6e;color:#8a4b16;border-color:#eda93f}
+/* human zone */
+#humanZone{position:absolute;top:104px;left:0;right:0;height:252px;text-align:center}
+#humanSvg{height:218px;overflow:visible}
+#humanLabel{font-size:14px;font-weight:800;color:#9a5a24;margin-top:-6px}
+#humanLabel span{color:#d96a1e}
+#belly{transform-origin:100px 150px;transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+#cheekL,#cheekR{transition:opacity .4s}
+#mouthHungry,#mouthHappy{transition:opacity .3s}
+.bob{animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.chomp{animation:chomp .45s ease}
+@keyframes chomp{0%{transform:scale(1)}35%{transform:scale(1.06,.94)}65%{transform:scale(.97,1.04)}100%{transform:scale(1)}}
+/* duoduo zone */
+#duoZone{position:absolute;top:356px;left:0;right:0;height:196px;display:flex;align-items:flex-end;padding:0 16px;gap:8px}
+#duoSvg{height:192px;flex:none;overflow:visible}
+#bubble{position:relative;flex:1;background:#fff;border:2.5px solid #f0a24e;border-radius:18px;padding:12px 14px;font-size:17px;font-weight:700;line-height:1.45;color:#6b3d16;margin-bottom:64px;min-height:74px;display:flex;align-items:center}
+#bubble:before{content:"";position:absolute;left:-13px;bottom:22px;border:7px solid transparent;border-right:9px solid #f0a24e}
+#bubble:after{content:"";position:absolute;left:-7px;bottom:24px;border:5px solid transparent;border-right:7px solid #fff}
+#bubble.pop{animation:pop .3s ease}
+@keyframes pop{0%{transform:scale(.94)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
+#armR{transform-origin:88px 118px;animation:wave 1.1s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-16deg)}}
+/* employees */
+#empZone{position:absolute;left:0;right:0;bottom:0;padding:8px 12px calc(14px + env(safe-area-inset-bottom))}
+#hint{text-align:center;font-size:15px;font-weight:800;color:#b45f16;margin-bottom:8px;animation:hintPulse 1s ease-in-out infinite}
+@keyframes hintPulse{0%,100%{opacity:.65}50%{opacity:1}}
+#emps{display:flex;gap:10px}
+.emp{flex:1;background:#fffdf7;border:3px solid #ecd3ac;border-radius:20px;padding:8px 2px 9px;text-align:center;cursor:pointer;position:relative;transition:transform .12s,border-color .15s,box-shadow .15s,filter .15s;filter:saturate(.55) brightness(.97)}
+.emp svg{height:86px;overflow:visible;pointer-events:none}
+.emp .nm{font-size:15px;font-weight:800;color:#7a4a1e;pointer-events:none}
+.emp .job{font-size:11px;color:#b98a55;pointer-events:none;margin-top:1px}
+.emp .tag{position:absolute;top:-13px;left:50%;transform:translateX(-50%) scale(0);background:#ff7a2f;color:#fff;font-size:13px;font-weight:800;border-radius:999px;padding:2px 11px;white-space:nowrap;transition:transform .18s cubic-bezier(.34,1.8,.64,1);box-shadow:0 3px 8px rgba(224,106,27,.45);z-index:2}
+.emp.lit{border-color:#ff8c2e;filter:none;box-shadow:0 0 0 4px rgba(255,150,50,.35),0 10px 22px rgba(224,106,27,.35);animation:litBounce .55s ease-in-out infinite alternate}
+.emp.lit .tag{transform:translateX(-50%) scale(1)}
+@keyframes litBounce{from{transform:translateY(0) scale(1)}to{transform:translateY(-7px) scale(1.035)}}
+.emp:active{transform:scale(.96)}
+.emp.shake{animation:shake .35s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}55%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
+.emp.working{filter:none;border-color:#7ec850}
+/* flying food / coin */
+.fly{position:absolute;z-index:20;font-size:34px;pointer-events:none;transform:translate(-50%,-50%);filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
+.plus{position:absolute;z-index:21;font-size:20px;font-weight:900;color:#e06a1b;pointer-events:none;transform:translate(-50%,-50%);text-shadow:0 1px 0 #fff}
+/* overlay */
+#overlay{position:absolute;inset:0;z-index:30;background:rgba(90,50,15,.45);display:none;align-items:center;justify-content:center;padding:24px}
+#overlay.show{display:flex}
+#card{background:#fff8ec;border:3px solid #f0a24e;border-radius:26px;padding:26px 22px;text-align:center;width:100%;max-width:320px;box-shadow:0 18px 40px rgba(0,0,0,.3);animation:pop .35s ease}
+#cardEmoji{font-size:54px;line-height:1.1}
+#cardTitle{font-size:26px;font-weight:900;color:#8a4b16;margin:6px 0}
+#cardText{font-size:15px;line-height:1.6;color:#7a4a1e}
+#again{margin-top:18px;background:linear-gradient(180deg,#ffa53a,#ff7a2f);color:#fff;border:none;font-size:19px;font-weight:900;border-radius:999px;padding:13px 42px;cursor:pointer;box-shadow:0 6px 16px rgba(224,106,27,.45)}
+#again:active{transform:scale(.96)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <div id="titleRow"><h1>🐱 <b>多多</b>打工养人类</h1><div id="timer">30.0s</div></div>
+    <div id="barWrap"><div id="bar"></div></div>
+    <div id="fedRow"><span>投喂</span><div id="dots"></div><span id="fedNum">0/10</span></div>
+  </div>
+
+  <div id="humanZone">
+    <svg id="humanSvg" viewBox="0 0 200 220">
+      <g id="humanG" class="bob">
+        <!-- legs -->
+        <path d="M82 196 L78 214 M118 196 L122 214" stroke="#7a5a3a" stroke-width="7" stroke-linecap="round"/>
+        <ellipse cx="74" cy="215" rx="10" ry="4.5" fill="#5a3a22"/>
+        <ellipse cx="126" cy="215" rx="10" ry="4.5" fill="#5a3a22"/>
+        <!-- arms -->
+        <path id="armHL" d="M66 128 Q44 142 40 162" stroke="#f2c79b" stroke-width="9" fill="none" stroke-linecap="round"/>
+        <path id="armHR" d="M134 128 Q156 142 160 162" stroke="#f2c79b" stroke-width="9" fill="none" stroke-linecap="round"/>
+        <!-- body / belly -->
+        <g id="belly">
+          <ellipse cx="100" cy="152" rx="37" ry="48" fill="#7fb2d9"/>
+          <ellipse cx="100" cy="164" rx="26" ry="34" fill="#a8cdea"/>
+          <path id="ribs" d="M84 138 Q100 144 116 138 M82 150 Q100 156 118 150" stroke="#5d8fb8" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        </g>
+        <!-- head -->
+        <circle cx="100" cy="72" r="40" fill="#ffd9ae"/>
+        <path d="M62 62 Q64 30 100 30 Q136 30 138 62 Q124 44 100 46 Q76 44 62 62Z" fill="#4a3421"/>
+        <circle id="cheekL" cx="72" cy="88" r="8" fill="#ffb08a" opacity="0"/>
+        <circle id="cheekR" cx="128" cy="88" r="8" fill="#ffb08a" opacity="0"/>
+        <g id="eyesHungry" stroke="#4a3421" stroke-width="3" stroke-linecap="round" fill="none">
+          <path d="M78 70 l10 8 M88 70 l-10 8"/><path d="M112 70 l10 8 M122 70 l-10 8"/>
+        </g>
+        <g id="eyesHappy" stroke="#4a3421" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0">
+          <path d="M77 76 Q83 68 89 76"/><path d="M111 76 Q117 68 123 76"/>
+        </g>
+        <path id="mouthHungry" d="M90 98 Q100 92 110 98" stroke="#a85f33" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <path id="mouthHappy" d="M86 94 Q100 108 114 94 Q100 100 86 94Z" fill="#a85f33" opacity="0"/>
+        <!-- hunger swirl -->
+        <text id="zzz" x="146" y="46" font-size="19">💤</text>
+      </g>
+    </svg>
+    <div id="humanLabel">饿瘪的人类 · <span id="humanState">肚子咕咕叫…</span></div>
+  </div>
+
+  <div id="duoZone">
+    <svg id="duoSvg" viewBox="0 0 130 200">
+      <!-- long copper-orange hair behind -->
+      <path d="M30 52 Q16 120 24 182 Q34 168 38 150 L40 96 Z" fill="#d96a1e"/>
+      <path d="M100 52 Q114 120 106 182 Q96 168 92 150 L90 96 Z" fill="#d96a1e"/>
+      <path d="M26 60 Q20 130 30 186 Q36 150 36 100Z" fill="#e87f2e"/>
+      <path d="M104 60 Q110 130 100 186 Q94 150 94 100Z" fill="#e87f2e"/>
+      <!-- dress -->
+      <path d="M48 112 L82 112 L96 184 Q65 194 34 184 Z" fill="#fff6e6" stroke="#ecd3ac" stroke-width="2"/>
+      <path d="M34 184 Q42 176 50 184 Q58 176 65 184 Q73 176 81 184 Q89 176 96 184 L96 190 Q65 200 34 190Z" fill="#ffe9c9"/>
+      <path d="M48 112 Q65 124 82 112 L80 128 Q65 136 50 128Z" fill="#ffb03a"/>
+      <!-- legs/shoes -->
+      <path d="M56 190 L54 198 M74 190 L76 198" stroke="#f2c79b" stroke-width="6" stroke-linecap="round"/>
+      <!-- left arm holding red book -->
+      <path d="M50 118 Q36 134 44 148" stroke="#ffd9ae" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <g transform="rotate(-10 40 150)">
+        <rect x="26" y="138" width="28" height="34" rx="3" fill="#c93a2b"/>
+        <rect x="30" y="142" width="20" height="26" rx="2" fill="#fff6e6"/>
+        <path d="M34 149 h12 M34 155 h12 M34 161 h8" stroke="#d9b98a" stroke-width="2"/>
+      </g>
+      <!-- right arm pointing / commanding -->
+      <g id="armR">
+        <path d="M82 116 Q102 104 110 86" stroke="#ffd9ae" stroke-width="9" fill="none" stroke-linecap="round"/>
+        <circle cx="111" cy="84" r="6" fill="#ffd9ae"/>
+      </g>
+      <!-- head -->
+      <circle cx="65" cy="66" r="36" fill="#ffe3c2"/>
+      <path d="M29 66 Q27 26 65 25 Q103 26 101 66 Q96 44 84 50 Q88 38 76 44 Q70 32 58 42 Q44 34 42 50 Q32 44 29 66Z" fill="#e87f2e"/>
+      <path d="M29 60 Q24 100 32 128 Q38 96 36 66Z M101 60 Q106 100 98 128 Q92 96 94 66Z" fill="#e87f2e"/>
+      <!-- cat ears -->
+      <path d="M36 34 L32 14 L52 26Z" fill="#e87f2e"/><path d="M38 30 L36 19 L47 26Z" fill="#ffb08a"/>
+      <path d="M94 34 L98 14 L78 26Z" fill="#e87f2e"/><path d="M92 30 L94 19 L83 26Z" fill="#ffb08a"/>
+      <!-- face -->
+      <ellipse cx="52" cy="70" rx="4.5" ry="6.5" fill="#4a2c14"/>
+      <ellipse cx="78" cy="70" rx="4.5" ry="6.5" fill="#4a2c14"/>
+      <circle cx="53.5" cy="67.5" r="1.8" fill="#fff"/><circle cx="79.5" cy="67.5" r="1.8" fill="#fff"/>
+      <path d="M46 62 Q52 59 58 62 M72 62 Q78 59 84 62" stroke="#b45f16" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <circle cx="43" cy="82" r="6" fill="#ffb08a" opacity=".75"/>
+      <circle cx="87" cy="82" r="6" fill="#ffb08a" opacity=".75"/>
+      <path id="duoMouth" d="M59 84 Q65 90 71 84" stroke="#a85f33" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div id="bubble">人类饿瘪啦！点亮起的员工，派他出工赚钱买吃的！</div>
+  </div>
+
+  <div id="empZone">
+    <div id="hint">👇 点亮起的员工出工 👇</div>
+    <div id="emps"></div>
+  </div>
+
+  <div id="overlay"><div id="card">
+    <div id="cardEmoji">🎉</div>
+    <div id="cardTitle">喂饱啦！</div>
+    <div id="cardText"></div>
+    <button id="again">再来一局</button>
+  </div></div>
+</div>
+
+<script>
+"use strict";
+var EMP=[
+ {name:"小深",job:"写代码赚钱",food:"🍜",color:"#4a90d9",dark:"#2f6bab",kind:"whale"},
+ {name:"豆豆",job:"画图赚钱",food:"🍔",color:"#7ec850",dark:"#549c2e",kind:"bean"},
+ {name:"千千",job:"写文案赚钱",food:"🍰",color:"#b07ed9",dark:"#8a54b8",kind:"cloud"}
+];
+var QUIPS=[
+ "人类饿瘪啦！点亮起的员工，派他出工赚钱买吃的！",
+ "好！赚到钱了，快投喂！",
+ "肚子小了一圈……不对，大了一圈！继续！",
+ "人类：真香。多多：那当然！",
+ "员工们加油，人类等着开饭呢！",
+ "已经胖回来一半啦，冲冲冲！",
+ "这食量……不愧是我养的人类。",
+ "快了快了，脸都圆起来了！",
+ "最后一口的诱惑，谁懂啊！",
+ "还差一点点，别停！",
+ "喂满啦！人类圆滚滚，成就感拉满！"
+];
+var WRONG=["还没轮到他啦，看谁亮着！","点错啦！亮起的那个才是要出工的！","他还在摸鱼呢，点亮着的！"];
+var STATES=["肚子咕咕叫…","有点力气了","开始回血","脸上有肉了","吃得挺香","半饱啦","圆润起来","幸福感上升","快饱啦","就差一口","圆滚滚！吃饱啦"];
+
+function empSVG(e){
+ var face='<circle cx="42" cy="46" r="3.6" fill="#3a2a1a"/><circle cx="58" cy="46" r="3.6" fill="#3a2a1a"/>'
+  +'<circle cx="43.2" cy="44.8" r="1.2" fill="#fff"/><circle cx="59.2" cy="44.8" r="1.2" fill="#fff"/>'
+  +'<path d="M44 56 Q50 61 56 56" stroke="#3a2a1a" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+  +'<circle cx="35" cy="54" r="4.5" fill="#ffb08a" opacity=".8"/><circle cx="65" cy="54" r="4.5" fill="#ffb08a" opacity=".8"/>';
+ var body="";
+ if(e.kind==="whale"){
+  body='<path d="M14 62 Q10 30 42 20 Q74 12 84 38 Q92 58 78 70 Q50 84 26 74 Q16 70 14 62Z" fill="'+e.color+'"/>'
+   +'<path d="M24 68 Q50 80 76 66 Q72 78 50 80 Q30 78 24 68Z" fill="#dcefff"/>'
+   +'<path d="M84 40 Q96 30 94 18 Q84 24 80 34Z" fill="'+e.dark+'"/>'
+   +'<path d="M46 16 Q50 6 56 12 M52 15 Q58 7 62 14" stroke="'+e.dark+'" stroke-width="3" fill="none" stroke-linecap="round"/>';
+ }else if(e.kind==="bean"){
+  body='<path d="M50 12 Q78 14 80 48 Q82 82 50 84 Q18 82 20 48 Q22 14 50 12Z" fill="'+e.color+'"/>'
+   +'<path d="M50 12 Q46 2 36 2 Q42 12 50 12 Q54 2 64 2 Q60 12 50 12Z" fill="'+e.dark+'"/>'
+   +'<ellipse cx="36" cy="34" rx="7" ry="11" fill="#a5e07e" opacity=".8" transform="rotate(-18 36 34)"/>';
+ }else{
+  body='<path d="M26 74 Q12 74 14 58 Q8 44 24 40 Q26 22 46 24 Q54 10 68 18 Q86 16 84 36 Q96 44 88 58 Q92 74 74 74Z" fill="'+e.color+'"/>'
+   +'<path d="M30 66 Q50 74 72 66" stroke="'+e.dark+'" stroke-width="3" fill="none" stroke-linecap="round" opacity=".55"/>'
+   +'<path d="M68 14 l2.5 5 5.5.8 -4 3.9 1 5.5 -5-2.6 -5 2.6 1-5.5 -4-3.9 5.5-.8Z" fill="#ffcf4d"/>';
+ }
+ return '<svg viewBox="0 0 100 92">'+body+face
+  +'<path d="M30 84 L28 90 M70 84 L72 90" stroke="#7a5a3a" stroke-width="5" stroke-linecap="round"/></svg>';
+}
+
+var app=document.getElementById("app"),empsEl=document.getElementById("emps"),
+ bubble=document.getElementById("bubble"),timerEl=document.getElementById("timer"),
+ bar=document.getElementById("bar"),fedNum=document.getElementById("fedNum"),
+ dotsEl=document.getElementById("dots"),overlay=document.getElementById("overlay"),
+ belly=document.getElementById("belly"),humanG=document.getElementById("humanG"),
+ humanState=document.getElementById("humanState");
+
+var dots=[];
+for(var i=0;i<10;i++){var d=document.createElement("div");d.className="dot";d.textContent="🍚";dotsEl.appendChild(d);dots.push(d);}
+
+var empEls=EMP.map(function(e,idx){
+ var el=document.createElement("div");el.className="emp";el.setAttribute("role","button");
+ el.innerHTML='<div class="tag">出工！💰</div>'+empSVG(e)+'<div class="nm">'+e.name+'</div><div class="job">'+e.job+'</div>';
+ el.addEventListener("pointerdown",function(ev){ev.preventDefault();tap(idx);});
+ empsEl.appendChild(el);return el;
+});
+
+var fed=0,lit=-1,started=false,over=false,timeLeft=30,lastTick=0,raf=0,audio=null;
+
+function say(t){bubble.textContent=t;bubble.classList.remove("pop");void bubble.offsetWidth;bubble.classList.add("pop");}
+function beep(f,dur,type){
+ try{
+  if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
+  if(audio.state==="suspended")audio.resume();
+  var o=audio.createOscillator(),g=audio.createGain();
+  o.type=type||"sine";o.frequency.value=f;
+  g.gain.setValueAtTime(.12,audio.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);
+  o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur);
+ }catch(e){}
+}
+function lightNext(){
+ var n;do{n=Math.floor(Math.random()*3);}while(n===lit);
+ lit=n;
+ empEls.forEach(function(el,i){el.classList.toggle("lit",i===lit);});
+}
+function renderHuman(){
+ var s=0.62+fed*0.085; /* belly grows 0.62 -> 1.47 */
+ belly.style.transform="scale("+s.toFixed(3)+",1)";
+ document.getElementById("ribs").style.opacity=fed>=3?"0":"1";
+ var happy=fed>=4;
+ document.getElementById("eyesHungry").style.opacity=happy?"0":"1";
+ document.getElementById("eyesHappy").style.opacity=happy?"1":"0";
+ document.getElementById("mouthHungry").style.opacity=happy?"0":"1";
+ document.getElementById("mouthHappy").style.opacity=happy?"1":"0";
+ document.getElementById("cheekL").style.opacity=Math.min(1,fed/6);
+ document.getElementById("cheekR").style.opacity=Math.min(1,fed/6);
+ document.getElementById("zzz").style.opacity=fed>=2?"0":"1";
+ humanState.textContent=STATES[fed];
+ fedNum.textContent=fed+"/10";
+ dots.forEach(function(d,i){d.classList.toggle("on",i<fed);});
+}
+function centerOf(el){
+ var a=app.getBoundingClientRect(),r=el.getBoundingClientRect();
+ return{x:r.left-a.left+r.width/2,y:r.top-a.top+r.height/2};
+}
+function flyFood(fromEl,food){
+ var from=centerOf(fromEl);
+ var hz=document.getElementById("humanSvg").getBoundingClientRect(),a=app.getBoundingClientRect();
+ var to={x:hz.left-a.left+hz.width/2,y:hz.top-a.top+hz.height*0.44};
+ var coin=document.createElement("div");coin.className="fly";coin.textContent="🪙";
+ coin.style.left=from.x+"px";coin.style.top=from.y+"px";app.appendChild(coin);
+ coin.animate([
+  {transform:"translate(-50%,-50%) scale(1) rotate(0deg)",opacity:1},
+  {transform:"translate(calc(-50% + "+((to.x-from.x)*0.5)+"px),calc(-50% + "+((to.y-from.y)*0.5-70)+"px)) scale(1.25) rotate(200deg)",opacity:1,offset:.55},
+  {transform:"translate(calc(-50% + "+(to.x-from.x)+"px),calc(-50% + "+(to.y-from.y)+"px)) scale(.7) rotate(360deg)",opacity:.9}
+ ],{duration:480,easing:"cubic-bezier(.3,.7,.4,1)"}).onfinish=function(){
+  coin.textContent=food;coin.style.left=to.x+"px";coin.style.top=to.y+"px";
+  coin.animate([
+   {transform:"translate(-50%,-50%) scale(1.5)",opacity:1},
+   {transform:"translate(-50%,-30%) scale(.4)",opacity:0}
+  ],{duration:380,easing:"ease-in"}).onfinish=function(){coin.remove();};
+  humanG.classList.remove("chomp");void humanG.getBBox;humanG.classList.add("chomp");
+  setTimeout(function(){humanG.classList.remove("chomp");},480);
+ };
+ var plus=document.createElement("div");plus.className="plus";plus.textContent="+1 🍚";
+ plus.style.left=to.x+"px";plus.style.top=(to.y-46)+"px";app.appendChild(plus);
+ plus.animate([
+  {transform:"translate(-50%,-50%)",opacity:0},
+  {transform:"translate(-50%,-90%)",opacity:1,offset:.3},
+  {transform:"translate(-50%,-170%)",opacity:0}
+ ],{duration:800,easing:"ease-out"}).onfinish=function(){plus.remove();};
+}
+function tick(ts){
+ if(over)return;
+ if(lastTick)timeLeft-=(ts-lastTick)/1000;
+ lastTick=ts;
+ if(timeLeft<=0){timeLeft=0;updateTimer();end(false);return;}
+ updateTimer();
+ raf=requestAnimationFrame(tick);
+}
+function updateTimer(){
+ timerEl.textContent=timeLeft.toFixed(1)+"s";
+ bar.style.width=(timeLeft/30*100)+"%";
+ timerEl.classList.toggle("low",timeLeft<=8&&started&&!over);
+}
+function tap(idx){
+ if(over)return;
+ if(idx!==lit){
+  var el=empEls[idx];el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake");
+  say(WRONG[Math.floor(Math.random()*WRONG.length)]);
+  beep(180,.15,"square");return;
+ }
+ if(!started){started=true;lastTick=0;raf=requestAnimationFrame(tick);
+  document.getElementById("hint").textContent="⏱ 30 秒内喂满 10 次！";}
+ fed++;
+ beep(620+fed*45,.14);setTimeout(function(){beep(880+fed*45,.16);},90);
+ var el2=empEls[idx];el2.classList.add("working");
+ setTimeout(function(){el2.classList.remove("working");},450);
+ flyFood(el2,EMP[idx].food);
+ renderHuman();
+ say(QUIPS[fed]);
+ if(fed>=10){end(true);return;}
+ lightNext();
+}
+function end(win){
+ over=true;cancelAnimationFrame(raf);
+ empEls.forEach(function(el){el.classList.remove("lit");});
+ var used=(30-timeLeft).toFixed(1);
+ document.getElementById("cardEmoji").textContent=win?"🎉🍚":"😵🍂";
+ document.getElementById("cardTitle").textContent=win?"喂饱啦！":"时间到啦…";
+ document.getElementById("cardText").innerHTML=win
+  ?"只用了 <b>"+used+" 秒</b>！<br>人类圆滚滚，多多养家成功 🐱"
+  :"喂了 <b>"+fed+"/10</b> 次，人类还饿着…<br>多多：再快一点，点亮起的员工！";
+ say(win?QUIPS[10]:"呜……人类还饿着，再来一局！");
+ if(win){beep(784,.18);setTimeout(function(){beep(988,.18);},160);setTimeout(function(){beep(1319,.3);},320);}
+ setTimeout(function(){overlay.classList.add("show");},win?650:350);
+}
+function reset(){
+ fed=0;lit=-1;started=false;over=false;timeLeft=30;lastTick=0;
+ cancelAnimationFrame(raf);
+ overlay.classList.remove("show");
+ document.getElementById("hint").textContent="👇 点亮起的员工出工 👇";
+ renderHuman();updateTimer();say(QUIPS[0]);lightNext();
+}
+document.getElementById("again").addEventListener("click",reset);
+renderHuman();updateTimer();lightNext();
+</script>
+</body>
+</html>
