@@ -59,8 +59,8 @@ const DISHES=[
 const DECOR=[["绿植花架","🪴",150],["猫爬架","🐱",260],["书架","📚",380],["霓虹招牌","💡",520],["小鱼缸","🐠",720],["沙发卡座","🛋️",980]];
 const SIGNS=[["素招牌",0],["木质招牌",300],["发光招牌",800],["网红打卡招牌",1800]];
 let S={coins:220,lv:1,served:0,unlocked:[0,1],dishLv:{},hidden:[],decor:[],chefLv:1,waiterLv:1,subChef:0,helper:0,stock:8,last:Date.now(),friendCd:0,signLv:0,rating:3.6};
-try{const old=JSON.parse(localStorage.getItem("restaurant_v5")||localStorage.getItem("restaurant_v4")||localStorage.getItem("restaurant_v3")||localStorage.getItem("restaurant_v2")||localStorage.getItem("restaurant_v1")||"null");if(old)S=Object.assign(S,old);}catch(e){}
-function save(){S.last=Date.now();try{localStorage.setItem("restaurant_v5",JSON.stringify(S))}catch(e){}}
+try{const old=JSON.parse(localStorage.getItem("restaurant_v6")||localStorage.getItem("restaurant_v5")||localStorage.getItem("restaurant_v4")||localStorage.getItem("restaurant_v3")||localStorage.getItem("restaurant_v2")||localStorage.getItem("restaurant_v1")||"null");if(old)S=Object.assign(S,old);}catch(e){}
+function save(){S.last=Date.now();try{localStorage.setItem("restaurant_v6",JSON.stringify(S))}catch(e){}}
 let toastT;function toast(t){const e=$("toast");e.textContent=t;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,2400)}
 function price(i){return Math.round(DISHES[i][2]*(1+((S.dishLv[i]||1)-1)*.25)*(1+S.decor.length*.04))}
 function tableCount(){return Math.min(5,1+S.lv)}
@@ -216,7 +216,7 @@ function movePerson(p,dt){
 function openTables(){return TABLE_ORDER.slice(0,tableCount())}
 function freeTable(){for(const i of openTables())if(!guests.some(g=>g.table===i&&g.state!=="leave"))return i;return-1}
 function seatPath(ti){const s=TABLES[ti].seat;
- return[[1080,655],DOOR_OUT,DOOR,DOOR_IN,ENTRY,[770,522],RUG,AISLE,[(AISLE[0]+s[0])/2,(AISLE[1]+s[1])/2+24],s]}
+ return[[1080,655],DOOR_OUT,DOOR,DOOR_IN,ENTRY,[770,522],RUG,AISLE,[s[0]+105,s[1]+62],[s[0]+34,s[1]+40],s]} // v6东南绕椅入座不穿桌
 function spawnGuest(){
  const g=makePerson("guest",GUEST_SPRITES[Math.floor(Math.random()*5)]);
  g.x=1210;g.y=700+Math.random()*50;g.dir=1;
@@ -234,7 +234,7 @@ function guestUpdate(g,dt){
  if(g.state==="toQueue"&&arrived){g.state="queue";g.bubble="排队中…";g.timer=0}
  else if(g.state==="queue"){g.timer+=dt;const ti=freeTable();
   if(ti>=0&&queue[0]===g){queue.shift();g.table=ti;g.state="toSeat";g.bubble="";g.doorPauseDone=true;
-    goPath(g,[DOOR_OUT,DOOR,DOOR_IN,ENTRY,[770,522],RUG,AISLE,TABLES[ti].seat]);
+    goPath(g,[DOOR_OUT,DOOR,DOOR_IN,ENTRY,[770,522],RUG,AISLE,[TABLES[ti].seat[0]+105,TABLES[ti].seat[1]+62],[TABLES[ti].seat[0]+34,TABLES[ti].seat[1]+40],TABLES[ti].seat]);
     queue.forEach((q,i)=>{q.state="toQueue";goPath(q,[[1015+i*8,628+i*30]])});}
   else if(g.timer>30){queue=queue.filter(q=>q!==g);g.state="leave";g.bubble="等太久了…";
     S.rating=Math.max(3,S.rating-0.05);syncTop();goPath(g,[[1080,700],[1230,730]])}}
@@ -245,14 +245,14 @@ function guestUpdate(g,dt){
   if(g.timer<=0){g.state="wait";g.waited=0;g.timer=Math.max(1.8,3.8-S.chefLv*.4-(S.subChef?.8:0));chef.bubble="🍳 炒菜中";sfx("sizzle");spawnParts(800,215,26,{cols:["#ff9f43","#ff6b35","#ffd166","#fff3b0"],sp:90,vy:-70,life:.7,r:4,grav:-60})}}
  else if(g.state==="wait"){g.timer-=dt;g.waited+=dt;
   if(g.timer<=0&&waiter.state==="idle"){g.state="serving";waiter.state="serve";waiter.target=g;
-    const s=TABLES[g.table].seat;goPath(waiter,[AISLE,[s[0]+64,s[1]-8]])}}
+    const s=TABLES[g.table].seat;goPath(waiter,[AISLE,[s[0]+105,s[1]+48],[s[0]+66,s[1]+6]])}}
  else if(g.state==="eat"){g.timer-=dt;g.bubble="😋 好吃！";
   if(g.timer<=0){const pay=price(g.dish);S.coins+=pay;S.served++;
     floaters.push({x:g.x,y:g.y-150,text:"+"+pay+"🪙",t:0});sfx("coin");spawnParts(g.x,g.y-110,18,{cols:["#ffd700","#f4b942","#fff3b0"],sp:80,vy:-120,life:.9,r:4.5,grav:260})
     // 评分：上菜快涨、慢跌，菜品多小涨
     S.rating=Math.max(3,Math.min(5,S.rating+(g.waited<4?0.025:g.waited>9?-0.03:0.005)+(S.unlocked.length>6?0.005:0)));
     g.bubble="";g.state="leave";const ti=g.table;g.table=-1;g.seated=0;
-    goPath(g,[AISLE,RUG,[770,522],ENTRY,DOOR_IN,DOOR,DOOR_OUT,[1080,660],[1230,720]]);
+    goPath(g,[[g.x+34,g.y+40],[g.x+105,g.y+62],AISLE,RUG,[770,522],ENTRY,DOOR_IN,DOOR,DOOR_OUT,[1080,660],[1230,720]]); // 离座先退到椅南
     checkHidden();syncTop();save()}}
  else if(g.state==="leave"&&arrived)g.dead=true;
 }
@@ -271,7 +271,7 @@ function staffUpdate(dt){
  else if(waiter.state==="idle"&&waiter.pi>=waiter.path.length&&Math.random()<dt*.18)
   goPath(waiter,[[470+Math.random()*150,505+Math.random()*70]]);
  if(subChefP){movePerson(subChefP,dt);if(subChefP.pi>=subChefP.path.length&&Math.random()<dt*.3)goPath(subChefP,[[720+Math.random()*80,308]])}
- if(helperP){movePerson(helperP,dt);if(helperP.pi>=helperP.path.length&&Math.random()<dt*.25)goPath(helperP,[[420+Math.random()*260,560]])}
+ if(helperP){movePerson(helperP,dt);if(helperP.pi>=helperP.path.length&&Math.random()<dt*.25)goPath(helperP,[[420+Math.random()*170,575]])}
  // 人与人轻微避让，不重叠穿模
  const all=[waiter,...guests].filter(p=>p.seated<0.5);
  for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){
@@ -297,13 +297,13 @@ function drawPerson(p,t){
  const P=partsOf(p.sprite);if(!P.head||!P.head.complete)return;curDir=p.dir;
  const moving=p.cur>8&&p.pi<p.path.length;
  const depth=0.86+Math.min(.24,p.y/WH*.24);
- const u=depth*cam.z*1.14;                       // 骨骼单位缩放
+ const u=depth*cam.z*1.14*(1-(p.seated||0)*0.13); // v6坐姿缩小不盖椅                       // 骨骼单位缩放
  const c=toScreen(p.x,p.y);
  const seated=p.seated||0;
  const ph=p.phase*Math.PI;                  // 步态相位
  const bob=moving?Math.abs(Math.sin(ph))*1.7:Math.sin(t*2+p.id)*.7;
- const groundY=c.y, hipY=groundY-(60-seated*17+bob)*u, hipX=c.x;
- const shY=hipY-46*u, shX=c.x-2*u*p.dir;
+ const groundY=c.y, hipY=groundY-(60-seated*23+bob)*u, hipX=c.x;
+ const shY=hipY-48*u, shX=c.x; // v6脊柱直立：肩在髋正上方，不前探
  // 影子
  ctx.beginPath();ctx.ellipse(c.x,groundY+3*u,30*u,9*u,0,0,7);
  ctx.fillStyle="rgba(90,70,50,.22)";ctx.fill();
@@ -312,15 +312,15 @@ function drawPerson(p,t){
   const sgn=side;
   let thighAng,shinAng,armAng,foreAng;
   if(seated>0.03){ // 坐姿：大腿前伸、小腿垂下，手放桌边
-   thighAng=78*seated+ (moving?sgn*20*Math.sin(ph)*(1-seated):0);
-   shinAng=thighAng-74*seated;
+   thighAng=60*seated+ (moving?sgn*20*Math.sin(ph)*(1-seated):0);
+   shinAng=thighAng-68*seated;
    armAng=34*seated; foreAng=armAng+18*seated;
   }else if(moving){
    thighAng=sgn*27*Math.sin(ph);
    const bend=Math.max(4,17+16*Math.sin(sgn*ph-1.0));   // 膝弯曲（摆动相最大）
    shinAng=thighAng-bend*.85;
-   armAng=-sgn*24*Math.sin(ph);                          // 臂与同侧腿反相
-   foreAng=armAng+15+6*Math.sin(sgn*ph);                 // 肘弯曲
+   armAng=-sgn*18*Math.sin(ph);                          // 臂与同侧腿反相
+   foreAng=armAng+8+4*Math.sin(sgn*ph);                 // 肘弯曲
   }else{ // 站立/炒菜：厨师手臂搅动，其余微摆
    const stir=(p.role==="chef")?Math.sin(t*7+p.id)*16:Math.sin(t*1.8+p.id)*3;
    thighAng=sgn*4; shinAng=thighAng-4;
@@ -347,12 +347,12 @@ function drawPerson(p,t){
   joints[side]={hip:[L.hx,L.hy],knee,ankle,shoulder:[sx2,sy2],elbow,hand};
  }
  limbDraw(-1); // 远侧肢体在躯干后
- drawPart(P.torso,hipX,hipY+10*u,62*u,moving?3:0,.5,.97,1.45,false);
- drawPart(P.head,shX-3*u*p.dir,shY+5*u,74*u,-2,.52,.96,1.18,false);
+ drawPart(P.torso,hipX,hipY+10*u,60*u,0,.5,.97,1.22,false); // v6躯干0°直立不横拉
+ drawPart(P.head,shX+3*u*p.dir,shY-3*u,72*u,7,.52,.96,1.12,false); // v6头后移抬高后仰7°抬下巴
  limbDraw(1);  // 近侧肢体在躯干前
  if(showBones){
   ctx.save();ctx.strokeStyle="#ff2d78";ctx.lineWidth=2;ctx.fillStyle="#fff";
-  const spine=[[hipX,hipY],[shX,shY],[shX-3*u*p.dir,shY-24*u]];
+  const spine=[[hipX,hipY],[shX,shY],[shX+3*u*p.dir,shY-26*u]];
   const lines=[spine];
   [1,-1].forEach(sd=>{const j=joints[sd];lines.push([j.hip,j.knee,j.ankle]);lines.push([j.shoulder,j.elbow,j.hand])});
   lines.forEach(L=>{ctx.beginPath();L.forEach((pt,i)=>i?ctx.lineTo(pt[0],pt[1]):ctx.moveTo(pt[0],pt[1]));ctx.stroke();
@@ -401,8 +401,13 @@ function frame(now){
   const spots=[[120,600,"🪴"],[520,640,"🐱"],[300,300,"📚"],[700,300,"💡"],[760,470,"🐠"],[210,640,"🛋️"]];
   S.decor.forEach(i=>{const[x,y,ic]=spots[i];const c=toScreen(x,y);
    ctx.font=`${30*cam.z}px serif`;ctx.textAlign="center";ctx.fillText(ic,c.x,c.y)});
-  const people=[chef,waiter,subChefP,helperP,...guests].filter(Boolean).sort((a,b)=>a.y-b.y);
-  people.forEach(p=>drawPerson(p,t));drawParts();
+  // v6遮挡排序：桌面前景片/椅背片从场景图裁出按深度插入，人走桌后被挡、坐下椅背在前
+  const patch=(x,y,w,h)=>{if(sc&&sc.complete&&sc.width)ctx.drawImage(sc,x/sc.width*WW*0+x,y,w,h,cam.x+x*cam.z,cam.y+y*cam.z,w*cam.z,h*cam.z)};
+  const drawables=[chef,waiter,subChefP,helperP,...guests].filter(Boolean).map(p=>({y:p.y,fn:()=>drawPerson(p,t)}));
+  TABLES.forEach(tb=>{const[tx,ty]=tb.t,[sx,sy]=tb.seat;
+   drawables.push({y:sy-14,fn:()=>patch(tx-88,ty-62,176,112)});       // 桌面+北椅
+   drawables.push({y:sy+16,fn:()=>patch(sx-42,sy-4,84,48)});});        // 南椅背
+  drawables.sort((a,b)=>a.y-b.y).forEach(d=>d.fn());drawParts();
   floaters=floaters.filter(f=>f.t<1.4);
   floaters.forEach(f=>{f.t+=dt;const c=toScreen(f.x,f.y-f.t*46);
    ctx.fillStyle="#e8862e";ctx.font=`bold ${16}px sans-serif`;ctx.textAlign="center";ctx.fillText(f.text,c.x,c.y)});
