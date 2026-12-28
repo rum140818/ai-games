@@ -8,9 +8,9 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
 html,body{margin:0;padding:0;height:100%;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow:hidden}
 body{background:linear-gradient(180deg,#bfe3d0 0%,#e8f3d8 38%,#f7ecd2 100%);color:#2b2118}
-#app{max-width:430px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:10px 12px calc(8px + env(safe-area-inset-bottom));gap:8px;position:relative}
+#app{max-width:430px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;padding:10px 12px calc(8px + env(safe-area-inset-bottom));gap:8px;position:relative}
 .card{background:rgba(255,252,244,.94);border:2px solid #d8c49a;border-radius:18px;box-shadow:0 4px 14px rgba(80,60,20,.14)}
-#top{padding:10px 14px 12px}
+#top{padding:10px 14px 12px;flex:none}
 #topRow{display:flex;justify-content:space-between;align-items:center}
 #title{font-size:17px;font-weight:800;color:#3d5a45;letter-spacing:1px}
 #rankBadge{font-size:12px;font-weight:800;color:#7a4a12;background:linear-gradient(180deg,#ffe9a8,#f7d774);border-radius:999px;padding:3px 10px;border:1px solid #d8b45a}
@@ -23,10 +23,11 @@ body{background:linear-gradient(180deg,#bfe3d0 0%,#e8f3d8 38%,#f7ecd2 100%);colo
 #stats{display:flex;gap:5px;margin-top:8px;font-size:11px;font-weight:700;color:#6b5a3e;white-space:nowrap;overflow:hidden}
 #stats span{background:#f6efdb;border-radius:999px;padding:3px 7px}
 #unlockHint{margin-top:7px;font-size:12px;font-weight:800;color:#8a5a12;background:#fdf3d7;border:1px dashed #d8b45a;border-radius:10px;padding:5px 9px;text-align:center}
-.page{flex:1;display:none;flex-direction:column;gap:8px;min-height:0}
+.page{flex:1 1 auto;display:none;flex-direction:column;gap:8px;min-height:0}
+#page-home{overflow:hidden}
 .page.on{display:flex}
 .scrollPage{overflow-y:auto;padding-bottom:4px}
-#stage{flex:1;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;background:linear-gradient(180deg,#cdeeda 0%,#eef6da 55%,#f9efd4 100%);min-height:300px}
+#stage{flex:1 1 auto;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;background:linear-gradient(180deg,#cdeeda 0%,#eef6da 55%,#f9efd4 100%);min-height:0;padding:8px 6px}
 .mtn{position:absolute;bottom:54px;width:0;height:0;border-left:90px solid transparent;border-right:90px solid transparent;border-bottom:150px solid rgba(90,140,105,.35)}
 #mtn1{left:-40px}#mtn2{right:-50px;border-bottom-color:rgba(70,120,95,.28);transform:scale(1.25)}
 .cloud{position:absolute;background:rgba(255,255,255,.85);border-radius:999px;width:74px;height:22px;animation:drift 14s linear infinite}
@@ -34,7 +35,7 @@ body{background:linear-gradient(180deg,#bfe3d0 0%,#e8f3d8 38%,#f7ecd2 100%);colo
 @keyframes drift{from{transform:translateX(-30px)}to{transform:translateX(40px)}}
 #bubble{position:relative;z-index:3;background:#fff;border:2px solid #d8c49a;border-radius:14px;padding:7px 12px;font-size:14px;font-weight:700;color:#4a3b26;max-width:86%;text-align:center;box-shadow:0 3px 8px rgba(80,60,20,.12)}
 #bubble:after{content:"";position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);border:5px solid transparent;border-top-color:#d8c49a}
-#cultivator{position:relative;z-index:2;margin-top:10px;animation:bob 2.6s ease-in-out infinite;filter:drop-shadow(0 10px 10px rgba(60,80,50,.25))}
+#cultivator{position:relative;z-index:2;margin-top:6px;width:192px;width:min(192px,34dvh);height:auto;flex:none;animation:bob 2.6s ease-in-out infinite;filter:drop-shadow(0 10px 10px rgba(60,80,50,.25))}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 #cultivator.tapped{animation:tapPop .22s}
 @keyframes tapPop{40%{transform:scale(.93) translateY(4px)}}
@@ -43,33 +44,44 @@ body{background:linear-gradient(180deg,#bfe3d0 0%,#e8f3d8 38%,#f7ecd2 100%);colo
 #ring{position:absolute;z-index:1;width:220px;height:220px;border-radius:50%;border:3px dashed rgba(87,180,126,.55);animation:spin 16s linear infinite;top:54%;left:50%;margin:-110px 0 0 -110px}
 @keyframes spin{to{transform:rotate(360deg)}}
 .companion{position:absolute;z-index:3;font-size:34px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25));animation:hover 2.2s ease-in-out infinite;display:none}
+#petComp{width:76px;height:76px}
+#petComp svg{width:100%;height:100%;display:block}
+.petArt{display:block;margin:0 auto}
+.choiceCard .ic .petArt{width:58px;height:58px}
+.evoRow{display:flex;gap:7px;margin-top:9px}
+.evoCell{flex:1;text-align:center;border:2px solid #e6dcc4;border-radius:14px;padding:7px 2px 5px;background:#fffdf4;opacity:.55}
+.evoCell.cur{opacity:1;border-color:#57b47e;box-shadow:0 0 0 2px #9fd66a}
+.evoCell .petArt{width:52px;height:52px}
+.evoCell .nm{font-size:11px;font-weight:800;color:#3d5a45;margin-top:2px}
+.petHead{display:flex;align-items:center;gap:10px}
+.petHead .petArt{width:56px;height:56px;margin:0}
 @keyframes hover{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-10px) rotate(4deg)}}
-#petComp{left:10%;bottom:26%}
+#petComp{left:6%;bottom:24%}
 #treasureComp{right:12%;top:30%;animation-delay:-1.1s;font-size:30px}
 #hint{position:relative;z-index:3;margin-top:8px;font-size:13px;font-weight:700;color:#5c7a5e}
 .float{position:absolute;z-index:5;font-weight:900;color:#2e8b57;font-size:19px;pointer-events:none;animation:rise 1s ease-out forwards;text-shadow:0 1px 0 #fff}
 @keyframes rise{to{transform:translateY(-74px);opacity:0}}
-#lightning{position:absolute;inset:0;z-index:6;display:none;align-items:center;justify-content:center;background:rgba(30,30,60,.45);font-size:96px;color:#ffe95c;text-shadow:0 0 34px #ffd700}
+#lightning{position:absolute;inset:0;z-index:6;pointer-events:none;display:none;align-items:center;justify-content:center;background:rgba(30,30,60,.45);font-size:96px;color:#ffe95c;text-shadow:0 0 34px #ffd700}
 #lightning.on{display:flex;animation:flash .18s 6 alternate}
 @keyframes flash{from{opacity:.35}to{opacity:1}}
-#farm{padding:8px 12px}
+#farm{padding:8px 12px;flex:none}
 #farmHead{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;color:#4a6b4f}
 #harvestBtn{border:none;background:#57b47e;color:#fff;font-weight:800;font-size:13px;border-radius:999px;padding:6px 14px;cursor:pointer}
 #harvestBtn:disabled{background:#c9c2ab}
 #plots{display:flex;gap:6px;margin-top:7px}
-.plot{flex:1;height:44px;border-radius:12px;background:linear-gradient(180deg,#a9805a,#8a6742);position:relative;overflow:hidden;border:2px solid #7a5a38}
+.plot{flex:1;height:40px;border-radius:12px;background:linear-gradient(180deg,#a9805a,#8a6742);position:relative;overflow:hidden;border:2px solid #7a5a38}
 .plot .sprout{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font-size:22px}
 .plot .grow{position:absolute;left:0;bottom:0;height:5px;background:#9fd66a;width:0%}
 .plot.ready{box-shadow:0 0 0 2px #f2d06b,0 0 14px #f2d06b}
-#actions{display:flex;gap:8px}
-.bigBtn{flex:1;border:none;border-radius:18px;padding:15px 6px;font-size:19px;font-weight:900;cursor:pointer;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.18);transition:transform .08s}
+#actions{display:flex;gap:8px;flex:none}
+.bigBtn{flex:1;border:none;border-radius:18px;padding:14px 6px;min-height:54px;font-size:19px;font-weight:900;cursor:pointer;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.18);transition:transform .08s}
 .bigBtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
 #tapBtn{background:linear-gradient(180deg,#5dbb84,#3d9668)}
 #tribBtn{background:linear-gradient(180deg,#f0b64a,#dd8a2e);display:none;animation:pulse 1s infinite}
 @keyframes pulse{50%{transform:scale(1.04)}}
 /* 底栏页签 */
-#tabs{display:flex;gap:6px}
-.tabBtn{flex:1;border:2px solid #d8c49a;background:rgba(255,252,244,.94);border-radius:14px;padding:9px 2px;font-size:14px;font-weight:900;color:#6b5a3e;cursor:pointer;position:relative}
+#tabs{display:flex;gap:6px;flex:none;margin-top:6px}
+.tabBtn{flex:1;border:2px solid #d8c49a;background:rgba(255,252,244,.94);border-radius:14px;padding:9px 2px;min-height:46px;font-size:14px;font-weight:900;color:#6b5a3e;cursor:pointer;position:relative}
 .tabBtn.on{background:linear-gradient(180deg,#5dbb84,#3d9668);color:#fff;border-color:#3d9668}
 .tabBtn .dot{position:absolute;top:5px;right:8px;width:9px;height:9px;border-radius:50%;background:#e74c3c;display:none}
 .tabBtn .dot.on{display:block}
@@ -108,7 +120,7 @@ body{background:linear-gradient(180deg,#bfe3d0 0%,#e8f3d8 38%,#f7ecd2 100%);colo
 /* 弹窗 */
 .modal{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(40,35,20,.5);padding:22px}
 .modal.on{display:flex}
-.modalBox{background:#fffdf4;border:3px solid #d8c49a;border-radius:22px;padding:20px 18px;max-width:360px;width:100%;text-align:center;box-shadow:0 12px 34px rgba(0,0,0,.25)}
+.modalBox{max-height:92vh;max-height:92dvh;overflow-y:auto;background:#fffdf4;border:3px solid #d8c49a;border-radius:22px;padding:20px 18px;max-width:360px;width:100%;text-align:center;box-shadow:0 12px 34px rgba(0,0,0,.25)}
 .modalBox h2{margin:0 0 8px;font-size:21px;color:#274435}
 .modalBox p{margin:0 0 14px;font-size:15px;line-height:1.55;color:#5a4a32}
 .choiceBtn{display:block;width:100%;margin-top:10px;border:none;border-radius:16px;padding:14px;font-size:16px;font-weight:800;cursor:pointer;color:#fff;background:linear-gradient(180deg,#5dbb84,#3d9668)}
@@ -122,6 +134,30 @@ body{background:linear-gradient(180deg,#bfe3d0 0%,#e8f3d8 38%,#f7ecd2 100%);colo
 .dodgeRow button{flex:1;border:none;border-radius:16px;padding:15px;font-size:17px;font-weight:900;cursor:pointer;color:#fff;background:linear-gradient(180deg,#7a8fc7,#5568a8)}
 #toast{position:fixed;left:50%;top:14%;transform:translateX(-50%) translateY(-8px);z-index:30;background:rgba(39,68,53,.94);color:#fff;font-weight:800;font-size:14px;border-radius:999px;padding:9px 18px;opacity:0;pointer-events:none;transition:all .25s;max-width:92%;text-align:center}
 #toast.on{opacity:1;transform:translateX(-50%)}
+/* 矮视口（真机浏览器工具栏占高）：压缩舞台与顶栏，修炼键+页签永远完整可见 */
+@media (max-height:740px){
+ #app{gap:6px;padding-top:7px}
+ #tabs{margin-top:8px}
+ #top{padding:7px 12px 8px}
+ #title{font-size:15px}#realm{font-size:21px}
+ #barWrap{height:12px;margin-top:4px}
+ #stats{margin-top:5px;font-size:10.5px}
+ #unlockHint{margin-top:5px;padding:3px 8px;font-size:11px}
+ #bubble{font-size:12.5px;padding:5px 10px}
+ #cultivator{width:148px;width:min(148px,27dvh);margin-top:2px}
+ #hint{font-size:11.5px;margin-top:4px}
+ #farm{padding:6px 10px}.plot{height:32px}
+ .bigBtn{padding:11px 6px;min-height:48px;font-size:17px}
+ .tabBtn{padding:7px 2px;min-height:42px;font-size:13.5px}
+ #petComp{width:60px;height:60px}
+}
+@media (max-height:600px){
+ #unlockHint{display:none}
+ #hint{display:none}
+ #cultivator{width:112px;width:min(112px,23dvh)}
+ #stats{display:none}
+ .plot{height:26px}
+}
 </style>
 </head>
 <body>
@@ -142,7 +178,7 @@ body{background:linear-gradient(180deg,#bfe3d0 0%,#e8f3d8 38%,#f7ecd2 100%);colo
       <div class="cloud" style="top:50px;right:20px;animation-delay:-7s"></div>
       <div id="ring"></div>
       <div id="bubble">点我打坐，攒满灵气就渡劫突破！</div>
-      <svg id="cultivator" width="190" height="190" viewBox="0 0 200 200">
+      <svg id="cultivator" width="192" height="192" viewBox="0 0 200 200" aria-label="小修士">
         <defs>
           <radialGradient id="haloGrad" cx="50%" cy="50%" r="50%">
             <stop offset="55%" stop-color="#ffe9a8" stop-opacity="0"/>
@@ -154,81 +190,113 @@ body{background:linear-gradient(180deg,#bfe3d0 0%,#e8f3d8 38%,#f7ecd2 100%);colo
             <stop id="robeStop2" offset="100%" stop-color="#4a7a8c"/>
           </linearGradient>
         </defs>
-        <circle id="halo" cx="100" cy="92" r="86" fill="url(#haloGrad)" opacity="0"/>
-        <ellipse cx="100" cy="170" rx="64" ry="16" fill="#b8935a"/>
-        <ellipse cx="100" cy="164" rx="64" ry="16" fill="#e3c88f"/>
-        <ellipse cx="100" cy="164" rx="46" ry="11" fill="none" stroke="#c9a86a" stroke-width="2" stroke-dasharray="5 4"/>
+        <circle id="halo" cx="100" cy="94" r="88" fill="url(#haloGrad)" opacity="0"/>
+        <!-- 高马尾（身后） -->
+        <path d="M116 24 Q152 34 156 78 Q158 112 142 132 Q146 96 132 66 Q124 44 108 34Z" fill="#333a4d" stroke="#4a3226" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M128 40 Q146 58 148 92" stroke="rgba(255,255,255,.28)" stroke-width="4" fill="none" stroke-linecap="round"/>
         <!-- 飘带 -->
-        <path id="ribbonL" d="M72 108 Q44 128 52 158 Q60 136 76 124Z" fill="#f2d06b" opacity="0"/>
-        <path id="ribbonR" d="M128 108 Q156 128 148 158 Q140 136 124 124Z" fill="#f2d06b" opacity="0"/>
-        <!-- 盘腿 -->
-        <path d="M46 158 Q100 126 154 158 Q152 174 100 174 Q48 174 46 158Z" fill="url(#robeGrad)"/>
-        <path d="M62 162 Q100 146 138 162" stroke="rgba(255,255,255,.35)" stroke-width="3" fill="none" stroke-linecap="round"/>
-        <!-- 道袍 -->
-        <path d="M66 158 L76 94 Q100 82 124 94 L134 158 Q100 170 66 158Z" fill="url(#robeGrad)"/>
-        <path d="M84 90 L100 124 L116 90 L107 86 L100 104 L93 86Z" fill="#eef6f2"/>
-        <path d="M84 90 L100 124 L116 90" fill="none" stroke="#d8b45a" stroke-width="2.5"/>
-        <!-- 云纹（境界越高越显） -->
-        <g id="cloudPattern" stroke="rgba(255,255,255,.75)" stroke-width="2.2" fill="none" stroke-linecap="round" opacity="0">
-          <path d="M78 140 q6-7 12 0 q6-7 12 0"/>
-          <path d="M96 150 q6-7 12 0 q6-7 12 0"/>
-          <path d="M74 152 q5-6 10 0 q5-6 10 0"/>
+        <path id="ribbonL" d="M70 104 Q38 122 44 158 Q56 132 74 120Z" fill="#f2d06b" stroke="#4a3226" stroke-width="2.5" stroke-linejoin="round" opacity="0"/>
+        <path id="ribbonR" d="M130 104 Q162 122 156 158 Q144 132 126 120Z" fill="#f2d06b" stroke="#4a3226" stroke-width="2.5" stroke-linejoin="round" opacity="0"/>
+        <!-- 蒲团 -->
+        <ellipse cx="100" cy="176" rx="66" ry="15" fill="#b8935a" stroke="#4a3226" stroke-width="3"/>
+        <ellipse cx="100" cy="170" rx="66" ry="15" fill="#e9d29b" stroke="#4a3226" stroke-width="3"/>
+        <ellipse cx="100" cy="170" rx="47" ry="10" fill="none" stroke="#c9a86a" stroke-width="2" stroke-dasharray="5 4"/>
+        <!-- 盘腿袍摆 -->
+        <path d="M40 166 Q52 138 100 136 Q148 138 160 166 Q156 178 100 178 Q44 178 40 166Z" fill="url(#robeGrad)" stroke="#4a3226" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M118 140 Q146 146 156 164 Q148 174 122 176 Q130 158 118 140Z" fill="rgba(30,50,60,.18)"/>
+        <path d="M58 164 Q100 150 142 164" stroke="rgba(255,255,255,.4)" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <g id="cloudPattern" stroke="rgba(255,255,255,.8)" stroke-width="2.2" fill="none" stroke-linecap="round" opacity="0">
+          <path d="M66 156 q6-7 12 0 q6-7 12 0"/>
+          <path d="M104 162 q6-7 12 0 q6-7 12 0"/>
         </g>
-        <rect x="74" y="126" width="52" height="10" rx="5" fill="#8a6742"/>
-        <circle cx="100" cy="131" r="5" fill="#f2d06b" stroke="#b8862e" stroke-width="1.5"/>
+        <!-- 宽袖 -->
+        <path d="M72 96 Q40 104 38 140 Q52 152 72 142 Q78 118 72 96Z" fill="url(#robeGrad)" stroke="#4a3226" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M128 96 Q160 104 162 140 Q148 152 128 142 Q122 118 128 96Z" fill="url(#robeGrad)" stroke="#4a3226" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M42 132 Q54 142 70 136" stroke="#f7f0e3" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <path d="M158 132 Q146 142 130 136" stroke="#f7f0e3" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <!-- 道袍身 -->
+        <path d="M70 146 L76 92 Q100 82 124 92 L130 146 Q100 154 70 146Z" fill="url(#robeGrad)" stroke="#4a3226" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M112 88 L124 92 L130 146 Q118 150 108 150 Q114 118 112 88Z" fill="rgba(30,50,60,.16)"/>
+        <path d="M82 88 L100 120 L118 88 L108 84 L100 100 L92 84Z" fill="#f7f0e3" stroke="#4a3226" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M82 88 L100 120 L118 88" fill="none" stroke="#d8b45a" stroke-width="3"/>
+        <!-- 腰封玉扣流苏 -->
+        <rect x="72" y="124" width="56" height="12" rx="6" fill="#274435" stroke="#4a3226" stroke-width="2.5"/>
+        <circle cx="100" cy="130" r="6" fill="#8fd0a8" stroke="#4a3226" stroke-width="2"/>
+        <path d="M112 136 l-2 12 M118 136 l1 12" stroke="#d8b45a" stroke-width="3" stroke-linecap="round"/>
         <!-- 葫芦（筑基起） -->
         <g id="gourd" opacity="0">
-          <circle cx="132" cy="140" r="8" fill="#7a9a4a"/><circle cx="132" cy="128" r="5.5" fill="#93b55e"/>
-          <rect x="130" y="119" width="4" height="5" fill="#8a6742"/>
+          <circle cx="134" cy="142" r="9" fill="#7a9a4a" stroke="#4a3226" stroke-width="2.5"/>
+          <circle cx="134" cy="129" r="6" fill="#93b55e" stroke="#4a3226" stroke-width="2.5"/>
+          <rect x="132" y="119" width="4" height="6" fill="#8a6742" stroke="#4a3226" stroke-width="1.5"/>
         </g>
         <!-- 飞剑（金丹起） -->
         <g id="sword" opacity="0">
-          <path d="M148 62 L160 34 L164 62 L156 74Z" fill="#dfe8ee" stroke="#9ab0bc" stroke-width="1.5"/>
-          <rect x="149" y="72" width="14" height="4" rx="2" fill="#b8862e" transform="rotate(8 156 74)"/>
+          <path d="M152 66 L166 34 L170 66 L161 78Z" fill="#e6eef4" stroke="#4a3226" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M161 42 L161 72" stroke="#9ab0bc" stroke-width="2"/>
+          <rect x="152" y="76" width="17" height="5" rx="2.5" fill="#b8862e" stroke="#4a3226" stroke-width="2" transform="rotate(8 160 78)"/>
+          <path d="M160 82 q-3 8 2 13" stroke="#c1502e" stroke-width="3" fill="none" stroke-linecap="round"/>
         </g>
-        <!-- 手结印 -->
-        <circle cx="100" cy="141" r="11" fill="#ffd9b3"/>
-        <circle cx="100" cy="141" r="11" fill="none" stroke="#e8b98a" stroke-width="1.5"/>
-        <path d="M93 138 Q100 133 107 138" stroke="#e8b98a" stroke-width="2" fill="none"/>
-        <!-- 头 -->
-        <circle cx="100" cy="58" r="34" fill="#ffd9b3"/>
-        <circle cx="100" cy="58" r="34" fill="none" stroke="#f0c49a" stroke-width="1.5"/>
-        <!-- 头发 -->
-        <circle cx="100" cy="19" r="13" fill="#3a3a44"/>
-        <rect id="hairpin" x="80" y="13" width="40" height="5" rx="2.5" fill="#c9a86a" transform="rotate(-8 100 15)"/>
-        <path d="M65 60 Q62 25 100 23 Q138 25 135 60 Q131 37 100 35 Q69 37 65 60Z" fill="#3a3a44"/>
-        <path d="M70 44 Q84 31 100 31" stroke="rgba(255,255,255,.35)" stroke-width="3" fill="none" stroke-linecap="round"/>
-        <!-- 眉心印（元婴起） -->
-        <path id="foreheadMark" d="M100 40 l4 6 l-4 6 l-4-6Z" fill="#e74c3c" opacity="0"/>
-        <!-- 表情：打坐 -->
+        <!-- 结印手 + 灵气珠 -->
+        <ellipse cx="89" cy="146" rx="11" ry="8" fill="#ffd9b3" stroke="#4a3226" stroke-width="2.5"/>
+        <ellipse cx="111" cy="146" rx="11" ry="8" fill="#ffd9b3" stroke="#4a3226" stroke-width="2.5"/>
+        <circle cx="100" cy="141" r="7" fill="#cdeeb0" stroke="#7ab648" stroke-width="2"/>
+        <circle cx="97.5" cy="138.5" r="2.2" fill="#fff"/>
+        <!-- 耳 + 脸（微尖下巴） -->
+        <circle cx="65" cy="62" r="7" fill="#ffd9b3" stroke="#4a3226" stroke-width="2.5"/>
+        <circle cx="135" cy="62" r="7" fill="#ffd9b3" stroke="#4a3226" stroke-width="2.5"/>
+        <path d="M100 98 Q68 92 66 58 Q66 28 100 28 Q134 28 134 58 Q132 92 100 98Z" fill="#ffe0c2" stroke="#4a3226" stroke-width="3" stroke-linejoin="round"/>
+        <!-- 侧垂发束 -->
+        <path d="M67 46 Q60 78 66 104 Q74 84 73 56Z" fill="#333a4d" stroke="#4a3226" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M133 46 Q140 78 134 104 Q126 84 127 56Z" fill="#333a4d" stroke="#4a3226" stroke-width="2.5" stroke-linejoin="round"/>
+        <!-- 碎刘海 -->
+        <path d="M64 60 Q58 24 100 22 Q142 24 136 60 Q134 42 120 46 Q126 34 110 38 Q102 28 90 40 Q76 34 76 50 Q67 46 64 60Z" fill="#333a4d" stroke="#4a3226" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M76 36 Q92 27 108 30" stroke="rgba(255,255,255,.35)" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <!-- 发髻束 + 木簪 -->
+        <circle cx="118" cy="24" r="10" fill="#333a4d" stroke="#4a3226" stroke-width="3"/>
+        <rect id="hairpin" x="98" y="17" width="42" height="5" rx="2.5" fill="#c9a86a" stroke="#4a3226" stroke-width="1.8" transform="rotate(-14 119 19)"/>
+        <circle cx="139" cy="13" r="4.5" fill="#c1502e" stroke="#4a3226" stroke-width="2"/>
+        <path id="foreheadMark" d="M100 42 l4.5 6.5 l-4.5 6.5 l-4.5-6.5Z" fill="#e74c3c" stroke="#4a3226" stroke-width="1.5" opacity="0"/>
+        <!-- 眉 -->
+        <path d="M76 56 Q84 52 92 55" stroke="#4a3226" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M108 55 Q116 52 124 56" stroke="#4a3226" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <!-- 表情：打坐半睁琥珀眼 -->
         <g id="faceCalm">
-          <path d="M79 60 Q86 66 93 60" stroke="#3a3a44" stroke-width="3" fill="none" stroke-linecap="round"/>
-          <path d="M107 60 Q114 66 121 60" stroke="#3a3a44" stroke-width="3" fill="none" stroke-linecap="round"/>
-          <path d="M94 75 Q100 79 106 75" stroke="#c47a5a" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M75 66 Q84 59 93 66 Q84 72 75 66Z" fill="#fff" stroke="#4a3226" stroke-width="2.5"/>
+          <path d="M107 66 Q116 59 125 66 Q116 72 107 66Z" fill="#fff" stroke="#4a3226" stroke-width="2.5"/>
+          <circle cx="84" cy="66" r="4.6" fill="#c47a1e"/><circle cx="116" cy="66" r="4.6" fill="#c47a1e"/>
+          <circle cx="84" cy="66" r="2.2" fill="#33241a"/><circle cx="116" cy="66" r="2.2" fill="#33241a"/>
+          <circle cx="85.6" cy="64.4" r="1.3" fill="#fff"/><circle cx="117.6" cy="64.4" r="1.3" fill="#fff"/>
+          <path d="M74 64 Q84 57 94 64" stroke="#4a3226" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          <path d="M106 64 Q116 57 126 64" stroke="#4a3226" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          <path d="M94 82 Q100 86 106 82" stroke="#b85c38" stroke-width="3" fill="none" stroke-linecap="round"/>
         </g>
-        <!-- 表情：惊喜星星眼 -->
+        <!-- 表情：惊喜大眼 -->
         <g id="faceHappy" opacity="0">
-          <path d="M86 52 l2.5 5.5 6 .7 -4.4 4 1.2 5.9 -5.3-3 -5.3 3 1.2-5.9 -4.4-4 6-.7Z" fill="#f0b64a"/>
-          <path d="M114 52 l2.5 5.5 6 .7 -4.4 4 1.2 5.9 -5.3-3 -5.3 3 1.2-5.9 -4.4-4 6-.7Z" fill="#f0b64a"/>
-          <ellipse cx="100" cy="76" rx="5" ry="6" fill="#a8542e"/>
+          <ellipse cx="84" cy="66" rx="7" ry="9" fill="#fff" stroke="#4a3226" stroke-width="2.5"/>
+          <ellipse cx="116" cy="66" rx="7" ry="9" fill="#fff" stroke="#4a3226" stroke-width="2.5"/>
+          <circle cx="84" cy="67" r="5" fill="#c47a1e"/><circle cx="116" cy="67" r="5" fill="#c47a1e"/>
+          <circle cx="84" cy="67" r="2.4" fill="#33241a"/><circle cx="116" cy="67" r="2.4" fill="#33241a"/>
+          <path d="M84 60 l1.4 2.8 3 .4 -2.2 2 .6 3 -2.8-1.5 -2.8 1.5 .6-3 -2.2-2 3-.4Z" fill="#ffe95c"/>
+          <path d="M116 60 l1.4 2.8 3 .4 -2.2 2 .6 3 -2.8-1.5 -2.8 1.5 .6-3 -2.2-2 3-.4Z" fill="#ffe95c"/>
+          <ellipse cx="100" cy="83" rx="5" ry="6" fill="#a8542e" stroke="#4a3226" stroke-width="2"/>
         </g>
         <!-- 表情：渡劫紧张 -->
         <g id="faceScared" opacity="0">
-          <path d="M78 52 L93 58" stroke="#3a3a44" stroke-width="3.5" stroke-linecap="round"/>
-          <path d="M122 52 L107 58" stroke="#3a3a44" stroke-width="3.5" stroke-linecap="round"/>
-          <circle cx="86" cy="64" r="3.2" fill="#3a3a44"/><circle cx="114" cy="64" r="3.2" fill="#3a3a44"/>
-          <path d="M93 78 Q100 73 107 78" stroke="#c47a5a" stroke-width="3" fill="none" stroke-linecap="round"/>
-          <path d="M128 48 q5 8 0 11 q-5-3 0-11" fill="#7ec8e3"/>
+          <path d="M76 54 L92 60" stroke="#4a3226" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M124 54 L108 60" stroke="#4a3226" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="84" cy="67" r="3.4" fill="#33241a"/><circle cx="116" cy="67" r="3.4" fill="#33241a"/>
+          <path d="M93 84 Q100 79 107 84" stroke="#b85c38" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M130 50 q6 9 0 13 q-6-4 0-13" fill="#7ec8e3" stroke="#4a3226" stroke-width="2"/>
         </g>
-        <circle cx="75" cy="71" r="6.5" fill="#ffb3a0" opacity=".7"/>
-        <circle cx="125" cy="71" r="6.5" fill="#ffb3a0" opacity=".7"/>
-        <!-- 灵气光点 -->
-        <circle cx="44" cy="96" r="5" fill="#9fd66a" opacity=".9"/>
-        <circle cx="158" cy="86" r="4" fill="#57b47e" opacity=".9"/>
-        <circle cx="150" cy="124" r="3.5" fill="#f2d06b"/>
-        <circle cx="52" cy="130" r="3.5" fill="#f2d06b"/>
+        <path d="M100 72 q2 3 0 5" stroke="#e0a878" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <ellipse cx="74" cy="77" rx="7" ry="4.5" fill="#f2a18a" opacity=".55"/>
+        <ellipse cx="126" cy="77" rx="7" ry="4.5" fill="#f2a18a" opacity=".55"/>
+        <circle cx="40" cy="92" r="5" fill="#9fd66a" stroke="#4a3226" stroke-width="1.8"/>
+        <circle cx="162" cy="104" r="4" fill="#57b47e" stroke="#4a3226" stroke-width="1.8"/>
+        <circle cx="156" cy="130" r="3.5" fill="#f2d06b" stroke="#4a3226" stroke-width="1.5"/>
+        <circle cx="46" cy="124" r="3.5" fill="#f2d06b" stroke="#4a3226" stroke-width="1.5"/>
       </svg>
-      <div class="companion" id="petComp">🐼</div>
+      <div class="companion" id="petComp"></div>
       <div class="companion" id="treasureComp">🔮</div>
       <div id="hint">点小修士或下方按钮打坐 · 不点也自动修炼</div>
       <div id="lightning">⚡</div>
@@ -331,9 +399,45 @@ function fresh(){return{realm:0,qi:0,herb:0,tapBonus:0,autoBonus:0,round:1,moral
  created:Date.now(),lastDay:"",stealCdUntil:0,plots:[{g:30},{g:65},{g:10},{g:85},{g:45},{g:0}],last:Date.now()};}
 function migrate(){
  var f=fresh();for(var k in f){if(S[k]===undefined)S[k]=f[k];}
- if(!S.plots||!S.plots.length)S.plots=f.plots;
+ S.realm=Math.max(0,Math.min(REALMS.length-1,Math.floor(S.realm)||0));
+ ["qi","herb","shards","sectContrib","totalQi","tapBonus","autoBonus"].forEach(function(k){S[k]=Math.max(0,+S[k]||0);});
+ var refundHerb=0,refundShard=0;
+ function refundSum(from,to,base,step){ /* 等差求和，坏档大数不卡死 */
+  if(!(to>from)||to>1000)return 0;
+  var n=to-from;return n*(base+step*from)+step*n*(n-1)/2;
+ }
+ refundHerb+=refundSum(15,Math.floor(S.petLv)||1,2,1);
+ refundHerb+=refundSum(10,Math.floor(S.gongfaLv)||1,3,2);
+ S.petLv=Math.max(1,Math.min(15,Math.floor(S.petLv)||1));
+ S.gongfaLv=Math.max(1,Math.min(10,Math.floor(S.gongfaLv)||1));
+ if(!PETS.some(function(p){return p.id===S.pet;}))S.pet=null;
+ if(!GONGFA.some(function(g){return g.id===S.gongfa;}))S.gongfa=null;
+ if(!Array.isArray(S.treasures))S.treasures=[];
+ S.treasures=S.treasures.filter(function(t){
+  return t&&typeof t==="object"&&TREASURES.some(function(x){return x.nm===t.nm;});
+ }).slice(0,3).map(function(t){
+  var lv=Math.floor(t.lv)||1;
+  refundShard+=refundSum(10,lv,2,2);
+  var def=TREASURES.filter(function(x){return x.nm===t.nm;})[0];
+  return{ic:def.ic,nm:def.nm,lv:Math.max(1,Math.min(10,lv))};
+ });
+ if(refundHerb>0||refundShard>0){
+  S.herb+=refundHerb;S.shards+=refundShard;
+  window.__refundMsg="等级上限调整，超出部分已返还：灵草+"+refundHerb+" 碎片+"+refundShard;
+ }
+ if(!Array.isArray(S.tasks))S.tasks=[];
+ if(!Array.isArray(S.plots)||S.plots.length!==6)S.plots=f.plots;
+ S.plots.forEach(function(pl){pl.g=Math.max(0,Math.min(100,+pl.g||0));});
+ ["pity","round","secretFloor","taps","pillPity"].forEach(function(k){S[k]=Math.max(k==="round"?1:0,Math.floor(S[k])||(k==="round"?1:0));});
+ S.moral=Math.max(-999,Math.min(999,Math.floor(S.moral)||0));
+ var now=Date.now();
+ ["secretCdUntil","taskCdUntil","stealCdUntil"].forEach(function(k){S[k]=Math.min(+S[k]||0,now+60000);});
+ ["buffTapUntil","buffAutoUntil","boostUntil"].forEach(function(k){S[k]=Math.min(+S[k]||0,now+120000);});
+ if(!(S.created>0)||S.created>now)S.created=now;
+ if(!(S.last>0)||S.last>now)S.last=now;
+ if(typeof S.lastDay!=="string")S.lastDay="";
 }
-function need(){return NEEDS[Math.min(S.realm,NEEDS.length-1)];}
+function need(){return NEEDS[Math.min(S.realm,NEEDS.length-2)];} /* 满级后按上一境需求封顶，防奖励爆炸 */
 function treasureMult(){var m=1;S.treasures.forEach(function(t){m+=0.08*t.lv;});return m;}
 function gongfaMult(kind){
  if(!S.gongfa)return 1;
@@ -370,7 +474,7 @@ function load(){
 function $(id){return document.getElementById(id);}
 function toast(msg){var t=$("toast");t.textContent=msg;t.className="on";clearTimeout(t._h);t._h=setTimeout(function(){t.className="";},2400);}
 function beep(f,d){if(!soundOn)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();var o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.12,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+(d||.15));o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+(d||.15));}catch(e){}}
-function gain(n){S.qi=Math.min(need(),S.qi+n);S.totalQi+=n;}
+function gain(n){S.qi+=n;S.totalQi+=n;} /* 溢出灵气保留，突破时扣需求留余量 */
 function setFace(which){
  $("faceCalm").setAttribute("opacity",which==="calm"?1:0);
  $("faceHappy").setAttribute("opacity",which==="happy"?1:0);
@@ -378,6 +482,104 @@ function setFace(which){
 }
 var ROBE_TIERS=[["#7fb3c4","#4a7a8c"],["#6fae8f","#3d7a5c"],["#a884d8","#6a4a9e"],["#e8c86a","#b8862e"],["#e88a6a","#b84a2e"]];
 var GLOWS=["#bfe3c8","#a8d8ea","#e8b4f0","#f7d774","#ffd1a9"];
+
+/* ===== 灵宠 SVG（同轮廓主色，进化只加部件；深棕描边+一层阴影） ===== */
+function petSVG(id,evo){
+ var O=' stroke="#4a3226" stroke-width="3" stroke-linejoin="round"';
+ var b="";
+ if(id==="panda"){
+  if(evo>=1)b+='<circle cx="82" cy="66" r="10" fill="#7a9a4a"'+O+'/><circle cx="82" cy="52" r="7" fill="#93b55e"'+O+'/>';
+  b+='<circle cx="28" cy="26" r="11" fill="#333a44"'+O+'/><circle cx="72" cy="26" r="11" fill="#333a44"'+O+'/>';
+  b+='<ellipse cx="50" cy="66" rx="30" ry="26" fill="#fffdf6"'+O+'/>';
+  b+='<path d="M66 48 Q80 62 76 84 Q68 90 60 90 Q70 70 66 48Z" fill="rgba(90,90,110,.14)"/>';
+  b+='<circle cx="50" cy="42" r="27" fill="#fffdf6"'+O+'/>';
+  b+='<ellipse cx="38" cy="42" rx="8" ry="11" fill="#333a44" transform="rotate(-18 38 42)"/>';
+  b+='<ellipse cx="62" cy="42" rx="8" ry="11" fill="#333a44" transform="rotate(18 62 42)"/>';
+  b+='<circle cx="39" cy="41" r="3.4" fill="#fff"/><circle cx="61" cy="41" r="3.4" fill="#fff"/>';
+  b+='<circle cx="39.8" cy="42" r="1.8" fill="#33241a"/><circle cx="61.8" cy="42" r="1.8" fill="#33241a"/>';
+  b+='<ellipse cx="50" cy="51" rx="4.5" ry="3.2" fill="#333a44"/>';
+  b+='<path d="M44 58 Q50 62 56 58" stroke="#4a3226" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+  b+='<ellipse cx="50" cy="74" rx="16" ry="13" fill="#f3ead2"/>';
+  if(evo>=2){
+   b+='<circle cx="50" cy="74" r="10" fill="#fff"'+O+'/>';
+   b+='<path d="M50 64 A10 10 0 0 1 50 84 A5 5 0 0 1 50 74 A5 5 0 0 0 50 64Z" fill="#333a44"/>';
+   b+='<circle cx="50" cy="69" r="1.8" fill="#333a44"/><circle cx="50" cy="79" r="1.8" fill="#fff"/>';
+   b+='<path d="M26 30 Q50 16 74 30 L72 22 Q50 10 28 22Z" fill="#d8b45a"'+O+'/>';
+  }
+  if(evo===1)b+='<path d="M30 60 Q50 70 70 60 L70 68 Q50 78 30 68Z" fill="#57b47e"'+O+'/>';
+  b+='<path d="M24 66 Q14 76 22 86 Q32 84 34 72Z" fill="#333a44"'+O+'/>';
+  b+='<path d="M76 66 Q86 76 78 86 Q68 84 66 72Z" fill="#333a44"'+O+'/>';
+  b+='<rect x="44" y="58" width="7" height="34" rx="3.5" fill="#6fae5a"'+O+' transform="rotate(14 47 75)"/>';
+  b+='<path d="M52 60 Q66 52 70 42 Q58 44 52 54Z" fill="#8fce6e"'+O+'/>';
+  b+='<path d="M50 70 Q36 64 30 54 Q44 56 50 64Z" fill="#8fce6e"'+O+'/>';
+  b+='<ellipse cx="32" cy="92" rx="10" ry="5.5" fill="#333a44"'+O+'/><ellipse cx="68" cy="92" rx="10" ry="5.5" fill="#333a44"'+O+'/>';
+  if(evo>=2){
+   b+='<circle cx="63" cy="78" r="9" fill="#fff"'+O+'/>';
+   b+='<path d="M63 69 A9 9 0 0 1 63 87 A4.5 4.5 0 0 1 63 78 A4.5 4.5 0 0 0 63 69Z" fill="#333a44"/>';
+   b+='<ellipse cx="50" cy="95" rx="30" ry="5" fill="#fff" opacity=".85"/>';
+  }
+  if(evo===1)b+='<path d="M28 64 Q50 74 72 64 L72 71 Q50 81 28 71Z" fill="#57b47e"'+O+'/>';
+ }else if(id==="pixiu"){
+  if(evo>=2)b+='<circle cx="50" cy="50" r="44" fill="none" stroke="#d8b45a" stroke-width="3" stroke-dasharray="7 6"/><circle cx="50" cy="50" r="37" fill="rgba(242,208,107,.18)"/>';
+  b+='<path d="M78 70 Q96 62 92 44 Q84 58 74 58Z" fill="#c1502e"'+O+'/>';
+  b+='<path d="M70 52 Q88 40 90 26 Q76 32 66 44Z" fill="#e8a34c"'+O+'/>';
+  b+='<ellipse cx="50" cy="68" rx="29" ry="24" fill="#e8b64c"'+O+'/>';
+  b+='<path d="M64 52 Q79 64 74 86 Q66 91 58 91 Q68 72 64 52Z" fill="rgba(140,90,20,.18)"/>';
+  b+='<ellipse cx="50" cy="76" rx="15" ry="12" fill="#f7e3b0"/>';
+  b+='<path d="M36 72 q5 5 10 0 M50 78 q5 5 10 0 M42 84 q5 5 10 0" stroke="#c98a2e" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+  var mane=[[26,34],[34,22],[50,17],[66,22],[74,34],[24,48],[76,48]];
+  mane.forEach(function(m){b+='<circle cx="'+m[0]+'" cy="'+m[1]+'" r="10" fill="#c97b2e"'+O+'/>';});
+  b+='<circle cx="50" cy="42" r="24" fill="#f2c96a"'+O+'/>';
+  b+='<path d="M50 '+(evo>=2?0:4)+' L60 28 L40 28Z" fill="#f7e3b0"'+O+'/><path d="M44 20 Q50 16 56 20" stroke="#c98a2e" stroke-width="2.5" fill="none"/>';
+  b+='<circle cx="31" cy="30" r="6" fill="#c97b2e"'+O+'/><circle cx="69" cy="30" r="6" fill="#c97b2e"'+O+'/>';
+  b+='<ellipse cx="50" cy="54" rx="13" ry="9" fill="#f7e3b0"'+O+'/>';
+  b+='<circle cx="44" cy="52" r="2.2" fill="#8a5a12"/><circle cx="56" cy="52" r="2.2" fill="#8a5a12"/>';
+  b+='<path d="M42 60 Q50 65 58 60" stroke="#4a3226" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+  b+='<path d="M40 58 l2 6 3-5 M60 58 l-2 6-3-5" fill="#fff"'+O+'/>';
+  b+='<circle cx="39" cy="40" r="4.6" fill="#fff"'+O+'/><circle cx="61" cy="40" r="4.6" fill="#fff"'+O+'/>';
+  b+='<circle cx="40" cy="41" r="2.4" fill="#33241a"/><circle cx="62" cy="41" r="2.4" fill="#33241a"/>';
+  b+='<circle cx="41" cy="39.4" r="1" fill="#fff"/><circle cx="63" cy="39.4" r="1" fill="#fff"/>';
+  if(evo===1){
+   b+='<circle cx="39" cy="40" r="8" fill="none" stroke="#333a44" stroke-width="2.6"/><circle cx="61" cy="40" r="8" fill="none" stroke="#333a44" stroke-width="2.6"/><path d="M47 40 h6" stroke="#333a44" stroke-width="2.6"/>';
+   b+='<rect x="26" y="80" width="48" height="15" rx="4" fill="#5a6a7a"'+O+'/>';
+   b+='<path d="M32 86h5M41 86h5M50 86h5M59 86h5M38 91h24" stroke="#dfe8ee" stroke-width="2.6" stroke-linecap="round"/>';
+  }
+  if(evo>=2){
+   b+='<path d="M28 62 Q50 74 72 62 L72 72 Q50 84 28 72Z" fill="#c1502e"'+O+'/>';
+   b+='<circle cx="50" cy="70" r="6" fill="#f2d06b"'+O+'/>';
+  }
+  if(evo!==1){b+='<circle cx="50" cy="84" r="11" fill="#f2d06b"'+O+'/><rect x="46" y="80" width="8" height="8" fill="#fff3d0"'+O+'/>';}
+  b+='<ellipse cx="30" cy="92" rx="10" ry="5.5" fill="#c97b2e"'+O+'/><ellipse cx="70" cy="92" rx="10" ry="5.5" fill="#c97b2e"'+O+'/>';
+ }else{ /* crane */
+  b+='<path d="M26 64 Q6 62 2 44 Q16 50 30 54Z" fill="#8fb6c9"'+O+'/>';
+  b+='<path d="M28 74 Q10 78 4 64 Q18 64 32 64Z" fill="#6a96ad"'+O+'/>';
+  if(evo>=2){
+   b+='<path d="M30 80 Q12 90 8 99 Q24 95 34 87Z" fill="#d8b45a"'+O+'/>';
+   b+='<ellipse cx="50" cy="94" rx="30" ry="7" fill="#fff"'+O+'/><ellipse cx="34" cy="90" rx="14" ry="6" fill="#fff"'+O+'/>';
+  }else{
+   b+='<path d="M44 84 v11 M57 84 v11" stroke="#e8a34c" stroke-width="3.5" stroke-linecap="round"/>';
+   b+='<path d="M38 96 h12 M51 96 h12" stroke="#e8a34c" stroke-width="3.5" stroke-linecap="round"/>';
+  }
+  b+='<ellipse cx="47" cy="70" rx="29" ry="19" fill="#fffdf6"'+O+' transform="rotate(-10 47 70)"/>';
+  b+='<path d="M29 60 Q51 49 71 63 Q59 81 37 79 Q25 71 29 60Z" fill="#cfe0ea"'+O+'/>';
+  b+='<path d="M35 65 Q49 57 63 64 M39 73 Q51 67 61 71" stroke="#8fb6c9" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+  if(evo>=2)b+='<path d="M57 77 Q67 73 71 63 Q61 83 47 81Z" fill="#d8b45a"'+O+'/>';
+  /* 长S颈 */
+  b+='<path d="M62 66 Q80 56 78 36 Q77 24 68 18 L61 25 Q68 30 67 42 Q66 54 54 60Z" fill="#fffdf6"'+O+'/>';
+  b+='<circle cx="70" cy="19" r="11.5" fill="#fffdf6"'+O+'/>';
+  b+='<ellipse cx="70" cy="10" rx="6.5" ry="4" fill="#d84a3a"'+O+'/>';
+  if(evo===1){
+   b+='<path d="M58 13 Q70 2 82 13 L78 17 Q70 10 62 17Z" fill="#333a44"'+O+'/>';
+   b+='<rect x="84" y="24" width="15" height="10" rx="2" fill="#f7e3b0"'+O+' transform="rotate(16 91 29)"/>';
+  }
+  b+='<path d="M80 16 L99 21 L80 27Z" fill="#e8a34c"'+O+'/>';
+  b+='<circle cx="72" cy="19" r="3.6" fill="#fff"'+O+'/><circle cx="73" cy="20" r="1.9" fill="#33241a"/><circle cx="73.8" cy="18.8" r="0.8" fill="#fff"/>';
+  b+='<ellipse cx="64" cy="25" rx="4.5" ry="3" fill="#f2a18a" opacity=".55"/>';
+  b+='<path d="M38 51 q4-6 9-2" stroke="#8fb6c9" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+ }
+ return '<svg class="petArt" viewBox="0 0 100 100" aria-hidden="true">'+b+'</svg>';
+}
+function petEvoIdx(){return Math.min(2,Math.floor((S.petLv-1)/5));}
 function renderChar(){
  var tier=Math.min(4,Math.floor(S.realm/4));
  $("robeStop1").setAttribute("stop-color",ROBE_TIERS[tier][0]);
@@ -392,16 +594,19 @@ function renderChar(){
  $("foreheadMark").setAttribute("opacity",S.realm>=12?1:0);
  $("hairpin").setAttribute("fill",tier>=3?"#f2d06b":"#c9a86a");
  var pet=PETS.filter(function(p){return p.id===S.pet;})[0];
- if(pet){$("petComp").style.display="block";$("petComp").textContent=pet.ic;$("petComp").title=pet.evo[Math.min(2,Math.floor((S.petLv-1)/5))];}
- else $("petComp").style.display="none";
+ if(pet){
+  var pk=pet.id+"_"+petEvoIdx();
+  if($("petComp")._k!==pk){$("petComp")._k=pk;$("petComp").innerHTML=petSVG(pet.id,petEvoIdx());}
+  $("petComp").style.display="block";$("petComp").title=pet.evo[petEvoIdx()];
+ }else $("petComp").style.display="none";
  if(S.treasures.length){$("treasureComp").style.display="block";$("treasureComp").textContent=S.treasures[0].ic;}
  else $("treasureComp").style.display="none";
 }
 function render(){
  $("realm").textContent=REALMS[S.realm];
  $("nextRealm").textContent=S.realm<REALMS.length-1?("下一境："+REALMS[S.realm+1]):"已登顶";
- $("qiText").textContent="灵气 "+Math.floor(S.qi)+"/"+need();
- $("bar").style.width=Math.min(100,S.qi/need()*100)+"%";
+ $("qiText").textContent=S.realm>=REALMS.length-1?"已至巅峰":("灵气 "+Math.floor(S.qi)+"/"+need());
+ $("bar").style.width=(S.realm>=REALMS.length-1?100:Math.min(100,S.qi/need()*100))+"%";
  $("tapStat").textContent="打坐 +"+tapGain()+"/点";
  $("tapBtn").textContent="打坐修炼 +"+tapGain();
  $("autoStat").textContent="自动 +"+autoGain()+"/秒";
@@ -464,7 +669,7 @@ function renderHome2(){
  h+="</div>";
  if(S.gongfa){
   var cost=3+S.gongfaLv*2;
-  h+='<button class="actBtn" id="gongfaUp" '+(S.herb<cost?"disabled":"")+">升级功法（灵草×"+cost+"）</button>";
+  h+='<button class="actBtn" id="gongfaUp" '+((S.herb<cost||S.gongfaLv>=10)?"disabled":"")+">"+(S.gongfaLv>=10?"功法已满级 Lv10":("升级功法（灵草×"+cost+"）"))+"</button>";
  }
  h+="</div>";
  if(S.realm<UNLOCK.alchemy){
@@ -489,7 +694,7 @@ function renderHome2(){
  });
  var up=$("gongfaUp");
  if(up)up.onclick=function(){
-  var cost=3+S.gongfaLv*2;if(S.herb<cost)return;
+  var cost=3+S.gongfaLv*2;if(S.herb<cost||S.gongfaLv>=10)return;
   S.herb-=cost;S.gongfaLv++;beep(990,.2);toast("功法升到 Lv"+S.gongfaLv);
   render();renderHome2();save();
  };
@@ -509,7 +714,7 @@ function renderHome2(){
  };
  $("soundBtn2").onclick=function(){soundOn=!soundOn;renderHome2();};
  $("resetBtn2").onclick=function(){
-  if(confirm("确定重开一局？修为清零。")){S=fresh();roundLeft=30;eventTimer=18;$("bubble").textContent="重头修炼，这次稳扎稳打！";render();renderAll();save();}
+  if(confirm("确定重开一局？修为清零。")){window.__refundMsg=null;S=fresh();roundLeft=30;eventTimer=18;$("bubble").textContent="重头修炼，这次稳扎稳打！";render();renderAll();save();}
  };
 }
 /* ===== 历练：秘境 + 宗门 ===== */
@@ -564,7 +769,7 @@ function doSecret(){
  var floor=S.secretFloor+1;
  var boss=floor%10===0;
  var power=S.realm*2+S.treasures.length*2+S.petLv;
- var winP=Math.min(0.95,0.55+power*0.03-floor*0.008);
+ var winP=Math.max(0.25,Math.min(0.95,0.55+power*0.03-floor*0.008));
  if(Math.random()>winP){
   beep(160,.4);toast("😵 第"+floor+"层妖兽太强，被打回来了，修为涨点再来");
   render();renderQuest();save();return;
@@ -595,15 +800,18 @@ function renderDex(){
  }else if(!S.pet){
   h+='<div class="card sys"><h3>🥚 孵化灵宠</h3><div class="desc">花3株灵草孵化一只，选好陪你成仙（现有灵草 '+S.herb+"）。</div><div class=\"choiceRow\">";
   PETS.forEach(function(p){
-   h+='<div class="choiceCard" data-pet="'+p.id+'"><div class="ic">'+p.ic+'</div><div class="nm">'+p.nm+'</div><div class="ef">'+p.ef+"</div></div>";
+   h+='<div class="choiceCard" data-pet="'+p.id+'"><div class="ic">'+petSVG(p.id,0)+'</div><div class="nm">'+p.nm+'</div><div class="ef">'+p.ef+"</div></div>";
   });
   h+="</div></div>";
  }else{
   var pet=PETS.filter(function(p){return p.id===S.pet;})[0];
   var evoIdx=Math.min(2,Math.floor((S.petLv-1)/5));
   var cost=2+S.petLv;
-  h+='<div class="card sys"><h3>'+pet.ic+" "+pet.evo[evoIdx]+" Lv"+S.petLv+'</h3><div class="desc">'+pet.ef+"。每5级进化一次："+pet.evo.join(" → ")+"。</div>";
-  h+='<button class="actBtn" id="petUp" '+(S.herb<cost?"disabled":"")+">喂灵草升级（灵草×"+cost+"）</button></div>";
+  h+='<div class="card sys"><div class="petHead">'+petSVG(pet.id,evoIdx)+'<div><h3>'+pet.evo[evoIdx]+" Lv"+S.petLv+'</h3><div class="desc" style="margin:0">'+pet.ef+"。每5级进化一次。</div></div></div>";
+  h+='<div class="evoRow">';
+  pet.evo.forEach(function(nm,i){h+='<div class="evoCell'+(i===evoIdx?" cur":"")+'">'+petSVG(pet.id,i)+'<div class="nm">'+nm+"</div></div>";});
+  h+="</div>";
+  h+='<button class="actBtn" id="petUp" '+((S.herb<cost||S.petLv>=15)?"disabled":"")+">"+(S.petLv>=15?"已满级 Lv15":("喂灵草升级（灵草×"+cost+"）"))+"</button></div>";
  }
  if(S.realm<UNLOCK.treasure){
   h+=lockedCard("🔮","法宝",UNLOCK.treasure,"秘境掉落法宝，最多带3件，每件全收益+8%/级，用碎片强化。");
@@ -612,7 +820,7 @@ function renderDex(){
   if(!S.treasures.length)h+='<div class="desc">还没有法宝，去历练页秘境探险碰运气。</div>';
   S.treasures.forEach(function(t,i){
    var c=2+t.lv*2;
-   h+='<div class="rowItem"><div class="ic">'+t.ic+'</div><div class="info"><div class="nm">'+esc(t.nm)+" Lv"+t.lv+'</div><div class="ef">全收益+'+(8*t.lv)+'%</div></div><button data-treasure="'+i+'" '+(S.shards<c?"disabled":"")+">强化 碎片×"+c+"</button></div>";
+   h+='<div class="rowItem"><div class="ic">'+t.ic+'</div><div class="info"><div class="nm">'+esc(t.nm)+" Lv"+t.lv+'</div><div class="ef">全收益+'+(8*t.lv)+'%</div></div><button data-treasure="'+i+'" '+((S.shards<c||t.lv>=10)?"disabled":"")+">"+(t.lv>=10?"已满级":("强化 碎片×"+c))+"</button></div>";
   });
   h+="</div>";
  }
@@ -647,13 +855,13 @@ function renderDex(){
    if(S.herb<3){toast("灵草不够3株，先去灵田收草");return;}
    S.herb-=3;S.pet=el.getAttribute("data-pet");S.petLv=1;beep(990,.3);
    var p=PETS.filter(function(x){return x.id===S.pet;})[0];
-   toast("🥚 孵化成功！"+p.ic+" "+p.nm+" 来陪你修炼了");
+   toast("🥚 孵化成功！"+p.nm+" 来陪你修炼了");
    render();renderDex();save();
   };
  });
  var pu=$("petUp");
  if(pu)pu.onclick=function(){
-  var cost=2+S.petLv;if(S.herb<cost)return;
+  var cost=2+S.petLv;if(S.herb<cost||S.petLv>=15)return;
   S.herb-=cost;var before=Math.min(2,Math.floor((S.petLv-1)/5));S.petLv++;
   var pet=PETS.filter(function(p){return p.id===S.pet;})[0];
   var after=Math.min(2,Math.floor((S.petLv-1)/5));
@@ -664,7 +872,7 @@ function renderDex(){
  document.querySelectorAll("[data-treasure]").forEach(function(el){
   el.onclick=function(){
    var t=S.treasures[+el.getAttribute("data-treasure")];
-   var c=2+t.lv*2;if(S.shards<c)return;
+   var c=2+t.lv*2;if(S.shards<c||t.lv>=10)return;
    S.shards-=c;t.lv++;beep(990,.25);toast("🔮【"+t.nm+"】强化到 Lv"+t.lv);
    render();renderDex();save();
   };
@@ -674,7 +882,8 @@ function renderAll(){renderHome2();renderQuest();renderDex();}
 /* ===== 修行页动作 ===== */
 function doTap(x,y){
  if($("eventModal").className.indexOf("on")>=0)return;
- if(S.qi>=need()){toast("灵气满了，点渡劫突破！");return;}
+ var nowMs=Date.now();if(nowMs-(doTap._last||0)<66)return;doTap._last=nowMs;
+ if(S.realm<REALMS.length-1&&S.qi>=need()){toast("灵气满了，点渡劫突破！");return;}
  var g=tapGain();gain(g);beep(520+Math.random()*160,.12);
  var c=$("cultivator");c.classList.remove("tapped");void c.offsetWidth;c.classList.add("tapped");
  setFace("happy");clearTimeout(doTap._fh);doTap._fh=setTimeout(function(){setFace("calm");},650);
@@ -688,6 +897,7 @@ function doTap(x,y){
 /* ===== 渡劫：躲雷小游戏（可跳过硬扛） ===== */
 var dodge={round:0,side:0,timer:null,active:false};
 function tribulate(){
+ if(S.realm>=REALMS.length-1){toast("已至巅峰，安心当仙尊吧");return;}
  dodge.round=0;dodge.active=true;
  $("dodgeModal").className="modal on";
  setFace("scared");
@@ -720,6 +930,7 @@ function dodgeFail(why){
  finishTrib(false);
 }
 function finishTrib(dodgedAll){
+ if(S.realm>=REALMS.length-1)return;
  var L=$("lightning");L.className="on";beep(180,.5);
  $("cultivator").classList.add("shake");
  $("bubble").textContent=dodgedAll?"三道雷全躲开，天道都愣了…":"第一道雷：稳住道心…";
@@ -731,10 +942,10 @@ function finishTrib(dodgedAll){
   var failP=dodgedAll?0:(major?Math.max(0,0.15-S.pity*0.1):0);
   if(Math.random()<failP){
    S.pity++;S.qi=Math.floor(need()*0.9);beep(160,.5);
-   $("bubble").textContent="渡劫失败…只扣10%进度，下次成功率提升！";
+   $("bubble").textContent="渡劫失败…进度回落到90%，下次成功率提升！";
    toast("渡劫失败，保底累积中");
   }else{
-   S.pity=0;S.realm++;S.qi=0;
+   S.pity=0;var excess=Math.min(Math.max(0,S.qi-need()),Math.floor(NEEDS[Math.min(S.realm+1,NEEDS.length-2)]*0.5));S.realm++;S.qi=excess;
    beep(880,.35);setTimeout(function(){beep(1174,.4);},160);
    setFace("happy");setTimeout(function(){setFace("calm");},1500);
    var unlockMsg="";
@@ -801,7 +1012,18 @@ $("harvestBtn").addEventListener("click",function(){
  }
 });
 /* 主循环 */
+var lastTick=Date.now();
+function settleBackground(){
+ var now=Date.now(),gap=(now-lastTick)/1000;lastTick=now;
+ if(gap>15){
+  var secs=Math.min(8*3600,gap);
+  var off=Math.min(Math.floor(secs*autoGain()*0.6),need()*2);
+  if(off>0){gain(off);toast("🌙 你不在时小修士自己打坐，灵气+"+off);render();save();}
+ }
+}
+document.addEventListener("visibilitychange",function(){if(!document.hidden)settleBackground();});
 setInterval(function(){
+ settleBackground();
  if($("eventModal").className.indexOf("on")>=0||$("offlineModal").className.indexOf("on")>=0||$("dodgeModal").className.indexOf("on")>=0)return;
  gain(autoGain()*0.25);
  S.plots.forEach(function(p){if(p.g<100)p.g=Math.min(100,p.g+0.9*farmSpeed());});
@@ -815,10 +1037,13 @@ setInterval(function(){
  eventTimer-=0.25;
  if(eventTimer<=0){eventTimer=22+Math.random()*14;showEvent();}
  render();
- if(curPage==="page-quest")renderQuest();
+ if(curPage==="page-quest"){var qs=Math.floor(Date.now()/1000);if(qs!==renderQuest._s){renderQuest._s=qs;renderQuest();}}
 },250);
 setInterval(save,5000);
+document.addEventListener("visibilitychange",function(){if(document.hidden)save();});
+window.addEventListener("beforeunload",save);
 render();renderAll();
+if(window.__refundMsg)setTimeout(function(){toast(window.__refundMsg);save();},900);
 </script>
 </body>
 </html>
