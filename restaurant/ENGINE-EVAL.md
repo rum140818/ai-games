@@ -48,3 +48,11 @@
 来源：微信包体口径见官方分包文档转述（主包4MB/总30MB）；引擎体积为 2026 年社区实测
 （Phaser 4.2.1 min 1,375,976B/gzip 352,455B；PixiJS 8.23 min 912,519B/gzip 255,277B；
 PixiJS 按需 sprite+text 553KB/gzip 166KB）；微信适配坑见掘金 PixiJS 小游戏实测文。
+
+## 迁移落地（2026-12-28 v7）
+已按上选型完成 PixiJS 7.4.2 渲染层迁移并上线 ?v=7：Pixi 内嵌单文件（456KB MIT），
+总包 916,026 字节。世界容器=相机变换，Sprite分件=骨骼、zIndex=遮挡排序、
+Texture裁剪=桌面/椅背前景片、Graphics=粒子/骨骼线/气泡框、Text=招牌/气泡/飘字；
+逻辑/客流/寻路/FK骨骼角度零改动，存档迁 restaurant_v7 兼容旧档。
+CDP真机尺寸验证：renderer=WebGL、客人走正门入座、气泡/粒子/骨骼线正常。
+未做：微信 weapp-adapter+unsafe-eval 适配、DOM UI 改 Canvas、真机帧率发热。
