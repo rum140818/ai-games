@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>眼力偏差 · 色差挑战</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#171819;color:#F0EEE9;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;min-height:100dvh}
+.wrap{max-width:430px;margin:0 auto;padding:20px 24px calc(20px + env(safe-area-inset-bottom))}
+h1{font-size:26px;margin:8px 0 6px;font-weight:600;letter-spacing:.02em}
+.sub{color:#999D9F;font-size:15px;line-height:1.6;margin:0 0 18px}
+.meta{color:#808588;font-size:13px;margin:14px 0}
+.btn{display:block;width:100%;height:54px;border:0;border-radius:12px;background:#E5E1D6;color:#1C1D1E;font-size:17px;font-weight:600;cursor:pointer}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:transparent;color:#F0EEE9;border:1px solid #333638;margin-top:10px}
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%;max-width:420px;margin:0 auto}
+.cell{aspect-ratio:1;border-radius:7px;border:0;padding:0;cursor:pointer;position:relative}
+.cell:active{transform:scale(.96)}
+.cell.wrong{animation:shake .3s}
+.cell.wrong::after{content:"×";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:34px;font-weight:300;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.hud{display:flex;justify-content:space-between;align-items:flex-end;margin:6px 0 10px}
+.hud .lab{color:#808588;font-size:12px}
+.hud .val{font-size:22px;font-variant-numeric:tabular-nums;font-weight:600}
+.hud .mid{text-align:center}.hud .right{text-align:right}
+#time.warn{color:#D9A15F}
+.bar{height:3px;background:#333638;border-radius:2px;overflow:hidden;margin-bottom:18px}
+.bar i{display:block;height:100%;background:#E5E1D6;width:0;transition:width .16s}
+.tip{text-align:center;color:#999D9F;font-size:14px;margin:16px 0 0}
+.hidden{display:none!important}
+.score{font-size:64px;font-weight:700;text-align:center;margin:18px 0 0;font-variant-numeric:tabular-nums}
+.scorelab{text-align:center;color:#808588;font-size:13px}
+.title{text-align:center;font-size:28px;font-weight:700;margin:18px 0 4px}
+.comment{text-align:center;color:#999D9F;margin:0 0 18px}
+.stats{display:flex;justify-content:space-around;border-top:1px solid #333638;border-bottom:1px solid #333638;padding:14px 0;margin:16px 0;text-align:center}
+.stats b{font-size:20px;display:block}.stats span{color:#808588;font-size:12px}
+.hard{background:#222426;border-radius:12px;padding:16px;margin:16px 0}
+.hard .board{max-width:220px;gap:4px}.hard .cell{cursor:default;border-radius:5px}
+.coord{display:grid;grid-template-columns:repeat(4,1fr);max-width:220px;margin:6px auto 0;color:#808588;font-size:12px;text-align:center}
+.toast{position:fixed;left:50%;bottom:36px;transform:translateX(-50%);background:#E5E1D6;color:#1C1D1E;padding:10px 18px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+</style></head><body>
+<div class="wrap">
+<section id="start">
+<h1>你的眼睛，能分出多小的色差？</h1>
+<p class="sub">16 个色块，只有一个不一样。<br>从一眼看穿，到反复确认。</p>
+<div class="board" id="demo"></div>
+<p class="meta">30 关 · 90 秒 · 选错扣 2 秒</p>
+<button class="btn" id="go">开始挑战</button>
+</section>
+
+<section id="play" class="hidden">
+<div class="hud">
+<div><div class="lab">关卡</div><div class="val" id="lv">1 / 30</div></div>
+<div class="mid"><div class="lab">剩余时间</div><div class="val" id="time">01:30</div></div>
+<div class="right"><div class="lab">失误</div><div class="val" id="miss">0</div></div>
+</div>
+<div class="bar"><i id="prog"></i></div>
+<div class="board" id="board"></div>
+<p class="tip">找出颜色不同的一格 · 选错一次，扣 2 秒</p>
+</section>
+
+<section id="end" class="hidden">
+<h1 style="text-align:center" id="endHead">挑战完成</h1>
+<div class="score" id="score">0</div><div class="scorelab">本局得分</div>
+<div class="title" id="title"></div><p class="comment" id="comment"></p>
+<div class="stats">
+<div><b id="stLv">0/30</b><span>通过关卡</span></div>
+<div><b id="stTime">0秒</b><span>实际用时</span></div>
+<div><b id="stMiss">0次</b><span>失误</span></div>
+</div>
+<div class="hard" id="hardBox">
+<p style="margin:0 0 10px" id="hardTxt"></p>
+<div class="board" id="hardBoard"></div>
+<div class="coord"><span>A</span><span>B</span><span>C</span><span>D</span></div>
+<p class="tip">你看出来了吗？评论区留下行列坐标</p>
+</div>
+<p class="tip" id="weak"></p>
+<button class="btn" id="share" style="margin-top:16px">晒出我的成绩</button>
+<button class="btn ghost" id="again">再挑战一次</button>
+</section>
+</div>
+<div class="toast" id="toast">已复制，去评论区晒吧</div>
+<script>
+const DL=[22,20,18,16.5,15,14,13,12,11.5,11,10,9.5,9,8.5,8,7.6,7.2,6.8,6.4,6,5.6,5.3,5,4.8,4.6,4.4,4.2,4,3.8,3.5];
+const $=id=>document.getElementById(id);
+let level=0,miss=0,left=90,timer=null,lock=false,answer=-1,prevAns=-1,prevHue=-999,startAt=0,lvStart=0,records=[],cur=null,finished=false;
+const famName=h=>h<20||h>=340?'红色':h<70?'橙黄色':h<170?'绿色':h<260?'蓝色':'紫色';
+function makeLevel(lv){
+  let hue;do{hue=Math.floor(Math.random()*360)}while(prevHue>=0&&Math.min(Math.abs(hue-prevHue),360-Math.abs(hue-prevHue))<45);
+  prevHue=hue;
+  const sat=42+Math.random()*23, lig=42+Math.random()*16, dl=DL[lv];
+  let dir=Math.random()<.5?1:-1;
+  if(lig+dir*dl>75||lig+dir*dl<25)dir=-dir;
+  let ans;do{ans=Math.floor(Math.random()*16)}while(ans===prevAns);
+  prevAns=ans;
+  return{hue,sat,lig,dl,dir,ans,lv:lv+1};
+}
+function paint(board,c,clickable){
+  board.innerHTML='';
+  for(let i=0;i<16;i++){
+    const b=document.createElement('button');b.className='cell';
+    const l=i===c.ans?c.lig+c.dir*c.dl:c.lig;
+    b.style.background=`hsl(${c.hue},${c.sat}%,${l}%)`;
+    if(clickable)b.onclick=()=>pick(i,b);
+    board.appendChild(b);
+  }
+}
+function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function render(){
+  cur=makeLevel(level);answer=cur.ans;lvStart=performance.now();
+  $('lv').textContent=(level+1)+' / 30';$('miss').textContent=miss;
+  $('prog').style.width=(level/30*100)+'%';
+  paint($('board'),cur,true);
+}
+function start(){
+  level=0;miss=0;left=90;lock=false;prevAns=-1;prevHue=-999;records=[];finished=false;
+  $('start').classList.add('hidden');$('end').classList.add('hidden');$('play').classList.remove('hidden');
+  startAt=performance.now();render();tick();
+  clearInterval(timer);timer=setInterval(()=>{left-=0.1;tick();if(left<=0)finish(false)},100);
+}
+function tick(){$('time').textContent=fmt(left);$('time').className='val'+(left<=10?' warn':'')}
+function pick(i,el){
+  if(lock||finished)return;
+  if(i===answer){
+    records.push({...cur,ms:performance.now()-lvStart,missInLv:cur._m||0});
+    level++;
+    if(level>=30){finish(true);return}
+    render();
+  }else{
+    miss++;cur._m=(cur._m||0)+1;left-=2;$('miss').textContent=miss;tick();
+    el.classList.add('wrong');lock=true;
+    if(navigator.vibrate)navigator.vibrate(60);
+    setTimeout(()=>{el.classList.remove('wrong');lock=false},350);
+    if(left<=0)finish(false);
+  }
+}
+function finish(done){
+  if(finished)return;finished=true;clearInterval(timer);
+  const used=Math.round((performance.now()-startAt)/1000);
+  const remain=Math.max(0,Math.floor(left));
+  let score=level*30+(done?Math.min(100,remain*3):0)-miss*5;
+  score=Math.max(0,Math.min(1000,score));
+  let title,comment;
+  if(score>=920){title='肉眼校色仪';comment='建议设计师交稿前先给你看看。'}
+  else if(score>=800){title='像素鉴定师';comment='你的眼睛有点东西。'}
+  else if(score>=650){title='人形取色器';comment='别人看着一样，你看着不对。'}
+  else if(score>=450){title='色块侦察员';comment='大部分伪装都逃不过你。'}
+  else{title='随缘观察员';comment='你相信直觉，直觉不一定相信你。'}
+  let hidden=null;
+  if(done&&used<=45&&miss===0)hidden=['鹰眼模式','你是不是提前知道答案？'];
+  else if(done&&remain<=1)hidden=['最后一秒','差一点就要重新证明自己了。'];
+  else if(done&&miss===0)hidden=['零容差','30 次判断，一次都没看走眼。'];
+  $('endHead').textContent=done?'挑战完成':'时间到';
+  $('score').textContent=score;
+  $('title').textContent=hidden?hidden[0]:title;
+  $('comment').textContent=(hidden?hidden[1]+' ':'')+comment;
+  $('stLv').textContent=level+'/30';$('stTime').textContent=used+'秒';$('stMiss').textContent=miss+'次';
+  $('prog').style.width='100%';
+  const hard=records.length?records.reduce((a,b)=>b.ms>a.ms?b:a):null;
+  if(hard){
+    $('hardBox').classList.remove('hidden');
+    $('hardTxt').textContent=`最难一关：第 ${hard.lv} 关，我在这里卡了 ${(hard.ms/1000).toFixed(1)} 秒`;
+    paint($('hardBoard'),hard,false);
+  }else $('hardBox').classList.add('hidden');
+  const agg={};
+  records.forEach(r=>{const f=famName(r.hue);agg[f]=agg[f]||{t:0,m:0,n:0};agg[f].t+=r.ms/1000/Math.max(1,10-r.dl);agg[f].m+=r.missInLv;agg[f].n++});
+  const fams=Object.entries(agg).filter(([,v])=>v.n>=2).sort((a,b)=>(b[1].t+b[1].m*2)-(a[1].t+a[1].m*2));
+  let weak='六边形观察员，各色系都均衡';
+  if(fams.length>1&&fams[0][1].t>fams[fams.length-1][1].t*1.5)weak=fams[0][0]+'是我的盲区，明明每一格都长得一样';
+  $('weak').textContent='眼力标签：'+weak+'。你们最怕什么颜色？';
+  window._share=done&&miss===0
+    ?`30关，失误0次。我的眼睛被认证为「${hidden?hidden[0]:title}」，你来试试？`
+    :done?`我拿了${score}分，${used}秒找完30个异色块，失误${miss}次。最后3关真的不是同一个颜色吗？`
+    :`我在第${Math.min(30,level+1)}关开始怀疑自己的眼睛了，拿了${score}分。你能撑到第几关？`;
+  $('play').classList.add('hidden');$('end').classList.remove('hidden');
+  window.scrollTo(0,0);
+}
+$('go').onclick=start;$('again').onclick=start;
+$('share').onclick=async()=>{
+  try{await navigator.clipboard.writeText(window._share)}catch(e){}
+  $('toast').classList.add('on');setTimeout(()=>$('toast').classList.remove('on'),1800);
+};
+// demo board
+paint($('demo'),{hue:140,sat:45,lig:42,dl:14,dir:1,ans:10},false);
+</script></body></html>
