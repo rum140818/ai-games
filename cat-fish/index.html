@@ -145,7 +145,7 @@ body{background:#F2F3F1;color:#242724}
 <div id="app">
 <div class="top"><span class="pill" id="round">第 1 / 8 轮</span><span class="pill" id="bag">鱼干 ×0</span><span class="pill" id="combo">连击0</span><button id="mute">声音开</button></div>
 <div class="bar"><i id="prog"></i></div>
-<div id="rule">听口令，按钮会换位置！</div>
+<div id="rule">听口令，按钮在下方中间</div>
 <div class="catwrap"><img id="cat" class="idle" alt="耄耋橘折耳猫"><div class="catshadow"></div><div id="rival">耄耋吃掉 0</div><div id="tail"></div><div class="bubble" id="bubble">盯紧口令，别抢跑！</div></div>
 <div id="cmd">准备…</div><div id="timing"><span id="timingtxt"></span></div>
 <div id="arena"><button id="fish">抢鱼干</button><div id="catpaw">耄耋爪</div><div id="hand"><svg viewBox="0 0 150 190"><path d="M48 190 L54 148 Q75 141 96 148 L102 190Z" fill="#344B60"/><path d="M49 152 Q75 143 101 152 L99 162 Q75 154 51 162Z" fill="#2b3f52"/><g stroke="#986653" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><g class="finger f1"><path d="M34 106 L32 48 Q32 36 41 36 Q50 36 50 49 L52 104Z" fill="#E9B799"/><ellipse cx="41" cy="43" rx="4.4" ry="5.6" fill="#E6AD99" stroke="#CD9076" stroke-width="1"/><path d="M34 66 Q41 68 49 66" fill="none" stroke="#CD9076" stroke-width="1.2"/></g><g class="finger f2"><path d="M54 104 L54 34 Q54 21 64 21 Q74 21 74 35 L74 102Z" fill="#F3C9AD"/><ellipse cx="64" cy="28" rx="4.8" ry="6" fill="#E6AD99" stroke="#CD9076" stroke-width="1"/><path d="M55 54 Q64 56 73 54" fill="none" stroke="#CD9076" stroke-width="1.2"/></g><g class="finger f3"><path d="M76 102 L78 42 Q79 30 88 30 Q97 30 96 43 L94 104Z" fill="#E9B799"/><ellipse cx="87.5" cy="37" rx="4.4" ry="5.6" fill="#E6AD99" stroke="#CD9076" stroke-width="1"/><path d="M78 62 Q87 64 95 62" fill="none" stroke="#CD9076" stroke-width="1.2"/></g><g class="finger f4"><path d="M96 106 L101 60 Q103 49 111 51 Q119 53 117 64 L112 108Z" fill="#F3C9AD"/><ellipse cx="109.5" cy="57" rx="3.9" ry="5" fill="#E6AD99" stroke="#CD9076" stroke-width="1"/><path d="M99 78 Q107 80 114 78" fill="none" stroke="#CD9076" stroke-width="1.2"/></g><path d="M34 98 Q32 132 54 146 Q75 154 96 145 Q114 136 112 102 Q110 89 94 87 L52 87 Q36 89 34 98Z" fill="#F3C9AD"/><g class="thumb"><path d="M103 128 Q128 121 127 97 Q126 80 114 82 Q102 84 101 101 Q100 119 103 128Z" fill="#E9B799"/><ellipse cx="120" cy="90" rx="4" ry="5.4" transform="rotate(16 120 90)" fill="#E6AD99" stroke="#CD9076" stroke-width="1"/></g></g><g fill="none" stroke="#CD9076" stroke-width="1.3" stroke-linecap="round" opacity=".65"><path d="M50 114 Q68 124 90 111"/><path d="M54 130 Q72 137 90 129"/></g></svg><div id="grabitem">鱼干</div></div></div>
@@ -160,13 +160,13 @@ const $=id=>document.getElementById(id),cat=$('cat');cat.src=IMGS[0];
 const FAKES=[["小冰块","冰块"],["小袜子","袜子"],["小毛线","毛线"],["小拖鞋","拖鞋"],["小黄瓜","黄瓜"],["小纸团","纸团"],["小铃铛","铃铛"],["小橘子","橘子"],["小勺子","勺子"],["小帽子","帽子"]];
 const ROUNDS=[
 {pos:[.5,.55],limit:720,fakeWin:950,rule:"第1轮 · 耄耋0.72秒出手，听完再抢"},
-{pos:[.08,.6],limit:680,fakeWin:900,rule:"第2轮 · 按钮去左边，耄耋0.68秒！"},
-{pos:[.92,.6],limit:640,fakeWin:860,rule:"第3轮 · 按钮去右边，耄耋0.64秒！"},
-{pos:null,limit:600,fakeWin:820,rule:"第4轮 · 按钮随机换位，耄耋0.60秒！"},
+{pos:[.08,.6],limit:680,fakeWin:900,rule:"第2轮 · 耄耋0.68秒出手！"},
+{pos:[.92,.6],limit:640,fakeWin:860,rule:"第3轮 · 耄耋0.64秒出手！"},
+{pos:null,limit:600,fakeWin:820,rule:"第4轮 · 耄耋0.60秒出手！"},
 {pos:[.5,.3],limit:565,fakeWin:780,rule:"第5轮 · 旁白喊得更快，耄耋0.57秒！"},
-{pos:[.15,.6],limit:535,fakeWin:740,rule:"第6轮 · 按钮漂移，耄耋0.54秒！",drift:true},
-{pos:[.85,.3],limit:505,fakeWin:700,rule:"第7轮 · 假的越来越多，耄耋0.51秒！",drift:true},
-{pos:[.5,.55],limit:475,fakeWin:660,rule:"第8轮 · 漂移+加速，耄耋0.48秒决胜！",drift:true}];
+{pos:[.15,.6],limit:535,fakeWin:740,rule:"第6轮 · 耄耋0.54秒出手！"},
+{pos:[.85,.3],limit:505,fakeWin:700,rule:"第7轮 · 假的越来越多，耄耋0.51秒！"},
+{pos:[.5,.55],limit:475,fakeWin:660,rule:"第8轮 · 加速决胜，耄耋0.48秒！"}];
 let round=0,times=[],margins=[],wins=0,stolen=0,combo=0,shield=false,state="idle",t0=0,revealAt=0,timers=[],muted=false,best=0,plan=[];
 try{best=+(localStorage.getItem('catfish3_best')||0)}catch(e){}
 function clearT(){timers.forEach(clearTimeout);timers=[]}
@@ -193,7 +193,7 @@ $('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?"声音关":"声
 function sparks(txt,n){const w=document.querySelector('.catwrap');for(let i=0;i<(n||6);i++){const sp=document.createElement('div');sp.className='spark';sp.textContent=txt;sp.style.left=(8+Math.random()*84)+'%';sp.style.bottom=(8+Math.random()*30)+'%';sp.style.animationDelay=(i*0.09)+'s';w.appendChild(sp);later(()=>sp.remove(),1600)}}
 function setCat(i,cls){cat.src=IMGS[i];cat.className=cls||"idle";$('tail').className=(cls==="proud"||cls==="idle")?"on":""}
 function hud(){$('round').textContent="第 "+Math.min(round,8)+" / 8 轮";$('bag').textContent="鱼干 ×"+wins+(shield?" · 护盾":"");$('combo').textContent="连击"+combo;$('rival').textContent="耄耋吃掉 "+stolen;$('prog').style.width=((round-1)/8*100)+"%";$('fish').textContent="抢鱼干";$('fish').classList.remove("frozen")}
-function place(x,y){const a=$('arena'),f=$('fish');f.style.left=Math.max(0,Math.min(a.clientWidth-168,x*(a.clientWidth-168)))+"px";f.style.top=Math.max(0,Math.min(a.clientHeight-84,y*(a.clientHeight-84)))+"px"}
+function place(x,y){const a=$('arena'),f=$('fish');f.style.left=Math.max(0,(a.clientWidth-168)/2)+"px";f.style.top=Math.max(0,a.clientHeight-92)+"px"}
 function pop(txt){const p=document.createElement("div");p.className="pop";p.textContent=txt;const f=$('fish');p.style.left=f.style.left;p.style.top=f.style.top;$('arena').appendChild(p);later(()=>p.remove(),950)}
 function timing(txt,cls){const t=$('timingtxt');t.textContent=txt;t.className='';void t.offsetWidth;t.className='show '+(cls||'')}
 function start(){audio();try{speechSynthesis.getVoices()}catch(e){}round=0;times=[];margins=[];wins=0;stolen=0;combo=0;shield=false;
