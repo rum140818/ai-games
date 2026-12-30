@@ -182,14 +182,15 @@ const $=id=>document.getElementById(id),cat=$('cat');cat.src=IMGS[0];
 
 const FAKES=[["小冰块","冰块"],["小袜子","袜子"],["小毛线","毛线"],["小拖鞋","拖鞋"],["小黄瓜","黄瓜"],["小纸团","纸团"],["小铃铛","铃铛"],["小橘子","橘子"],["小勺子","勺子"],["小帽子","帽子"]];
 const ROUNDS=[
-{pos:[.5,.55],limit:560,fakeWin:760,rule:"第1轮 · 耄耋0.56秒出手，听完再抢！"},
-{pos:[.08,.6],limit:525,fakeWin:720,rule:"第2轮 · 耄耋0.53秒出手！"},
-{pos:[.92,.6],limit:490,fakeWin:680,rule:"第3轮 · 耄耋0.49秒，旁白提速！"},
-{pos:null,limit:455,fakeWin:640,rule:"第4轮 · 耄耋0.46秒出手！"},
-{pos:[.5,.3],limit:420,fakeWin:600,rule:"第5轮 · 旁白更快，耄耋0.42秒！"},
-{pos:[.15,.6],limit:385,fakeWin:560,rule:"第6轮 · 耄耋0.39秒，蓄力发抖了！"},
-{pos:[.85,.3],limit:350,fakeWin:520,rule:"第7轮 · 耄耋0.35秒出手！"},
-{pos:[.5,.55],limit:315,fakeWin:480,rule:"第8轮 · 决胜加速，耄耋0.32秒！"}];
+{pos:[.5,.55],limit:525,fakeWin:700,swipe:205,crouch:330,rule:"第1轮 · 耄耋0.53秒出手，听完再抢！"},
+{pos:[.08,.6],limit:502,fakeWin:674,swipe:195,crouch:316,rule:"第2轮 · 耄耋0.50秒出手，越抢越快！"},
+{pos:[.92,.6],limit:474,fakeWin:643,swipe:183,crouch:299,rule:"第3轮 · 耄耋0.47秒出手，越抢越快！"},
+{pos:null,limit:441,fakeWin:607,swipe:169,crouch:279,rule:"第4轮 · 耄耋0.44秒出手，越抢越快！"},
+{pos:[.5,.3],limit:403,fakeWin:566,swipe:153,crouch:256,rule:"第5轮 · 耄耋0.40秒出手，越抢越快！"},
+{pos:[.15,.6],limit:360,fakeWin:520,swipe:135,crouch:230,rule:"第6轮 · 耄耋0.36秒出手，越抢越快！"},
+{pos:[.85,.3],limit:309,fakeWin:469,swipe:115,crouch:201,rule:"第7轮 · 耄耋0.31秒出手，越抢越快！"},
+{pos:[.5,.55],limit:250,fakeWin:413,swipe:93,crouch:169,rule:"第8轮 · 耄耋0.25秒出手，极限决胜！"}
+];
 let round=0,times=[],margins=[],wins=0,stolen=0,combo=0,maxCombo=0,shield=false,state="idle",t0=0,revealAt=0,timers=[],muted=false,best=0,plan=[],trueTotal=0,trueHit=0,fakeTotal=0,fakeFooled=0,earlyCount=0;
 try{best=+(localStorage.getItem('catfish3_best')||0)}catch(e){}
 function clearT(){timers.forEach(clearTimeout);timers=[]}
@@ -232,7 +233,7 @@ function start(){audio();try{speechSynthesis.getVoices()}catch(e){}try{LAOWU_END
  plan=makePlan();
  $('start').classList.add('hidden');$('end').classList.add('hidden');bgm();next()}
 function next(){clearT();round++;if(round>8)return finish();
- const R=ROUNDS[round-1],isTrue=plan[round-1];if(isTrue)trueTotal++;else fakeTotal++;state="suspense";setCat(0,"crouch");cat.style.animationDuration=Math.max(.16,.42-round*.035)+"s";hud();
+ const R=ROUNDS[round-1],isTrue=plan[round-1];if(isTrue)trueTotal++;else fakeTotal++;state="suspense";setCat(0,"crouch");cat.style.animationDuration=(R.crouch/1000)+"s";hud();
  $('rule').textContent=R.rule;$('hint').textContent="旁白喊「小——」时别点，喊完小鱼干才抢！";
  const pos=R.pos||[Math.random()<.5?.06:.94,.25+Math.random()*.5];place(pos[0],pos[1]);
  if(R.drift){let dx=pos[0];const drift=()=>{if(state!=="suspense"&&state!=="go"&&state!=="fake")return;dx=dx<.5?.88:.08;place(dx,pos[1]);later(drift,460)};later(drift,380)}
@@ -241,7 +242,7 @@ function next(){clearT();round++;if(round>8)return finish();
  const suspense=Math.max(300,680-round*50)+Math.random()*240;revealAt=performance.now()+suspense;
  later(()=>{if(state!=="suspense")return;
   if(isTrue){state="go";t0=performance.now();c.className="go";c.style.fontSize='50px';c.textContent="小鱼干！";$('bubble').textContent="我的鱼干！！";playVoice('fish',null,Math.min(1.5,1.15+round*0.05));
-   later(()=>{if(state==="go"){state="catgrab";catSwipeThen(()=>{});later(()=>{if(state==="catgrab"){state="grabbing";timing("慢了！耄耋"+(R.limit/1000).toFixed(2)+"秒叼走了","bad");fail("太慢啦，鱼干归我咯~")}},720)}},R.limit)}
+   later(()=>{if(state==="go"){state="catgrab";catSwipeThen(()=>{});later(()=>{if(state==="catgrab"){state="grabbing";timing("慢了！耄耋"+(R.limit/1000).toFixed(2)+"秒叼走了","bad");fail("太慢啦，鱼干归我咯~")}},R.swipe+300)}},R.limit)}
   else{const fi=Math.floor(Math.random()*FAKES.length),f=FAKES[fi];curFake=f[1];curFakeIdx=fi;state="fake";c.className="fake";c.style.fontSize='46px';c.textContent=f[0]+"！";$('bubble').textContent="嘿嘿，这个你也抢？";t0=performance.now();playVoice('fakes',curFakeIdx,Math.min(1.5,1.15+round*0.05));tone(440,.14,"triangle",.05);
    later(()=>{if(state==="fake")restrain(f)},R.fakeWin)}
  },suspense)}
@@ -290,8 +291,8 @@ function grabThen(item,cb){const h=$('hand'),f=$('fish'),a=$('arena');$('grabite
  setTimeout(()=>{h.animate([{transform:'translateY(8px) rotate(-3deg)',opacity:1},{transform:'translateY(200px) rotate(16deg) scale(.85)',opacity:0}],{duration:380,easing:'ease-in',fill:'forwards'})},620);
  setTimeout(()=>{h.classList.remove('grabbing')},1050)}
 function catSwipeThen(cb){const p=$('catpaw'),f=$('fish');p.style.left=(f.offsetLeft+f.offsetWidth-30)+"px";p.style.top=(f.offsetTop-70)+"px";
- p.animate([{transform:'translate(70px,-50px) rotate(30deg)',opacity:0},{transform:'translate(0,26px) rotate(-18deg)',opacity:1,offset:.55},{transform:'translate(-90px,60px) rotate(-40deg)',opacity:0}],{duration:Math.max(190,340-round*19),easing:'ease-out',fill:'forwards'});
- setTimeout(()=>cb&&cb(),Math.max(130,250-round*15))}
+ p.animate([{transform:'translate(70px,-50px) rotate(30deg)',opacity:0},{transform:'translate(0,26px) rotate(-18deg)',opacity:1,offset:.55},{transform:'translate(-90px,60px) rotate(-40deg)',opacity:0}],{duration:ROUNDS[Math.max(0,round-1)].swipe,easing:'ease-out',fill:'forwards'});
+ setTimeout(()=>cb&&cb(),Math.round(ROUNDS[Math.max(0,round-1)].swipe*.65))}
 $('fish').addEventListener('pointerdown',e=>{e.preventDefault();audio();
  if(state==="suspense"){earlyCount++;const early=Math.max(0,(revealAt-performance.now())/1000);timing("早了"+early.toFixed(3)+"秒！还没喊完","bad");state="grabbing";clearT();return grabThen("空气",()=>fail("还没喊完就抢，鱼干归我~",true))}
  if(state==="fake"){fakeFooled++;const dtF=(performance.now()-t0)/1000;timing("抢错！喊完"+dtF.toFixed(3)+"秒就出手了","bad");state="grabbing";clearT();return grabThen(curFake,()=>fail("那不是鱼干！嘿嘿，鱼干归我~"))}
