@@ -3,60 +3,91 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>眼力偏差 · 色差挑战</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#171819;color:#F0EEE9;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;min-height:100dvh}
-.wrap{max-width:430px;margin:0 auto;padding:20px 24px calc(20px + env(safe-area-inset-bottom))}
-h1{font-size:26px;margin:8px 0 6px;font-weight:600;letter-spacing:.02em}
-.sub{color:#999D9F;font-size:15px;line-height:1.6;margin:0 0 18px}
-.meta{color:#808588;font-size:13px;margin:14px 0}
-.btn{display:block;width:100%;height:54px;border:0;border-radius:12px;background:#E5E1D6;color:#1C1D1E;font-size:17px;font-weight:600;cursor:pointer}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+body{margin:0;background:#171819;color:#F0EEE9;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;min-height:100dvh;overflow-x:hidden}
+.wrap{max-width:430px;margin:0 auto;padding:18px 22px calc(20px + env(safe-area-inset-bottom));position:relative}
+.top{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:26px;margin:8px 0 6px;font-weight:650;letter-spacing:.02em}
+.sub{color:#999D9F;font-size:15px;line-height:1.6;margin:0 0 16px}
+.iconbtn{width:42px;height:42px;border-radius:50%;border:1px solid #333638;background:#222426;color:#F0EEE9;font-size:18px;cursor:pointer;flex:none}
+.iconbtn:active{transform:scale(.92)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.mode{border:1px solid #333638;background:#222426;color:#F0EEE9;border-radius:14px;padding:14px;text-align:left;cursor:pointer;position:relative;overflow:hidden}
+.mode:active{transform:scale(.97)}
+.mode b{font-size:17px;display:block;margin-bottom:5px}
+.mode span{color:#999D9F;font-size:13px;line-height:1.45;display:block}
+.mode.wide{grid-column:1/-1;background:#E5E1D6;color:#1C1D1E;border:0}
+.mode.wide span{color:#555}
+.mode .dot{position:absolute;right:12px;top:12px;width:14px;height:14px;border-radius:50%}
+.btn{display:block;width:100%;height:54px;border:0;border-radius:12px;background:#E5E1D6;color:#1C1D1E;font-size:17px;font-weight:650;cursor:pointer}
 .btn:active{transform:scale(.98)}
 .btn.ghost{background:transparent;color:#F0EEE9;border:1px solid #333638;margin-top:10px}
-.board{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%;max-width:420px;margin:0 auto}
-.cell{aspect-ratio:1;border-radius:7px;border:0;padding:0;cursor:pointer;position:relative}
-.cell:active{transform:scale(.96)}
-.cell.wrong{animation:shake .3s}
-.cell.wrong::after{content:"×";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:34px;font-weight:300;text-shadow:0 1px 4px rgba(0,0,0,.5)}
-@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.boardwrap{position:relative;width:100%;max-width:420px;margin:0 auto;border-radius:10px}
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%}
+.cell{aspect-ratio:1;border-radius:7px;border:0;padding:0;cursor:pointer;position:relative;overflow:hidden;transition:transform .12s;touch-action:manipulation}
+.cell:active{transform:scale(.93)}
+.cell::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.20),transparent 55%);pointer-events:none}
+.cell.wrong{animation:shake .32s}
+.cell.wrong::after{content:"×";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:36px;font-weight:300;text-shadow:0 1px 5px rgba(0,0,0,.6)}
+.cell.right{animation:pop .38s;box-shadow:inset 0 0 0 4px #fff,0 0 0 3px rgba(255,255,255,.35)}
+.cell.right::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:34px;font-weight:700;text-shadow:0 1px 5px rgba(0,0,0,.55)}
+.cell.done{opacity:.45}
+.cell.done::after{content:attr(data-n);position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:20px;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+@keyframes shake{20%{transform:translateX(-5px)}45%{transform:translateX(5px)}70%{transform:translateX(-3px)}}
+@keyframes pop{40%{transform:scale(1.14)}}
+.ripple{position:absolute;width:14px;height:14px;border:3px solid rgba(255,255,255,.9);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);animation:rip .45s ease-out forwards;z-index:5}
+@keyframes rip{to{width:76px;height:76px;opacity:0}}
+.spark{position:absolute;width:7px;height:7px;border-radius:50%;pointer-events:none;z-index:5;animation:sp .55s ease-out forwards}
+@keyframes sp{to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+#light{position:absolute;inset:-6px;border-radius:12px;pointer-events:none;z-index:3;display:none;touch-action:none}
 .hud{display:flex;justify-content:space-between;align-items:flex-end;margin:6px 0 10px}
-.hud .lab{color:#808588;font-size:12px}
-.hud .val{font-size:22px;font-variant-numeric:tabular-nums;font-weight:600}
+.hud .lab{color:#808588;font-size:12px}.hud .val{font-size:22px;font-variant-numeric:tabular-nums;font-weight:650}
 .hud .mid{text-align:center}.hud .right{text-align:right}
-#time.warn{color:#D9A15F}
+#time.warn{color:#E0A458;animation:pulse .5s infinite alternate}
+@keyframes pulse{to{transform:scale(1.12)}}
 .bar{height:3px;background:#333638;border-radius:2px;overflow:hidden;margin-bottom:18px}
 .bar i{display:block;height:100%;background:#E5E1D6;width:0;transition:width .16s}
-.tip{text-align:center;color:#999D9F;font-size:14px;margin:16px 0 0}
+.tip{text-align:center;color:#B9BCBE;font-size:15px;margin:16px 0 0;min-height:22px}
+.combo{text-align:center;height:26px;font-size:17px;font-weight:700;color:#E8C87A;margin-top:6px}
+.combo.bump{animation:bump .3s}@keyframes bump{40%{transform:scale(1.25)}}
 .hidden{display:none!important}
-.score{font-size:64px;font-weight:700;text-align:center;margin:18px 0 0;font-variant-numeric:tabular-nums}
+.score{font-size:64px;font-weight:750;text-align:center;margin:16px 0 0;font-variant-numeric:tabular-nums}
 .scorelab{text-align:center;color:#808588;font-size:13px}
-.title{text-align:center;font-size:28px;font-weight:700;margin:18px 0 4px}
+.title{text-align:center;font-size:28px;font-weight:750;margin:18px 0 4px}
 .comment{text-align:center;color:#999D9F;margin:0 0 18px}
 .stats{display:flex;justify-content:space-around;border-top:1px solid #333638;border-bottom:1px solid #333638;padding:14px 0;margin:16px 0;text-align:center}
 .stats b{font-size:20px;display:block}.stats span{color:#808588;font-size:12px}
-.hard{background:#222426;border-radius:12px;padding:16px;margin:16px 0}
-.hard .board{max-width:220px;gap:4px}.hard .cell{cursor:default;border-radius:5px}
-.coord{display:grid;grid-template-columns:repeat(4,1fr);max-width:220px;margin:6px auto 0;color:#808588;font-size:12px;text-align:center}
-.toast{position:fixed;left:50%;bottom:36px;transform:translateX(-50%);background:#E5E1D6;color:#1C1D1E;padding:10px 18px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast{position:fixed;left:50%;bottom:36px;transform:translateX(-50%);background:#E5E1D6;color:#1C1D1E;padding:10px 18px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
 .toast.on{opacity:1}
+.meta{color:#808588;font-size:13px;margin:12px 0;text-align:center}
 </style></head><body>
 <div class="wrap">
 <section id="start">
-<h1>你的眼睛，能分出多小的色差？</h1>
-<p class="sub">16 个色块，只有一个不一样。<br>从一眼看穿，到反复确认。</p>
-<div class="board" id="demo"></div>
-<p class="meta">30 关 · 90 秒 · 选错扣 2 秒</p>
-<button class="btn" id="go">开始挑战</button>
+<div class="top"><h1>你的眼睛，能分出多小的色差？</h1><button class="iconbtn" id="soundBtn" aria-label="声音">♪</button></div>
+<p class="sub">五种玩法，点开就玩。<br>找异色、追褪色、记消失、排色阶、摸黑打光。</p>
+<div class="boardwrap"><div class="board" id="demo"></div></div>
+<div class="modes">
+<button class="mode wide" data-mode="classic"><b>经典色差 · 30关</b><span>16个色块只有一个不一样，越往后越接近</span></button>
+<button class="mode" data-mode="fade"><i class="dot" style="background:#7FB069"></i><b>褪色追踪</b><span>格子都在变色，点始终不变的那块</span></button>
+<button class="mode" data-mode="memory"><i class="dot" style="background:#5B8E7D"></i><b>消失色块</b><span>看3秒，哪一格偷偷换了颜色</span></button>
+<button class="mode" data-mode="sort"><i class="dot" style="background:#BC6C25"></i><b>色阶整理</b><span>按从深到浅，依次点完16格</span></button>
+<button class="mode" data-mode="light"><i class="dot" style="background:#E8C87A"></i><b>高光盲盒</b><span>滑动打光，在暗处找出异色格</span></button>
+</div>
+<p class="meta">有背景音乐和点击音效 · 点右上角♪可静音</p>
 </section>
 
 <section id="play" class="hidden">
+<div class="top"><h1 id="modeName" style="font-size:21px"></h1><button class="iconbtn" id="soundBtn2" aria-label="声音">♪</button></div>
 <div class="hud">
 <div><div class="lab">关卡</div><div class="val" id="lv">1 / 30</div></div>
 <div class="mid"><div class="lab">剩余时间</div><div class="val" id="time">01:30</div></div>
 <div class="right"><div class="lab">失误</div><div class="val" id="miss">0</div></div>
 </div>
 <div class="bar"><i id="prog"></i></div>
-<div class="board" id="board"></div>
-<p class="tip">找出颜色不同的一格 · 选错一次，扣 2 秒</p>
+<div class="boardwrap" id="boardWrap"><div class="board" id="board"></div><div id="light"></div></div>
+<div class="combo" id="combo"></div>
+<p class="tip" id="tip"></p>
+<button class="btn ghost" id="quit">换个玩法</button>
 </section>
 
 <section id="end" class="hidden">
@@ -64,122 +95,242 @@ h1{font-size:26px;margin:8px 0 6px;font-weight:600;letter-spacing:.02em}
 <div class="score" id="score">0</div><div class="scorelab">本局得分</div>
 <div class="title" id="title"></div><p class="comment" id="comment"></p>
 <div class="stats">
-<div><b id="stLv">0/30</b><span>通过关卡</span></div>
+<div><b id="stLv">0</b><span>通过关卡</span></div>
 <div><b id="stTime">0秒</b><span>实际用时</span></div>
 <div><b id="stMiss">0次</b><span>失误</span></div>
+<div><b id="stCombo">0</b><span>最高连对</span></div>
 </div>
-<div class="hard" id="hardBox">
-<p style="margin:0 0 10px" id="hardTxt"></p>
-<div class="board" id="hardBoard"></div>
-<div class="coord"><span>A</span><span>B</span><span>C</span><span>D</span></div>
-<p class="tip">你看出来了吗？评论区留下行列坐标</p>
-</div>
-<p class="tip" id="weak"></p>
-<button class="btn" id="share" style="margin-top:16px">晒出我的成绩</button>
-<button class="btn ghost" id="again">再挑战一次</button>
+<button class="btn" id="share">晒出我的成绩</button>
+<button class="btn ghost" id="again">再来一局</button>
+<button class="btn ghost" id="home">换个玩法</button>
 </section>
 </div>
 <div class="toast" id="toast">已复制，去评论区晒吧</div>
 <script>
-const DL=[22,20,18,16.5,15,14,13,12,11.5,11,10,9.5,9,8.5,8,7.6,7.2,6.8,6.4,6,5.6,5.3,5,4.8,4.6,4.4,4.2,4,3.8,3.5];
 const $=id=>document.getElementById(id);
-let level=0,miss=0,left=90,timer=null,lock=false,answer=-1,prevAns=-1,prevHue=-999,startAt=0,lvStart=0,records=[],cur=null,finished=false;
-const famName=h=>h<20||h>=340?'红色':h<70?'橙黄色':h<170?'绿色':h<260?'蓝色':'紫色';
-function makeLevel(lv){
-  let hue;do{hue=Math.floor(Math.random()*360)}while(prevHue>=0&&Math.min(Math.abs(hue-prevHue),360-Math.abs(hue-prevHue))<45);
-  prevHue=hue;
-  const sat=42+Math.random()*23, lig=42+Math.random()*16, dl=DL[lv];
-  let dir=Math.random()<.5?1:-1;
-  if(lig+dir*dl>75||lig+dir*dl<25)dir=-dir;
-  let ans;do{ans=Math.floor(Math.random()*16)}while(ans===prevAns);
-  prevAns=ans;
-  return{hue,sat,lig,dl,dir,ans,lv:lv+1};
+const DL=[22,20,18,16.5,15,14,13,12,11.5,11,10,9.5,9,8.5,8,7.6,7.2,6.8,6.4,6,5.6,5.3,5,4.8,4.6,4.4,4.2,4,3.8,3.5];
+const MODES={
+ classic:{name:'经典色差',total:30,time:90,tip:'找出颜色不同的一格 · 选错扣2秒'},
+ fade:{name:'褪色追踪',total:10,time:60,tip:'都在变色，点始终不变的那块'},
+ memory:{name:'消失色块',total:10,time:80,tip:'先记住这16格的颜色…'},
+ sort:{name:'色阶整理',total:6,time:90,tip:'按从深到浅依次点，点错扣2秒'},
+ light:{name:'高光盲盒',total:10,time:60,tip:'手指滑动打光，找出异色格'}
+};
+let mode='classic',level=0,miss=0,left=90,timer=null,lock=false,answer=-1,prevAns=-1,prevHue=-999;
+let startAt=0,finished=false,combo=0,bestCombo=0,anim=null,sortOrder=[],sortPos=0,memTimer=null;
+const rnd=(a,b)=>a+Math.random()*(b-a), ri=n=>Math.floor(Math.random()*n);
+const hsl=(h,s,l)=>`hsl(${((h%360)+360)%360},${s}%,${Math.max(5,Math.min(92,l))}%)`;
+
+/* ---------- audio: BGM + click feel ---------- */
+let AC=null,master=null,bgmTimer=null,bgmStep=0,soundOn=true;
+function audio(){
+ if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.9;master.connect(AC.destination)}
+ if(AC.state==='suspended')AC.resume();return AC;
 }
-function paint(board,c,clickable){
-  board.innerHTML='';
-  for(let i=0;i<16;i++){
-    const b=document.createElement('button');b.className='cell';
-    const l=i===c.ans?c.lig+c.dir*c.dl:c.lig;
-    b.style.background=`hsl(${c.hue},${c.sat}%,${l}%)`;
-    if(clickable)b.onclick=()=>pick(i,b);
-    board.appendChild(b);
-  }
+function tone(f,t0,dur,type,vol,slide){
+ if(!soundOn)return;const ac=audio(),o=ac.createOscillator(),g=ac.createGain();
+ o.type=type||'sine';o.frequency.setValueAtTime(f,t0);
+ if(slide)o.frequency.exponentialRampToValueAtTime(slide,t0+dur);
+ g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.012);
+ g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+ o.connect(g);g.connect(master);o.start(t0);o.stop(t0+dur+.05);
 }
-function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+const sTap=()=>tone(660,AC?AC.currentTime:0,.07,'triangle',.10,880);
+function sRight(){if(!soundOn)return;const t=audio().currentTime;[523,659,784].forEach((f,i)=>tone(f,t+i*.055,.16,'triangle',.13));tone(1046,t+.16,.22,'sine',.10)}
+function sWrong(){if(!soundOn)return;const t=audio().currentTime;tone(180,t,.22,'sawtooth',.07,110);tone(120,t+.02,.2,'square',.04,80)}
+function sWin(){if(!soundOn)return;const t=audio().currentTime;[523,659,784,1046,1318].forEach((f,i)=>tone(f,t+i*.11,.35,'triangle',.13))}
+const SCALE=[261.6,293.7,329.6,392,440,523.3,587.3,659.3];
+const MEL=[0,2,4,5,4,2,1,2,0,2,4,7,5,4,2,1,0,2,4,5,7,5,4,2,3,2,1,0,1,2,0,-1];
+function bgmTick(){
+ if(!soundOn||!AC)return;const t=AC.currentTime+.03,i=bgmStep%MEL.length;
+ if(MEL[i]>=0)tone(SCALE[MEL[i]],t,.42,'triangle',.045);
+ if(bgmStep%4===0)tone(SCALE[[0,3,4,1][(bgmStep>>2)%4]]/2,t,1.1,'sine',.05);
+ if(bgmStep%2===0)tone(1200,t,.03,'sine',.008);
+ bgmStep++;
+}
+function startBgm(){audio();if(bgmTimer||!soundOn)return;bgmTick();bgmTimer=setInterval(bgmTick,340)}
+function stopBgm(){clearInterval(bgmTimer);bgmTimer=null}
+function setSound(on){
+ soundOn=on;$('soundBtn').textContent=on?'♪':'✕';$('soundBtn2').textContent=on?'♪':'✕';
+ if(on)startBgm();else stopBgm();
+}
+$('soundBtn').onclick=e=>{e.stopPropagation();setSound(!soundOn);if(soundOn)sTap()};
+$('soundBtn2').onclick=e=>{e.stopPropagation();setSound(!soundOn);if(soundOn)sTap()};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+
+/* ---------- click feel ---------- */
+function fx(el,good){
+ const r=el.getBoundingClientRect(),w=$('boardWrap').getBoundingClientRect();
+ const x=r.left-w.left+r.width/2,y=r.top-w.top+r.height/2;
+ const rip=document.createElement('span');rip.className='ripple';rip.style.left=x+'px';rip.style.top=y+'px';
+ rip.style.borderColor=good?'rgba(255,255,255,.95)':'rgba(224,122,95,.95)';
+ $('boardWrap').appendChild(rip);setTimeout(()=>rip.remove(),480);
+ if(good)for(let i=0;i<10;i++){
+   const s=document.createElement('span');s.className='spark';
+   s.style.left=x+'px';s.style.top=y+'px';
+   s.style.background=['#E8C87A','#fff','#7FB069','#E5E1D6'][i%4];
+   const a=i/10*Math.PI*2,d=42+Math.random()*30;
+   s.style.setProperty('--dx',Math.cos(a)*d+'px');s.style.setProperty('--dy',Math.sin(a)*d+'px');
+   $('boardWrap').appendChild(s);setTimeout(()=>s.remove(),580);
+ }
+}
+function showCombo(){
+ const c=$('combo');
+ c.textContent=combo>=3?`连对 ${combo} · 手感来了`:'';
+ c.classList.remove('bump');void c.offsetWidth;if(combo>=3)c.classList.add('bump');
+}
+
+/* ---------- board helpers ---------- */
+function cells(){return [...$('board').children]}
+function paint(colors,clickable){
+ const b=$('board');b.innerHTML='';
+ colors.forEach((col,i)=>{
+  const el=document.createElement('button');el.className='cell';el.style.background=col;
+  el.setAttribute('aria-label','色块'+(i+1));
+  if(clickable)el.onclick=()=>pick(i,el);
+  b.appendChild(el);
+ });
+}
+function newHue(){let h;do{h=ri(360)}while(prevHue>=0&&Math.min(Math.abs(h-prevHue),360-Math.abs(h-prevHue))<45);prevHue=h;return h}
+function newAns(){let a;do{a=ri(16)}while(a===prevAns);prevAns=a;return a}
+function diffBoard(dl){
+ const hue=newHue(),sat=rnd(42,65),lig=rnd(42,58);let dir=Math.random()<.5?1:-1;
+ if(lig+dir*dl>75||lig+dir*dl<25)dir=-dir;
+ answer=newAns();
+ return Array.from({length:16},(_,i)=>hsl(hue,sat,i===answer?lig+dir*dl:lig));
+}
+
+/* ---------- levels per mode ---------- */
 function render(){
-  cur=makeLevel(level);answer=cur.ans;lvStart=performance.now();
-  $('lv').textContent=(level+1)+' / 30';$('miss').textContent=miss;
-  $('prog').style.width=(level/30*100)+'%';
-  paint($('board'),cur,true);
+ cancelAnimationFrame(anim);clearTimeout(memTimer);lock=false;
+ $('lv').textContent=(level+1)+' / '+MODES[mode].total;
+ $('miss').textContent=miss;
+ $('prog').style.width=(level/MODES[mode].total*100)+'%';
+ $('tip').textContent=MODES[mode].tip;
+ $('light').style.display=mode==='light'?'block':'none';
+ if(mode==='classic')paint(diffBoard(DL[level]),true);
+ else if(mode==='light'){paint(diffBoard(Math.max(6,16-level*1.1)),true);moveLight(.5,.45)}
+ else if(mode==='fade')renderFade();
+ else if(mode==='memory')renderMemory();
+ else if(mode==='sort')renderSort();
+ if(location.search.includes('debug'))window.__ans=answer;
 }
-function start(){
-  level=0;miss=0;left=90;lock=false;prevAns=-1;prevHue=-999;records=[];finished=false;
-  $('start').classList.add('hidden');$('end').classList.add('hidden');$('play').classList.remove('hidden');
-  startAt=performance.now();render();tick();
-  clearInterval(timer);timer=setInterval(()=>{left-=0.1;tick();if(left<=0)finish(false)},100);
+function renderFade(){
+ const hue=newHue(),sat=rnd(45,62),lig=rnd(44,56);answer=newAns();
+ const amp=7+level*1.5,spd=.9+level*.16,phases=Array.from({length:16},()=>Math.random()*6.28);
+ paint(Array(16).fill(hsl(hue,sat,lig)),true);
+ const t0=performance.now();
+ const step=now=>{
+  if(finished||mode!=='fade')return;
+  const t=(now-t0)/1000,cs=cells();
+  cs.forEach((el,i)=>{if(i!==answer)el.style.background=hsl(hue+Math.sin(t*spd+phases[i])*14,sat,lig+Math.sin(t*spd*1.3+phases[i])*amp)});
+  anim=requestAnimationFrame(step);
+ };
+ anim=requestAnimationFrame(step);
 }
+function renderMemory(){
+ const base=ri(360);
+ const cols=Array.from({length:16},(_,i)=>hsl(base+i*22+rnd(-6,6),rnd(45,65),rnd(42,58)));
+ answer=newAns();paint(cols,true);lock=true;
+ $('tip').textContent='记住这16格… 3秒后有一格会换色';
+ memTimer=setTimeout(()=>{
+  if(finished)return;
+  const cs=cells();cs[answer].style.background=hsl(base+answer*22+95,60,50);
+  lock=false;$('tip').textContent='哪一格换了颜色？点它';
+ },2800);
+}
+function renderSort(){
+ const hue=newHue(),sat=rnd(45,62);
+ const ls=Array.from({length:16},(_,i)=>18+i*3.6); // dark -> light
+ const idx=ls.map((l,i)=>i).sort(()=>Math.random()-.5);
+ sortOrder=idx.map((v,pos)=>({pos,val:v})).sort((a,b)=>a.val-b.val).map(o=>o.pos);
+ sortPos=0;answer=sortOrder[0];
+ paint(idx.map(v=>hsl(hue,sat,ls[v])),true);
+}
+function moveLight(fx,fy){
+ const L=$('light');
+ L.style.background=`radial-gradient(circle 130px at ${fx*100}% ${fy*100}%,transparent 0 55%,rgba(5,6,8,.93) 78%)`;
+}
+$('boardWrap').addEventListener('pointermove',e=>{
+ if(mode!=='light')return;const r=$('boardWrap').getBoundingClientRect();
+ moveLight((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);
+});
+$('boardWrap').addEventListener('pointerdown',e=>{
+ if(mode!=='light')return;const r=$('boardWrap').getBoundingClientRect();
+ moveLight((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);
+});
+
+/* ---------- flow ---------- */
+function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 function tick(){$('time').textContent=fmt(left);$('time').className='val'+(left<=10?' warn':'')}
+function start(m){
+ mode=m;level=0;miss=0;left=MODES[m].time;prevAns=-1;prevHue=-999;finished=false;combo=0;bestCombo=0;
+ $('modeName').textContent=MODES[m].name;showCombo();
+ $('start').classList.add('hidden');$('end').classList.add('hidden');$('play').classList.remove('hidden');
+ startAt=performance.now();render();tick();startBgm();sTap();buzz(15);
+ clearInterval(timer);timer=setInterval(()=>{left-=.1;tick();if(left<=0)finish(false)},100);
+ window.scrollTo(0,0);
+}
+function wrong(el){
+ miss++;combo=0;showCombo();left-=2;$('miss').textContent=miss;tick();
+ el.classList.add('wrong');fx(el,false);sWrong();buzz([50,40,50]);lock=true;
+ setTimeout(()=>{el.classList.remove('wrong');lock=false},360);
+ if(left<=0)finish(false);
+}
+function right(el){
+ combo++;bestCombo=Math.max(bestCombo,combo);showCombo();
+ el.classList.add('right');fx(el,true);sRight();buzz(25);lock=true;
+ setTimeout(()=>{level++;if(level>=MODES[mode].total)finish(true);else render()},420);
+}
 function pick(i,el){
-  if(lock||finished)return;
-  if(i===answer){
-    records.push({...cur,ms:performance.now()-lvStart,missInLv:cur._m||0});
-    level++;
-    if(level>=30){finish(true);return}
-    render();
-  }else{
-    miss++;cur._m=(cur._m||0)+1;left-=2;$('miss').textContent=miss;tick();
-    el.classList.add('wrong');lock=true;
-    if(navigator.vibrate)navigator.vibrate(60);
-    setTimeout(()=>{el.classList.remove('wrong');lock=false},350);
-    if(left<=0)finish(false);
-  }
+ if(lock||finished)return;
+ if(mode==='sort'){
+   if(i===sortOrder[sortPos]){
+     combo++;bestCombo=Math.max(bestCombo,combo);showCombo();
+     el.classList.add('done');el.dataset.n=sortPos+1;el.onclick=null;
+     fx(el,true);tone(440+sortPos*36,audio().currentTime,.14,'triangle',.11);buzz(15);
+     sortPos++;answer=sortOrder[sortPos];
+     if(location.search.includes('debug'))window.__ans=answer;
+     if(sortPos>=16){lock=true;setTimeout(()=>{level++;if(level>=MODES.sort.total)finish(true);else render()},450)}
+   }else wrong(el);
+   return;
+ }
+ if(i===answer)right(el);else wrong(el);
 }
 function finish(done){
-  if(finished)return;finished=true;clearInterval(timer);
-  const used=Math.round((performance.now()-startAt)/1000);
-  const remain=Math.max(0,Math.floor(left));
-  let score=level*30+(done?Math.min(100,remain*3):0)-miss*5;
-  score=Math.max(0,Math.min(1000,score));
-  let title,comment;
-  if(score>=920){title='肉眼校色仪';comment='建议设计师交稿前先给你看看。'}
-  else if(score>=800){title='像素鉴定师';comment='你的眼睛有点东西。'}
-  else if(score>=650){title='人形取色器';comment='别人看着一样，你看着不对。'}
-  else if(score>=450){title='色块侦察员';comment='大部分伪装都逃不过你。'}
-  else{title='随缘观察员';comment='你相信直觉，直觉不一定相信你。'}
-  let hidden=null;
-  if(done&&used<=45&&miss===0)hidden=['鹰眼模式','你是不是提前知道答案？'];
-  else if(done&&remain<=1)hidden=['最后一秒','差一点就要重新证明自己了。'];
-  else if(done&&miss===0)hidden=['零容差','30 次判断，一次都没看走眼。'];
-  $('endHead').textContent=done?'挑战完成':'时间到';
-  $('score').textContent=score;
-  $('title').textContent=hidden?hidden[0]:title;
-  $('comment').textContent=(hidden?hidden[1]+' ':'')+comment;
-  $('stLv').textContent=level+'/30';$('stTime').textContent=used+'秒';$('stMiss').textContent=miss+'次';
-  $('prog').style.width='100%';
-  const hard=records.length?records.reduce((a,b)=>b.ms>a.ms?b:a):null;
-  if(hard){
-    $('hardBox').classList.remove('hidden');
-    $('hardTxt').textContent=`最难一关：第 ${hard.lv} 关，我在这里卡了 ${(hard.ms/1000).toFixed(1)} 秒`;
-    paint($('hardBoard'),hard,false);
-  }else $('hardBox').classList.add('hidden');
-  const agg={};
-  records.forEach(r=>{const f=famName(r.hue);agg[f]=agg[f]||{t:0,m:0,n:0};agg[f].t+=r.ms/1000/Math.max(1,10-r.dl);agg[f].m+=r.missInLv;agg[f].n++});
-  const fams=Object.entries(agg).filter(([,v])=>v.n>=2).sort((a,b)=>(b[1].t+b[1].m*2)-(a[1].t+a[1].m*2));
-  let weak='六边形观察员，各色系都均衡';
-  if(fams.length>1&&fams[0][1].t>fams[fams.length-1][1].t*1.5)weak=fams[0][0]+'是我的盲区，明明每一格都长得一样';
-  $('weak').textContent='眼力标签：'+weak+'。你们最怕什么颜色？';
-  window._share=done&&miss===0
-    ?`30关，失误0次。我的眼睛被认证为「${hidden?hidden[0]:title}」，你来试试？`
-    :done?`我拿了${score}分，${used}秒找完30个异色块，失误${miss}次。最后3关真的不是同一个颜色吗？`
-    :`我在第${Math.min(30,level+1)}关开始怀疑自己的眼睛了，拿了${score}分。你能撑到第几关？`;
-  $('play').classList.add('hidden');$('end').classList.remove('hidden');
-  window.scrollTo(0,0);
+ if(finished)return;finished=true;clearInterval(timer);cancelAnimationFrame(anim);clearTimeout(memTimer);
+ const used=Math.round((performance.now()-startAt)/1000),remain=Math.max(0,Math.floor(left));
+ const total=MODES[mode].total;
+ let score=Math.round(level/total*760+(done?Math.min(240,remain*4):0)-miss*18+bestCombo*6);
+ score=Math.max(0,Math.min(1000,score));
+ let title,comment;
+ if(score>=900){title='肉眼校色仪';comment='建议设计师交稿前先给你看看。'}
+ else if(score>=760){title='像素鉴定师';comment='你的眼睛有点东西。'}
+ else if(score>=580){title='人形取色器';comment='别人看着一样，你看着不对。'}
+ else if(score>=380){title='色块侦察员';comment='大部分伪装都逃不过你。'}
+ else{title='随缘观察员';comment='你相信直觉，直觉不一定相信你。'}
+ if(done&&miss===0){title='零容差';comment='一次都没看走眼，这眼睛是仪器吧。'}
+ $('endHead').textContent=done?MODES[mode].name+' · 完成':'时间到';
+ $('score').textContent=score;$('title').textContent=title;$('comment').textContent=comment;
+ $('stLv').textContent=level+'/'+total;$('stTime').textContent=used+'秒';
+ $('stMiss').textContent=miss+'次';$('stCombo').textContent=bestCombo;
+ window._share=`我在「${MODES[mode].name}」拿了${score}分，称号「${title}」，失误${miss}次、最高连对${bestCombo}。你能超过我吗？`;
+ $('play').classList.add('hidden');$('end').classList.remove('hidden');
+ if(done){sWin();buzz([30,50,30,50,80])}
+ window.scrollTo(0,0);
 }
-$('go').onclick=start;$('again').onclick=start;
-$('share').onclick=async()=>{
-  try{await navigator.clipboard.writeText(window._share)}catch(e){}
-  $('toast').classList.add('on');setTimeout(()=>$('toast').classList.remove('on'),1800);
+document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>start(b.dataset.mode));
+$('again').onclick=()=>start(mode);
+$('home').onclick=$('quit').onclick=()=>{
+ finished=true;clearInterval(timer);cancelAnimationFrame(anim);clearTimeout(memTimer);
+ $('play').classList.add('hidden');$('end').classList.add('hidden');$('start').classList.remove('hidden');sTap();
 };
-// demo board
-paint($('demo'),{hue:140,sat:45,lig:42,dl:14,dir:1,ans:10},false);
+$('share').onclick=async()=>{
+ sTap();try{await navigator.clipboard.writeText(window._share)}catch(e){}
+ $('toast').classList.add('on');setTimeout(()=>$('toast').classList.remove('on'),1800);
+};
+// demo
+(function(){const d=$('demo');for(let i=0;i<16;i++){const el=document.createElement('button');el.className='cell';el.style.background=hsl(140,45,i===10?56:42);el.onclick=()=>{audio();sTap();buzz(15);el.classList.add('right');setTimeout(()=>el.classList.remove('right'),400)};d.appendChild(el)}})();
+const q=new URLSearchParams(location.search);
+if(q.get('mode')&&MODES[q.get('mode')])start(q.get('mode'));
 </script></body></html>
